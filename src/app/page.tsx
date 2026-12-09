@@ -1,20 +1,30 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { ensureSeeded } from "@/lib/seed";
-import { loadInitialDiscoveryData } from "@/lib/queries";
 import { DiscoveryApp } from "@/components/DiscoveryApp";
+import type { SearchResponse } from "@/types/domain";
 
-async function DiscoveryLoader() {
+const EMPTY_RESULTS: SearchResponse = {
+  listings: [],
+  events: [],
+  resales: [],
+  referrals: [],
+  counts: { listings: 0, events: 0, resales: 0, referrals: 0, total: 0 },
+};
+
+async function EntryGateLoader() {
   await connection();
-  const user = await getCurrentUser();
-  await ensureSeeded();
-  const initialResults = await loadInitialDiscoveryData();
+  let user = null;
+  try {
+    user = await getCurrentUser();
+  } catch (err) {
+    console.error("EntryGate getCurrentUser error:", err);
+  }
 
   return (
     <DiscoveryApp
       initialUser={user ? JSON.parse(JSON.stringify(user)) : null}
-      initialResults={initialResults}
+      initialResults={EMPTY_RESULTS}
       showEntryGate={true}
     />
   );
@@ -29,7 +39,7 @@ export default function HomePage() {
         </div>
       }
     >
-      <DiscoveryLoader />
+      <EntryGateLoader />
     </Suspense>
   );
 }
