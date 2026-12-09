@@ -1,0 +1,63 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { ensureSeeded } from "@/lib/seed";
+
+export async function POST(req: Request) {
+  try {
+    await ensureSeeded();
+    const body = await req.json();
+    const name = String(body.name ?? "").trim();
+    const email = String(body.email ?? "").trim().toLowerCase();
+    const password = String(body.password ?? "");
+    const companyName = body.companyName ? String(body.companyName).trim() : null;
+    const role = ["SEEKER", "PROVIDER", "BOTH"].includes(body.role)
+      ? body.role
+      : "BOTH";
+    const market = String(body.market ?? "IN").trim().toUpperCase() || "IN";
+    const city = String(body.city ?? "").trim();
+
+    if (!name || !email || password.length < 6) {
+      return NextResponse.json(
+        { error: "Name, valid email, and password (min 6 characters) are required." },
+        { status: 400 }
+      );
+    }
+
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 }
+      );
+    }
+
+    const user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        passwordHash: hashPassword(password),
+        companyName,
+        role,
+        market,
+        city,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        companyName: true,
+        role: true,
+        isAdmin: true,
+        market: true,
+        city: true,
+      },
+    });
+
+    await setSessionCookie(user.id);
+    return NextResponse.json({ user }, { status: 201 });
+  } catch (err) {
+    console.error("Register error:", err);
+    return NextResponse.json({ error: "Registration failed." }, { status: 500 });
+  }
+}

@@ -1,0 +1,113 @@
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  companyName: string | null;
+  role: string;
+  isAdmin?: boolean;
+  market: string;
+  city: string;
+}
+
+export interface ServiceListingItem {
+  id: string;
+  ownerId: string;
+  title: string;
+  companyName: string;
+  segment: string;
+  audience: string;
+  market: string;
+  city: string;
+  state: string | null;
+  keywords: string;
+  description: string;
+  priceRange: string;
+  responseTime: string;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  website: string | null;
+  isVerified: boolean;
+  rating: number;
+  reviewCount: number;
+  owner: { id: string; name: string; companyName: string | null };
+  _count: { enquiries: number };
+}
+
+export interface EventItem {
+  id: string;
+  organizerId: string;
+  title: string;
+  mode: string;
+  market: string;
+  city: string;
+  venueOrLink: string;
+  category: string;
+  keywords: string;
+  description: string;
+  startAt: string;
+  endAt: string;
+  capacity: number;
+  ticketPrice: number;
+  currency: string;
+  organizer: { id: string; name: string; companyName: string | null };
+  _count: { registrations: number };
+}
+
+export interface ResaleOfferItem {
+  id: string;
+  resellerId: string;
+  title: string;
+  makerName: string;
+  offerType: string;
+  audience: string;
+  market: string;
+  city: string;
+  keywords: string;
+  description: string;
+  priceLabel: string;
+  commissionOrMargin: string | null;
+  reseller: { id: string; name: string; companyName: string | null };
+  _count: { enquiries: number };
+}
+
+export interface ReferralHopItem {
+  id: string;
+  fromUserId: string;
+  toUserId: string | null;
+  toName: string;
+  toEmail: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface ReferralItem {
+  id: string;
+  title: string;
+  requirement: string;
+  segment: string;
+  market: string;
+  city: string;
+  keywords: string;
+  creatorId: string;
+  assigneeId: string | null;
+  rewardType: string;
+  rewardValue: string;
+  status: string;
+  creator: { id: string; name: string; companyName: string | null };
+  assignee: { id: string; name: string; companyName: string | null } | null;
+  hops: ReferralHopItem[];
+}
+
+export interface SearchResponse {
+  listings: ServiceListingItem[];
+  events: EventItem[];
+  resales: ResaleOfferItem[];
+  referrals: ReferralItem[];
+  counts: {
+    listings: number;
+    events: number;
+    resales: number;
+    referrals: number;
+    total: number;
+  };
+}

@@ -1,0 +1,1009 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  Calendar,
+  GitBranch,
+  Globe,
+  Layers,
+  MapPin,
+  Package,
+  Search,
+  Sparkles,
+  UserCheck,
+} from "lucide-react";
+import type {
+  SearchResponse,
+  UserProfile,
+} from "@/types/domain";
+import { SECTORS, type SectorMeta } from "@/lib/sectors";
+import { COUNTRIES } from "@/lib/countries";
+import { AuthModal } from "./AuthModal";
+import { ActionModal, type ActiveAction } from "./ActionModal";
+
+export type PartTab = "ALL" | "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
+type MarketFilter = string;
+type AudienceFilter = "ALL" | "B2B" | "B2C";
+
+interface DiscoveryAppProps {
+  initialUser: UserProfile | null;
+  initialResults: SearchResponse;
+  lockedPart?: Exclude<PartTab, "ALL">;
+  lockedSector?: SectorMeta;
+  showEntryGate?: boolean;
+}
+
+export function DiscoveryApp({
+  initialUser,
+  initialResults,
+  lockedPart,
+  lockedSector,
+  showEntryGate = false,
+}: DiscoveryAppProps) {
+  const router = useRouter();
+  const [user, setUser] = useState<UserProfile | null>(initialUser);
+  const [results, setResults] = useState<SearchResponse>(initialResults);
+  const [query, setQuery] = useState("");
+  const [location, setLocation] = useState("");
+  const [part, setPart] = useState<PartTab>(lockedPart ?? "ALL");
+  const [market, setMarket] = useState<MarketFilter>("ALL");
+  const [audience, setAudience] = useState<AudienceFilter>("ALL");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authIntent, setAuthIntent] = useState<"DEFAULT" | "PROVIDER_FLOW">("DEFAULT");
+  const [pendingAction, setPendingAction] = useState<ActiveAction>(null);
+  const [activeAction, setActiveAction] = useState<ActiveAction>(null);
+
+  const runSearch = useCallback(
+    async (opts?: {
+      q?: string;
+      loc?: string;
+      p?: PartTab;
+      m?: MarketFilter;
+      a?: AudienceFilter;
+    }) => {
+      const qVal = opts?.q ?? query;
+      const locVal = opts?.loc ?? location;
+      const pVal = opts?.p ?? part;
+      const mVal = opts?.m ?? market;
+      const aVal = opts?.a ?? audience;
+
+      setLoading(true);
+      setError(null);
+      try {
+        const params = new URLSearchParams();
+        if (qVal.trim()) params.set("q", qVal.trim());
+        if (locVal.trim()) params.set("location", locVal.trim());
+        params.set("part", lockedPart ?? pVal);
+        params.set("market", mVal);
+        params.set("audience", aVal);
+        if (lockedSector) params.set("sector", lockedSector.name);
+
+        const res = await fetch(`/api/search?${params.toString()}`);
+        if (!res.ok) throw new Error("Search request failed");
+        const data = (await res.json()) as SearchResponse;
+        setResults(data);
+      } catch {
+        setError("Could not load search results. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [query, location, part, market, audience]
+  );
+
+  const didMount = React.useRef(false);
+  useEffect(() => {
+    if (!didMount.current) {
+      didMount.current = true;
+      return;
+    }
+    void runSearch();
+  }, [part, market, audience]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function handleActionClick(action: ActiveAction) {
+    if (!user) {
+      setAuthIntent("DEFAULT");
+      setPendingAction(action);
+      setAuthOpen(true);
+      return;
+    }
+    setActiveAction(action);
+  }
+
+  function handleProviderEntry() {
+    if (user) {
+      router.push("/dashboard");
+      return;
+    }
+    setPendingAction(null);
+    setAuthIntent("PROVIDER_FLOW");
+    setAuthOpen(true);
+  }
+
+  function handleSeekerEntry() {
+    router.push("/explore");
+  }
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+  }
+
+  function formatEventDate(iso: string) {
+    return new Date(iso).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  }
+
+  if (showEntryGate) {
+    return (
+      <div className="flex min-h-screen flex-col justify-between bg-[var(--jd-bg-light-blues)]">
+        <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+            <div className="flex items-center gap-2 text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-[5px] bg-[var(--jd-bg-dc-primary)] text-[14px] font-extrabold text-[var(--uc-color-8)]">
+                LO
+              </span>
+              <span>Lead Orbit</span>
+            </div>
+            <div className="flex items-center gap-3">
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                >
+                  Sign out
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthIntent("DEFAULT");
+                    setAuthOpen(true);
+                  }}
+                  className="rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)] hover:bg-[var(--jd-bg-dc-primary-hover)]"
+                >
+                  Sign in
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
+          <div className="text-center">
+            <span className="font-jd inline-block rounded-[20px] bg-[var(--jd-bg-progress-track)] px-3 py-1 text-[12px] font-bold text-[var(--jd-text-timer-countdown)]">
+              Global · B2B & B2C
+            </span>
+            <h1 className="font-jd mt-4 text-[30px] font-bold leading-[38px] text-[var(--jd-text-timer-countdown)] sm:text-[36px] sm:leading-[44px]">
+              How would you like to visit Lead Orbit?
+            </h1>
+            <p className="font-uc mx-auto mt-3 max-w-xl text-[16px] leading-[24px] text-[var(--uc-color-2)]">
+              Choose your path before entering. One platform for services, networking
+              events, software & services reselling, and tracked referrals.
+            </p>
+          </div>
+
+          <div className="mt-8 grid w-full gap-5 sm:grid-cols-2">
+            <button
+              type="button"
+              onClick={handleSeekerEntry}
+              className="font-uc group flex flex-col justify-between rounded-[8px] border-2 border-[var(--jd-bg-dc-primary)] bg-[var(--uc-color-8)] p-6 text-left shadow-[var(--jd-shadow-sm)] transition-transform hover:-translate-y-0.5"
+            >
+              <div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]">
+                  <Search className="h-6 w-6" />
+                </div>
+                <h2 className="mt-4 text-[20px] font-bold text-[var(--uc-color-1)]">
+                  Looking for a service
+                </h2>
+                <p className="mt-2 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                  Enter the home page to browse listed businesses, services, events,
+                  resale offers, and referrals freely. Sign in only when you want to
+                  book an appointment, call, or connect.
+                </p>
+              </div>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-bold text-[var(--jd-bg-dc-primary-hover)]">
+                <span>Enter as a Service Seeker</span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleProviderEntry}
+              className="font-uc group flex flex-col justify-between rounded-[8px] border-2 border-[var(--uc-color-3)] bg-[var(--uc-color-8)] p-6 text-left shadow-[var(--jd-shadow-sm)] transition-transform hover:-translate-y-0.5"
+            >
+              <div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                  <Briefcase className="h-6 w-6" />
+                </div>
+                <h2 className="mt-4 text-[20px] font-bold text-[var(--uc-color-1)]">
+                  Visit as a Service Provider
+                </h2>
+                <p className="mt-2 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                  {user
+                    ? "Go directly to your Provider Dashboard to list your business, services, pricing, and contact details."
+                    : "Sign in or create an account to list your business, services, pricing, and full contact details."}
+                </p>
+              </div>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-bold text-[var(--uc-color-3)]">
+                <span>
+                  {user ? "Go to Provider Dashboard" : "Sign in & List Business"}
+                </span>
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </button>
+          </div>
+        </main>
+
+        <footer className="font-jd border-t border-[var(--uc-color-7)] bg-[var(--uc-color-8)] py-4 text-center text-[12px] text-[var(--jd-color-667281)]">
+          Lead Orbit — Lead Generation · Networking · Reselling · Referrals
+        </footer>
+
+        <AuthModal
+          open={authOpen}
+          defaultRole={authIntent === "PROVIDER_FLOW" ? "PROVIDER" : "BOTH"}
+          subtitle={
+            authIntent === "PROVIDER_FLOW"
+              ? "Sign in or create a provider account to list your business, services, and contact details."
+              : undefined
+          }
+          onClose={() => {
+            setAuthOpen(false);
+            setPendingAction(null);
+            setAuthIntent("DEFAULT");
+          }}
+          onSuccess={(loggedInUser) => {
+            setUser(loggedInUser);
+            if (authIntent === "PROVIDER_FLOW") {
+              setAuthIntent("DEFAULT");
+              router.push("/dashboard");
+              return;
+            }
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--uc-color-8)]">
+      {/* Header — Justdial discovery navigation */}
+      <header className="font-jd sticky top-0 z-30 border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href={user ? "/explore" : "/"}
+              className="flex items-center gap-2 text-[20px] font-bold tracking-tight text-[var(--jd-text-timer-countdown)]"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-[5px] bg-[var(--jd-bg-dc-primary)] text-[14px] font-extrabold text-[var(--uc-color-8)]">
+                LO
+              </span>
+              <span>Lead Orbit</span>
+            </Link>
+            <span className="hidden rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[12px] font-medium text-[var(--jd-color-414e5a)] sm:inline-block">
+              Global · B2B & B2C
+            </span>
+          </div>
+
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-3">
+            <select
+              aria-label="Filter by country"
+              value={market}
+              onChange={(e) => setMarket(e.target.value)}
+              className="rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-2.5 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)]"
+            >
+              <option value="ALL">All countries</option>
+              {COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <Link
+              href="/dashboard"
+              className="rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[14px] font-semibold text-[var(--jd-color-414e5a)] transition-colors hover:bg-[var(--jd-bg-hover)]"
+            >
+              Dashboard & Post
+            </Link>
+
+            {!lockedPart && !lockedSector && !user && (
+              <Link
+                href="/"
+                className="rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[13px] font-semibold text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+              >
+                Switch role
+              </Link>
+            )}
+
+            {user ? (
+              <div className="flex items-center gap-2">
+                <span className="hidden text-[13px] font-medium text-[var(--jd-color-414e5a)] md:inline">
+                  {user.name} ({user.market})
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                >
+                  Sign out
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)] transition-colors hover:bg-[var(--jd-bg-dc-primary-hover)]"
+              >
+                Sign in
+              </button>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      {/* Hero Search — Tailored per isolated section/sector or full platform */}
+      <section
+        className="font-jd border-b border-[var(--uc-color-7)] py-8 sm:py-10"
+        style={{
+          backgroundColor: lockedSector
+            ? lockedSector.accentBg
+            : lockedPart === "NETWORKING"
+            ? "var(--jd-bg-blog-card-2)"
+            : lockedPart === "RESELLING"
+            ? "var(--jd-bg-blog-card-3)"
+            : lockedPart === "REFER"
+            ? "var(--jd-bg-avatar-odd)"
+            : "var(--jd-bg-light-blues)",
+        }}
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          {(lockedPart || lockedSector) && (
+            <div className="mb-4">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1 text-[13px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>All sections & sectors</span>
+              </Link>
+            </div>
+          )}
+
+          <div className="max-w-3xl">
+            <h1 className="text-[28px] font-bold leading-[36px] text-[var(--jd-text-timer-countdown)] sm:text-[32px] sm:leading-[40px]">
+              {lockedSector
+                ? `${lockedSector.name} — Services & Referrals`
+                : lockedPart === "LEAD_GEN"
+                ? "Service Providers & Lead Generation"
+                : lockedPart === "NETWORKING"
+                ? "Networking Events & Summits"
+                : lockedPart === "RESELLING"
+                ? "Software & Services Reselling"
+                : lockedPart === "REFER"
+                ? "Tracked Referrals & Requirement Passing"
+                : "Find the right business, event, software reseller, or referral partner"}
+            </h1>
+            <p className="mt-2 text-[16px] leading-[24px] text-[var(--jd-color-414e5a)]">
+              {lockedSector
+                ? lockedSector.tagline
+                : lockedPart === "LEAD_GEN"
+                ? "Verified B2B & B2C providers. Browse freely; sign in only to book an appointment, call, or connect."
+                : lockedPart === "NETWORKING"
+                ? "Online, offline, and hybrid events across India and the US with instant in-platform ticket registration."
+                : lockedPart === "RESELLING"
+                ? "Authorized software and service resale offers with transparent maker attribution and partner margins."
+                : lockedPart === "REFER"
+                ? "Pass requirements onward to someone who can deliver, with tracked hops and reward attribution."
+                : "Browse businesses and services freely—sign in only when you want to book an appointment, call, or list your own business."}
+            </p>
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runSearch();
+            }}
+            className="mt-6 flex flex-col gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3 shadow-[var(--jd-shadow-sm)] md:flex-row md:items-center"
+          >
+            <div className="flex flex-1 items-center gap-2 border-b border-[var(--uc-color-7)] pb-2 md:border-b-0 md:border-r md:pb-0 md:pr-3">
+              <Search className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
+              <input
+                id="lead-orbit-search-input"
+                type="text"
+                aria-label="Search services, events, resale offers, or referrals"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search service, keyword, software, or event (e.g. office interior design, hubspot)"
+                className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex items-center gap-2 md:w-64">
+              <MapPin className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
+              <input
+                id="lead-orbit-search-input"
+                type="text"
+                aria-label="Location"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="City (e.g. Pune, Mumbai, Austin)"
+                className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="rounded-[7px] bg-[var(--jd-bg-dc-primary)] px-6 py-2.5 text-[15px] font-semibold text-[var(--uc-color-8)] transition-colors hover:bg-[var(--jd-bg-dc-primary-hover)]"
+            >
+              Search
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* Main Content — Isolated Entry Portals + Distinct Section Designs */}
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        {!lockedPart && !lockedSector && (
+          <div className="mb-10 space-y-8">
+            {/* 4 Isolated Section Entry Cards — Distinct Design per Part */}
+            <div>
+              <h2 className="font-jd text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
+                Enter by platform section
+              </h2>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Link
+                  href="/services"
+                  className="font-uc group rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--uc-color-8)] p-4 transition-colors hover:bg-[var(--jd-bg-light-blues)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <Briefcase className="h-5 w-5 text-[var(--uc-color-3)]" />
+                    <ArrowRight className="h-4 w-4 text-[var(--uc-color-3)] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                  <p className="mt-3 text-[16px] font-bold text-[var(--uc-color-1)]">
+                    Lead Generation
+                  </p>
+                  <p className="mt-1 text-[13px] text-[var(--uc-color-4)]">
+                    Service providers, appointments & direct connect.
+                  </p>
+                </Link>
+
+                <Link
+                  href="/events"
+                  className="font-jd group rounded-[8px] border border-[var(--jd-bg-dc-primary)] bg-[var(--jd-bg-blog-card-2)] p-4 transition-colors hover:bg-[var(--jd-bg-progress-track)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <Calendar className="h-5 w-5 text-[var(--jd-bg-dc-primary-hover)]" />
+                    <ArrowRight className="h-4 w-4 text-[var(--jd-bg-dc-primary-hover)] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                  <p className="mt-3 text-[16px] font-bold text-[var(--jd-text-timer-countdown)]">
+                    Networking Events
+                  </p>
+                  <p className="mt-1 text-[13px] text-[var(--jd-color-414e5a)]">
+                    Tech summits, meetups & instant tickets.
+                  </p>
+                </Link>
+
+                <Link
+                  href="/resale"
+                  className="font-jd group rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] p-4 transition-colors hover:bg-[var(--jd-bg-progress-track)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <Package className="h-5 w-5 text-[var(--uc-color-3)]" />
+                    <ArrowRight className="h-4 w-4 text-[var(--uc-color-3)] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                  <p className="mt-3 text-[16px] font-bold text-[var(--jd-text-timer-countdown)]">
+                    Reselling
+                  </p>
+                  <p className="mt-1 text-[13px] text-[var(--jd-color-414e5a)]">
+                    Software & services resale with maker attribution.
+                  </p>
+                </Link>
+
+                <Link
+                  href="/refer"
+                  className="font-uc group rounded-[8px] border border-[var(--jd-bg-avatar-accent)] bg-[var(--jd-bg-avatar-odd)] p-4 transition-colors hover:bg-[var(--jd-bg-hover)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <GitBranch className="h-5 w-5 text-[var(--jd-text-discount-off)]" />
+                    <ArrowRight className="h-4 w-4 text-[var(--jd-text-discount-off)] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                  <p className="mt-3 text-[16px] font-bold text-[var(--uc-color-1)]">
+                    Referrals
+                  </p>
+                  <p className="mt-1 text-[13px] text-[var(--jd-text-discount-off)]">
+                    Pass requirements onward & earn rewards.
+                  </p>
+                </Link>
+              </div>
+            </div>
+
+            {/* Isolated Sector Entry Cards */}
+            <div>
+              <div className="flex items-center gap-2">
+                <Layers className="h-5 w-5 text-[var(--jd-bg-dc-primary)]" />
+                <h2 className="font-jd text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
+                  Enter by service sector
+                </h2>
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {SECTORS.map((sec) => (
+                  <Link
+                    key={sec.slug}
+                    href={`/sectors/${sec.slug}`}
+                    className="rounded-[8px] border p-4 transition-transform hover:-translate-y-0.5"
+                    style={{
+                      backgroundColor: sec.accentBg,
+                      borderColor: sec.borderColor,
+                    }}
+                  >
+                    <span
+                      className="text-[11px] font-bold"
+                      style={{ color: sec.accentText }}
+                    >
+                      {sec.audience}
+                    </span>
+                    <p className="mt-1 text-[15px] font-bold text-[var(--uc-color-1)]">
+                      {sec.name}
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-[12px] text-[var(--uc-color-2)]">
+                      {sec.tagline}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col justify-between gap-4 border-b border-[var(--uc-color-7)] pb-4 md:flex-row md:items-center">
+          {/* Four equal parts + All (hidden when locked to one part) */}
+          {!lockedPart ? (
+            <div role="tablist" aria-label="Platform capabilities" className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "ALL", label: `All (${results.counts.total})` },
+                  { id: "LEAD_GEN", label: `Lead generation (${results.counts.listings})` },
+                  { id: "NETWORKING", label: `Networking events (${results.counts.events})` },
+                  { id: "RESELLING", label: `Reselling (${results.counts.resales})` },
+                  { id: "REFER", label: `Referrals (${results.counts.referrals})` },
+                ] as { id: PartTab; label: string }[]
+              ).map((t) => (
+                <button
+                  key={t.id}
+                  role="tab"
+                  aria-selected={part === t.id}
+                  type="button"
+                  onClick={() => setPart(t.id)}
+                  className={`rounded-[200px] px-4 py-1.5 text-[14px] font-semibold transition-colors ${
+                    part === t.id
+                      ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
+                      : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[15px] font-semibold text-[var(--uc-color-1)]">
+              Showing {results.counts.total} result(s)
+            </p>
+          )}
+
+          <div className="flex items-center gap-2">
+            <span className="text-[13px] font-medium text-[var(--uc-color-4)]">
+              Audience:
+            </span>
+            {(["ALL", "B2B", "B2C"] as AudienceFilter[]).map((aud) => (
+              <button
+                key={aud}
+                type="button"
+                onClick={() => setAudience(aud)}
+                className={`rounded-[4px] px-2.5 py-1 text-[12px] font-semibold transition-colors ${
+                  audience === aud
+                    ? "bg-[var(--jd-bg-dc-primary)] text-[var(--uc-color-8)]"
+                    : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                }`}
+              >
+                {aud === "ALL" ? "All" : aud}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="mt-6 rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-4 text-[14px] text-[var(--color-error)]"
+          >
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div
+                key={n}
+                className="h-56 animate-pulse rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-shimmer-highlight)] p-5"
+              />
+            ))}
+          </div>
+        ) : results.counts.total === 0 ? (
+          <div className="mt-8 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-8 text-center">
+            <p className="text-[18px] font-semibold text-[var(--uc-color-1)]">
+              No matching listings, events, resale offers, or referrals found
+            </p>
+            <p className="mt-1 text-[14px] text-[var(--uc-color-4)]">
+              Try clearing your location filter or searching with broader keywords.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setLocation("");
+                setPart("ALL");
+                setMarket("ALL");
+                setAudience("ALL");
+                void runSearch({ q: "", loc: "", p: "ALL", m: "ALL", a: "ALL" });
+              }}
+              className="mt-4 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)]"
+            >
+              Reset all filters
+            </button>
+          </div>
+        ) : (
+          <div className="font-uc mt-6 space-y-10">
+            {/* 1. Lead Generation */}
+            {results.listings.length > 0 && (
+              <section aria-labelledby="section-lead-gen">
+                <div className="mb-4 flex items-center gap-2">
+                  <Briefcase className="h-5 w-5 text-[var(--uc-color-3)]" />
+                  <h2
+                    id="section-lead-gen"
+                    className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
+                  >
+                    Service providers & lead generation
+                  </h2>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {results.listings.map((item) => (
+                    <article
+                      key={item.id}
+                      className="flex flex-col justify-between rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 transition-colors hover:border-[var(--uc-color-5)]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                            {item.segment} · {item.audience}
+                          </span>
+                          <span className="flex items-center gap-1 text-[12px] font-semibold text-[var(--jd-bg-green)]">
+                            {item.isVerified && <BadgeCheck className="h-4 w-4" />}
+                            {item.rating.toFixed(1)} ({item.reviewCount})
+                          </span>
+                        </div>
+
+                        <h3 className="mt-3 text-[16px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                          {item.title}
+                        </h3>
+                        <p className="text-[14px] font-semibold text-[var(--uc-color-2)]">
+                          {item.companyName}
+                        </p>
+                        <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                          {item.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 border-t border-[var(--uc-color-7)] pt-3">
+                        <div className="flex items-center justify-between text-[12px] text-[var(--uc-color-4)]">
+                          <span>
+                            {item.city} ({item.market})
+                          </span>
+                          <span>{item.responseTime}</span>
+                        </div>
+                        <p className="mt-1 text-[14px] font-semibold text-[var(--uc-color-1)]">
+                          {item.priceRange}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleActionClick({ type: "ENQUIRY", item })}
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95"
+                        >
+                          <span>
+                            {user ? "Book appointment / Connect" : "Sign in to book or call"}
+                          </span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 2. Networking Events — Luma + Justdial Event Card Design */}
+            {results.events.length > 0 && (
+              <section aria-labelledby="section-networking" className="font-jd">
+                <div className="mb-4 flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-[var(--jd-bg-dc-primary)]" />
+                  <h2
+                    id="section-networking"
+                    className="text-[20px] font-bold leading-[28px] text-[var(--jd-text-timer-countdown)]"
+                  >
+                    Networking events
+                  </h2>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {results.events.map((ev) => {
+                    const pct = Math.min(
+                      100,
+                      Math.round((ev._count.registrations / Math.max(1, ev.capacity)) * 100)
+                    );
+                    return (
+                      <article
+                        key={ev.id}
+                        className="flex flex-col justify-between overflow-hidden rounded-[7px] border border-[var(--jd-bg-stillhavequestion)] bg-[var(--uc-color-8)] shadow-[var(--jd-shadow-sm)]"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 bg-[var(--jd-bg-blog-card-2)] px-5 py-2.5">
+                            <span className="text-[12px] font-bold text-[var(--jd-text-timer-countdown)]">
+                              {ev.mode} · {ev.category}
+                            </span>
+                            <span className="text-[12px] font-semibold text-[var(--jd-bg-dc-primary-hover)]">
+                              {formatEventDate(ev.startAt)}
+                            </span>
+                          </div>
+                          <div className="p-5">
+                            <h3 className="text-[17px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                              {ev.title}
+                            </h3>
+                            <p className="mt-1 text-[12px] text-[var(--jd-color-667281)]">
+                              {ev.city} ({ev.market}) · {ev.venueOrLink}
+                            </p>
+                            <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--jd-color-414e5a)]">
+                              {ev.description}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="border-t border-[var(--uc-color-7)] px-5 py-4">
+                          <div className="flex items-center justify-between text-[13px]">
+                            <span className="font-bold text-[var(--jd-text-timer-countdown)]">
+                              {ev.ticketPrice === 0
+                                ? "Free ticket"
+                                : `${ev.currency} ${ev.ticketPrice}`}
+                            </span>
+                            <span className="text-[12px] text-[var(--jd-color-667281)]">
+                              {ev._count.registrations} / {ev.capacity} registered
+                            </span>
+                          </div>
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[4px] bg-[var(--jd-bg-progress-track)]">
+                            <div
+                              className="h-full bg-[var(--jd-bg-dc-primary)]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleActionClick({ type: "EVENT", item: ev })}
+                            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-colors hover:bg-[var(--jd-bg-dc-primary-hover)]"
+                          >
+                            <span>Register / Get ticket</span>
+                            <ArrowRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {/* 3. Reselling — B2B Partner & Maker Attribution Design */}
+            {results.resales.length > 0 && (
+              <section aria-labelledby="section-reselling" className="font-jd">
+                <div className="mb-4 flex items-center gap-2">
+                  <Package className="h-5 w-5 text-[var(--uc-color-3)]" />
+                  <h2
+                    id="section-reselling"
+                    className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
+                  >
+                    Software & services reselling
+                  </h2>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {results.resales.map((offer) => (
+                    <article
+                      key={offer.id}
+                      className="flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--uc-color-8)]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 bg-[var(--jd-bg-blog-card-3)] px-5 py-2.5">
+                          <span className="text-[12px] font-bold text-[var(--uc-color-3)]">
+                            {offer.offerType} resale · {offer.audience}
+                          </span>
+                          <span className="text-[12px] font-medium text-[var(--jd-color-414e5a)]">
+                            {offer.city} ({offer.market})
+                          </span>
+                        </div>
+                        <div className="p-5">
+                          <h3 className="text-[16px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                            {offer.title}
+                          </h3>
+                          <p className="mt-1 inline-block rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                            Original maker: {offer.makerName}
+                          </p>
+                          <p className="mt-1 text-[12px] text-[var(--uc-color-4)]">
+                            Resold by {offer.reseller.companyName ?? offer.reseller.name}
+                          </p>
+                          <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                            {offer.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="border-t border-[var(--uc-color-7)] px-5 py-4">
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="font-bold text-[var(--uc-color-1)]">
+                            {offer.priceLabel}
+                          </span>
+                          {offer.commissionOrMargin && (
+                            <span className="rounded-[4px] bg-[var(--jd-bg-avatar-odd)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-discount-off)]">
+                              {offer.commissionOrMargin}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleActionClick({ type: "RESALE", item: offer })}
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95"
+                        >
+                          <span>Request resale offer</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 4. Refer — Tracked Requirement & Hop Chain Design */}
+            {results.referrals.length > 0 && (
+              <section aria-labelledby="section-refer" className="font-uc">
+                <div className="mb-4 flex items-center gap-2">
+                  <GitBranch className="h-5 w-5 text-[var(--jd-bg-green)]" />
+                  <h2
+                    id="section-refer"
+                    className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
+                  >
+                    Tracked referrals
+                  </h2>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {results.referrals.map((ref) => (
+                    <article
+                      key={ref.id}
+                      className="flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--jd-bg-avatar-accent)] bg-[var(--uc-color-8)]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 bg-[var(--jd-bg-avatar-odd)] px-5 py-2.5">
+                          <span className="text-[12px] font-bold text-[var(--jd-text-discount-off)]">
+                            {ref.segment} · {ref.status.replace("_", " ")}
+                          </span>
+                          <span className="text-[12px] font-medium text-[var(--uc-color-2)]">
+                            {ref.city} ({ref.market})
+                          </span>
+                        </div>
+                        <div className="p-5">
+                          <h3 className="text-[16px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                            {ref.title}
+                          </h3>
+                          <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                            {ref.requirement}
+                          </p>
+                          {ref.hops.length > 0 && (
+                            <p className="mt-2 border-l-2 border-[var(--jd-bg-avatar-accent)] pl-2.5 text-[12px] text-[var(--uc-color-4)]">
+                              Latest hop → {ref.hops[ref.hops.length - 1].toName}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="border-t border-[var(--uc-color-7)] px-5 py-4">
+                        <div className="flex items-center justify-between text-[12px] text-[var(--uc-color-4)]">
+                          <span className="flex items-center gap-1 font-semibold text-[var(--jd-bg-green)]">
+                            <Sparkles className="h-3.5 w-3.5" />
+                            Reward: {ref.rewardValue}
+                          </span>
+                          <span>{ref.hops.length} hop(s)</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleActionClick({ type: "REFER_PASS", item: ref })}
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--jd-bg-green)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95"
+                        >
+                          <UserCheck className="h-4 w-4" />
+                          <span>Refer someone who can do it</span>
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer className="font-jd mt-12 border-t border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] py-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-[13px] text-[var(--jd-color-667281)] sm:px-6">
+          <div className="flex items-center gap-2">
+            <Globe className="h-4 w-4" />
+            <span>
+              Lead Orbit — One platform for Lead Generation, Networking, Reselling
+              & Referrals globally.
+            </span>
+          </div>
+          <Link
+            href="/dashboard"
+            className="font-semibold text-[var(--jd-bg-dc-primary-hover)] hover:underline"
+          >
+            Open Dashboard & Create Listing
+          </Link>
+        </div>
+      </footer>
+
+      <AuthModal
+        open={authOpen}
+        defaultRole={authIntent === "PROVIDER_FLOW" ? "PROVIDER" : "BOTH"}
+        subtitle={
+          authIntent === "PROVIDER_FLOW"
+            ? "Sign in or create a provider account to list your business, services, and contact details."
+            : undefined
+        }
+        onClose={() => {
+          setAuthOpen(false);
+          setPendingAction(null);
+          setAuthIntent("DEFAULT");
+        }}
+        onSuccess={(loggedInUser) => {
+          setUser(loggedInUser);
+          if (authIntent === "PROVIDER_FLOW") {
+            setAuthIntent("DEFAULT");
+            router.push("/dashboard");
+            return;
+          }
+          if (pendingAction) {
+            setActiveAction(pendingAction);
+            setPendingAction(null);
+          }
+        }}
+      />
+
+      <ActionModal
+        action={activeAction}
+        onClose={() => setActiveAction(null)}
+        onCompleted={() => {
+          void runSearch();
+        }}
+      />
+    </div>
+  );
+}

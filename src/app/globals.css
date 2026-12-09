@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* === Justdial Design Tokens (Search, Discovery, Marketing) === */
+  --jd-bg-dc-primary: #3D8FE0;
+  --jd-bg-dc-primary-hover: #0052A3;
+  --jd-bg-dc-primary-hover-mid: #2E73B8;
+  --jd-bg-green: #007A0C;
+  --jd-bg-avatar-accent: #FFBD64;
+  --jd-bg-progress-empty: #CFCFCF;
+  --jd-bg-cta-disabled: #B1D5F2;
+  --jd-bg-stillhavequestion: #D0E2FF;
+  --jd-bg-hover: #EBEBEB;
+  --jd-bg-avatar-odd: #FAEBD7;
+  --jd-bg-shimmer-highlight: #EDEEF1;
+  --jd-bg-progress-track: #E8F0FD;
+  --jd-bg-blog-card-3: #EFF1FB;
+  --jd-bg-blog-card-2: #DEF7FF;
+  --jd-bg-light-blues: #F4F7FF;
+  --jd-text-timer-countdown: #214478;
+  --jd-color-414e5a: #414E5A;
+  --jd-text-discount-off: #8B410E;
+  --jd-color-667281: #667281;
+  --jd-color-dadce0: #717171;
+
+  --jd-shadow-sm: rgba(0, 0, 0, 0.1) 0px 2px 6px 0px;
+  --jd-shadow-md: rgba(242, 224, 207, 0.5) 0px 4px 104px 0px;
+
+  --jd-radius-sm: 2.51981px;
+  --jd-radius-md: 4px;
+  --jd-radius-lg: 5px;
+  --jd-radius-xl: 7px;
+  --jd-radius-full: 10px;
+  --jd-radius-6: 16px;
+  --jd-radius-7: 19px 19px 0px 0px;
+  --jd-radius-8: 20px;
+
+  /* === Urban Company Design Tokens (Service Cards, Provider Detail, Booking/Enquiry) === */
+  --uc-color-8: #FFFFFF;
+  --uc-color-1: #0F0F0F;
+  --uc-color-2: #545454;
+  --uc-color-4: #757575;
+  --uc-color-3: #6E42E5;
+  --uc-color-5: #C5B4F5;
+  --uc-color-6: #E3E3E3;
+  --uc-color-7: #EDEDED;
+
+  --uc-shadow-sm: rgba(0, 0, 0, 0.08) 0px 0px 0px 0px;
+
+  --uc-radius-sm: 0px 8px 8px 0px;
+  --uc-radius-md: 4px;
+  --uc-radius-lg: 8px;
+  --uc-radius-xl: 8px 0px 0px 8px;
+  --uc-radius-full: 200px;
+
+  --uc-space-1: 2px;
+  --uc-space-2: 4px;
+  --uc-space-3: 6px;
+  --uc-space-4: 8px;
+  --uc-space-5: 12px;
+  --uc-space-6: 16px;
+  --uc-space-7: 24px;
+  --uc-space-8: 32px;
+
+  /* Semantic destructive/error only */
+  --color-error: #B91C1C;
+  --color-error-bg: #FEF2F2;
+  --color-error-border: #FECACA;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-jd: var(--font-manrope), var(--font-poppins), "Times New Roman", serif;
+  --font-uc: -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--uc-color-8);
+  color: var(--uc-color-1);
+  font-family: var(--font-uc);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-jd {
+  font-family: var(--font-manrope), var(--font-poppins), "Times New Roman", serif;
+}
+
+.font-uc {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Accessible focus-visible ring across all interactive elements */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--uc-color-3);
+  outline-offset: 2px;
 }

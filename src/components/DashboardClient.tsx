@@ -1,0 +1,1294 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  GitBranch,
+  Package,
+  Plus,
+  Ticket,
+} from "lucide-react";
+import type { UserProfile } from "@/types/domain";
+import { COUNTRIES } from "@/lib/countries";
+import { AuthModal } from "./AuthModal";
+
+interface DashboardData {
+  user: UserProfile;
+  myListings: Array<{
+    id: string;
+    title: string;
+    companyName: string;
+    segment: string;
+    audience: string;
+    market: string;
+    city: string;
+    priceRange: string;
+    _count: { enquiries: number };
+  }>;
+  incomingEnquiries: Array<{
+    id: string;
+    senderName: string;
+    senderEmail: string;
+    senderPhone: string | null;
+    requirement: string;
+    enquiryType?: string;
+    preferredDate?: string | null;
+    budget: string | null;
+    status: string;
+    listing: { id: string; title: string };
+  }>;
+  outgoingEnquiries: Array<{
+    id: string;
+    requirement: string;
+    enquiryType?: string;
+    preferredDate?: string | null;
+    budget: string | null;
+    status: string;
+    listing: { id: string; title: string; companyName: string; city: string };
+  }>;
+  organizedEvents: Array<{
+    id: string;
+    title: string;
+    mode: string;
+    market: string;
+    city: string;
+    startAt: string;
+    capacity: number;
+    ticketPrice: number;
+    currency: string;
+    _count: { registrations: number };
+  }>;
+  myRegistrations: Array<{
+    id: string;
+    ticketCode: string;
+    paymentStatus: string;
+    status: string;
+    event: {
+      id: string;
+      title: string;
+      mode: string;
+      city: string;
+      venueOrLink: string;
+      startAt: string;
+    };
+  }>;
+  myResaleOffers: Array<{
+    id: string;
+    title: string;
+    makerName: string;
+    offerType: string;
+    market: string;
+    city: string;
+    priceLabel: string;
+    enquiries: Array<{
+      id: string;
+      buyerName: string;
+      buyerEmail: string;
+      message: string;
+      status: string;
+    }>;
+  }>;
+  myResaleEnquiries: Array<{
+    id: string;
+    message: string;
+    status: string;
+    offer: { id: string; title: string; makerName: string; priceLabel: string };
+  }>;
+  createdReferrals: Array<{
+    id: string;
+    title: string;
+    segment: string;
+    market: string;
+    city: string;
+    rewardType: string;
+    rewardValue: string;
+    status: string;
+    assignee: { id: string; name: string; email: string } | null;
+    hops: Array<{
+      id: string;
+      toName: string;
+      toEmail: string;
+      note: string | null;
+    }>;
+  }>;
+  assignedReferrals: Array<{
+    id: string;
+    title: string;
+    requirement: string;
+    segment: string;
+    market: string;
+    city: string;
+    rewardType: string;
+    rewardValue: string;
+    status: string;
+    creator: { id: string; name: string; email: string };
+    hops: Array<{
+      id: string;
+      toName: string;
+      toEmail: string;
+      note: string | null;
+    }>;
+  }>;
+}
+
+type DashTab = "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
+
+export function DashboardClient({
+  initialUser,
+}: {
+  initialUser: UserProfile | null;
+}) {
+  const [user, setUser] = useState<UserProfile | null>(initialUser);
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [tab, setTab] = useState<DashTab>("LEAD_GEN");
+  const [loading, setLoading] = useState(Boolean(initialUser));
+  const [authOpen, setAuthOpen] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Create form states
+  const [listingForm, setListingForm] = useState({
+    title: "",
+    companyName: initialUser?.companyName ?? "",
+    segment: "IT & Software",
+    audience: "BOTH",
+    market: initialUser?.market ?? "IN",
+    city: initialUser?.city ?? "",
+    keywords: "",
+    description: "",
+    priceRange: "",
+    contactPhone: "",
+    contactEmail: initialUser?.email ?? "",
+    website: "",
+  });
+
+  const [eventForm, setEventForm] = useState({
+    title: "",
+    mode: "OFFLINE",
+    market: initialUser?.market ?? "IN",
+    city: initialUser?.city ?? "Mumbai",
+    venueOrLink: "",
+    category: "Tech Summit",
+    keywords: "",
+    description: "",
+    startAt: "",
+    capacity: "100",
+    ticketPrice: "0",
+  });
+
+  const [resaleForm, setResaleForm] = useState({
+    title: "",
+    makerName: "",
+    offerType: "SOFTWARE",
+    audience: "B2B",
+    market: initialUser?.market ?? "IN",
+    city: initialUser?.city ?? "",
+    keywords: "",
+    description: "",
+    priceLabel: "",
+    commissionOrMargin: "",
+  });
+
+  const [referralForm, setReferralForm] = useState({
+    title: "",
+    requirement: "",
+    segment: "IT & Software",
+    market: initialUser?.market ?? "IN",
+    city: initialUser?.city ?? "",
+    keywords: "",
+    rewardType: "COMMISSION",
+    rewardValue: "",
+    recipientName: "",
+    recipientEmail: "",
+  });
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/dashboard");
+      if (res.status === 401) {
+        setUser(null);
+        setData(null);
+        return;
+      }
+      if (!res.ok) throw new Error("Failed to load dashboard");
+      const json = (await res.json()) as DashboardData;
+      setData(json);
+    } catch {
+      setError("Could not load dashboard data.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) {
+      void loadDashboard();
+    } else {
+      setLoading(false);
+    }
+  }, [userId, loadDashboard]);
+
+  async function updateEnquiryStatus(id: string, status: string) {
+    setError(null);
+    const res = await fetch("/api/enquiries", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      setFeedback(`Enquiry updated to ${status.replace("_", " ")}.`);
+      void loadDashboard();
+    } else {
+      setError("Failed to update enquiry status.");
+    }
+  }
+
+  async function actOnReferral(
+    referralId: string,
+    action: "ACCEPT" | "MARK_WORKED_OUT" | "MARK_REWARDED"
+  ) {
+    setError(null);
+    const res = await fetch(`/api/referrals/${referralId}/hop`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    if (res.ok) {
+      setFeedback(`Referral marked ${action.replaceAll("_", " ").toLowerCase()}.`);
+      void loadDashboard();
+    } else {
+      setError("Failed to update referral.");
+    }
+  }
+
+  async function submitListing(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setFeedback(null);
+    const res = await fetch("/api/listings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(listingForm),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Failed to create listing.");
+      return;
+    }
+    setFeedback("Service listing published and now searchable.");
+    setListingForm((f) => ({
+      ...f,
+      title: "",
+      keywords: "",
+      description: "",
+      priceRange: "",
+      contactPhone: "",
+      website: "",
+    }));
+    void loadDashboard();
+  }
+
+  async function submitEvent(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setFeedback(null);
+    const res = await fetch("/api/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...eventForm,
+        capacity: Number(eventForm.capacity),
+        ticketPrice: Number(eventForm.ticketPrice),
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Failed to create event.");
+      return;
+    }
+    setFeedback("Event published and open for registration.");
+    setEventForm((f) => ({
+      ...f,
+      title: "",
+      venueOrLink: "",
+      keywords: "",
+      description: "",
+      startAt: "",
+    }));
+    void loadDashboard();
+  }
+
+  async function submitResale(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setFeedback(null);
+    const res = await fetch("/api/resales", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(resaleForm),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Failed to create resale offer.");
+      return;
+    }
+    setFeedback("Resale offer published.");
+    setResaleForm((f) => ({
+      ...f,
+      title: "",
+      makerName: "",
+      keywords: "",
+      description: "",
+      priceLabel: "",
+      commissionOrMargin: "",
+    }));
+    void loadDashboard();
+  }
+
+  async function submitReferral(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setFeedback(null);
+    const res = await fetch("/api/referrals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(referralForm),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Failed to post referral.");
+      return;
+    }
+    setFeedback("Referral requirement posted and tracked.");
+    setReferralForm((f) => ({
+      ...f,
+      title: "",
+      requirement: "",
+      keywords: "",
+      rewardValue: "",
+      recipientName: "",
+      recipientEmail: "",
+    }));
+    void loadDashboard();
+  }
+
+  return (
+    <div className="min-h-screen bg-[var(--uc-color-8)]">
+      <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/explore"
+              className="flex items-center gap-1.5 rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Back to explore</span>
+            </Link>
+            <h1 className="text-[18px] font-bold text-[var(--jd-text-timer-countdown)]">
+              Lead Orbit Dashboard
+            </h1>
+          </div>
+
+          {user ? (
+            <span className="text-[13px] font-semibold text-[var(--jd-color-414e5a)]">
+              {user.name} · {user.city} ({user.market})
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)] hover:bg-[var(--jd-bg-dc-primary-hover)]"
+            >
+              Sign in
+            </button>
+          )}
+        </div>
+      </header>
+
+      <main className="font-uc mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        {!user ? (
+          <div className="mx-auto max-w-lg rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-8 text-center">
+            <h2 className="text-[20px] font-bold text-[var(--uc-color-1)]">
+              Sign in to manage listings, events, resale offers & referrals
+            </h2>
+            <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+              Browsing and searching are open to everyone. Sign in (or use a 1-click
+              demo account) to publish and track activity across all four parts.
+            </p>
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="mt-5 rounded-[8px] bg-[var(--uc-color-3)] px-6 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+            >
+              Sign in or create account
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Tabs for the 4 equal parts */}
+            <div role="tablist" className="flex flex-wrap gap-2 border-b border-[var(--uc-color-7)] pb-4">
+              {(
+                [
+                  { id: "LEAD_GEN", label: "Lead generation", icon: Briefcase },
+                  { id: "NETWORKING", label: "Networking events", icon: Calendar },
+                  { id: "RESELLING", label: "Reselling", icon: Package },
+                  { id: "REFER", label: "Referrals", icon: GitBranch },
+                ] as const
+              ).map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    type="button"
+                    onClick={() => {
+                      setTab(t.id);
+                      setFeedback(null);
+                      setError(null);
+                    }}
+                    className={`flex items-center gap-2 rounded-[200px] px-4 py-2 text-[14px] font-semibold transition-colors ${
+                      tab === t.id
+                        ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
+                        : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span>{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {feedback && (
+              <div className="mt-4 flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] px-4 py-3 text-[14px] font-semibold text-[var(--jd-bg-green)]">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>{feedback}</span>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-4 py-3 text-[14px] text-[var(--color-error)]"
+              >
+                {error}
+              </div>
+            )}
+
+            {loading || !data ? (
+              <div className="mt-6 h-48 animate-pulse rounded-[8px] bg-[var(--jd-bg-shimmer-highlight)]" />
+            ) : (
+              <div className="mt-6 grid gap-8 lg:grid-cols-12">
+                {/* Left 7 cols: Activity & Tracking */}
+                <div className="space-y-6 lg:col-span-7">
+                  {tab === "LEAD_GEN" && (
+                    <>
+                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                          Incoming enquiries ({data.incomingEnquiries.length})
+                        </h2>
+                        {data.incomingEnquiries.length === 0 ? (
+                          <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+                            No enquiries received yet.
+                          </p>
+                        ) : (
+                          <div className="mt-4 space-y-3">
+                            {data.incomingEnquiries.map((enq) => (
+                              <div
+                                key={enq.id}
+                                className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] p-4"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[14px] font-bold text-[var(--uc-color-1)]">
+                                    {enq.senderName} ({enq.senderEmail})
+                                  </span>
+                                  <select
+                                    aria-label={`Status for enquiry from ${enq.senderName}`}
+                                    value={enq.status}
+                                    onChange={(e) =>
+                                      void updateEnquiryStatus(enq.id, e.target.value)
+                                    }
+                                    className="rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2 py-1 text-[12px] font-semibold"
+                                  >
+                                    <option value="NEW">NEW</option>
+                                    <option value="CONTACTED">CONTACTED</option>
+                                    <option value="QUALIFIED">QUALIFIED</option>
+                                    <option value="CLOSED_WON">CLOSED WON</option>
+                                    <option value="CLOSED_LOST">CLOSED LOST</option>
+                                  </select>
+                                </div>
+                                <p className="mt-1 text-[12px] font-medium text-[var(--uc-color-4)]">
+                                  {enq.enquiryType ? `${enq.enquiryType.replace("_", " ")} · ` : ""}
+                                  For: {enq.listing.title}
+                                  {enq.preferredDate ? ` · Preferred: ${enq.preferredDate}` : ""}
+                                  {enq.budget ? ` · Budget: ${enq.budget}` : ""}
+                                </p>
+                                <p className="mt-2 text-[14px] text-[var(--uc-color-2)]">
+                                  {enq.requirement}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+
+                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                          My listings ({data.myListings.length}) & sent enquiries (
+                          {data.outgoingEnquiries.length})
+                        </h2>
+                        <div className="mt-3 space-y-2">
+                          {data.myListings.map((l) => (
+                            <div
+                              key={l.id}
+                              className="flex items-center justify-between rounded-[4px] border border-[var(--uc-color-7)] px-3 py-2 text-[14px]"
+                            >
+                              <div>
+                                <span className="font-semibold text-[var(--uc-color-1)]">
+                                  {l.title}
+                                </span>
+                                <span className="ml-2 text-[12px] text-[var(--uc-color-4)]">
+                                  {l.city} ({l.market}) · {l.segment}
+                                </span>
+                              </div>
+                              <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
+                                {l._count.enquiries} enquiries
+                              </span>
+                            </div>
+                          ))}
+                          {data.outgoingEnquiries.map((oe) => (
+                            <div
+                              key={oe.id}
+                              className="rounded-[4px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] px-3 py-2 text-[13px]"
+                            >
+                              <span className="font-semibold text-[var(--uc-color-1)]">
+                                Sent to {oe.listing.companyName}:
+                              </span>{" "}
+                              <span className="text-[var(--uc-color-2)]">
+                                {oe.requirement}
+                              </span>
+                              <span className="ml-2 rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                                {oe.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    </>
+                  )}
+
+                  {tab === "NETWORKING" && (
+                    <>
+                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                          My event tickets ({data.myRegistrations.length})
+                        </h2>
+                        {data.myRegistrations.length === 0 ? (
+                          <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+                            You have not registered for any events yet.
+                          </p>
+                        ) : (
+                          <div className="mt-3 space-y-3">
+                            {data.myRegistrations.map((reg) => (
+                              <div
+                                key={reg.id}
+                                className="flex items-start justify-between gap-3 rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] p-4"
+                              >
+                                <div>
+                                  <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                                    {reg.event.title}
+                                  </p>
+                                  <p className="text-[13px] text-[var(--uc-color-2)]">
+                                    {reg.event.mode} · {reg.event.city} ·{" "}
+                                    {reg.event.venueOrLink}
+                                  </p>
+                                </div>
+                                <span className="flex items-center gap-1 rounded-[4px] bg-[var(--uc-color-8)] px-2.5 py-1 text-[12px] font-bold text-[var(--uc-color-3)]">
+                                  <Ticket className="h-3.5 w-3.5" />
+                                  {reg.ticketCode}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </section>
+
+                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                          Events I organize ({data.organizedEvents.length})
+                        </h2>
+                        <div className="mt-3 space-y-2">
+                          {data.organizedEvents.map((ev) => (
+                            <div
+                              key={ev.id}
+                              className="flex items-center justify-between rounded-[4px] border border-[var(--uc-color-7)] px-3 py-2 text-[14px]"
+                            >
+                              <span>
+                                <strong>{ev.title}</strong> ({ev.mode}, {ev.city})
+                              </span>
+                              <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
+                                {ev._count.registrations} / {ev.capacity} seats
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </section>
+                    </>
+                  )}
+
+                  {tab === "RESELLING" && (
+                    <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                      <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                        My resale offers ({data.myResaleOffers.length}) & requests (
+                        {data.myResaleEnquiries.length})
+                      </h2>
+                      <div className="mt-4 space-y-3">
+                        {data.myResaleOffers.map((offer) => (
+                          <div
+                            key={offer.id}
+                            className="rounded-[8px] border border-[var(--uc-color-7)] p-4"
+                          >
+                            <div className="flex items-center justify-between">
+                              <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                                {offer.title}
+                              </p>
+                              <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
+                                {offer.priceLabel}
+                              </span>
+                            </div>
+                            <p className="text-[13px] text-[var(--uc-color-4)]">
+                              Maker: {offer.makerName} · {offer.offerType} ·{" "}
+                              {offer.enquiries.length} buyer request(s)
+                            </p>
+                          </div>
+                        ))}
+                        {data.myResaleEnquiries.map((re) => (
+                          <div
+                            key={re.id}
+                            className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] p-3 text-[13px]"
+                          >
+                            <strong>Requested: {re.offer.title}</strong> (
+                            {re.offer.makerName}) — {re.message}
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {tab === "REFER" && (
+                    <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                      <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                        Tracked referrals ({data.createdReferrals.length} created ·{" "}
+                        {data.assignedReferrals.length} assigned to me)
+                      </h2>
+                      <div className="mt-4 space-y-4">
+                        {[...data.assignedReferrals, ...data.createdReferrals].map(
+                          (ref) => (
+                            <div
+                              key={ref.id}
+                              className="rounded-[8px] border border-[var(--uc-color-7)] p-4"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h3 className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                                  {ref.title}
+                                </h3>
+                                <span className="rounded-[4px] bg-[var(--jd-bg-avatar-odd)] px-2 py-0.5 text-[12px] font-semibold text-[var(--jd-text-discount-off)]">
+                                  {ref.status} · {ref.rewardValue}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[12px] text-[var(--uc-color-4)]">
+                                {ref.segment} · {ref.city} ({ref.market})
+                              </p>
+                              {ref.hops.length > 0 && (
+                                <div className="mt-3 space-y-1 border-l-2 border-[var(--uc-color-5)] pl-3 text-[12px] text-[var(--uc-color-2)]">
+                                  {ref.hops.map((h, i) => (
+                                    <p key={h.id}>
+                                      Hop {i + 1}: Passed to <strong>{h.toName}</strong> (
+                                      {h.toEmail}){h.note ? ` — "${h.note}"` : ""}
+                                    </p>
+                                  ))}
+                                </div>
+                              )}
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {ref.status !== "ACCEPTED" &&
+                                  ref.status !== "WORKED_OUT" &&
+                                  ref.status !== "REWARDED" && (
+                                    <button
+                                      type="button"
+                                      onClick={() => void actOnReferral(ref.id, "ACCEPT")}
+                                      className="rounded-[4px] border border-[var(--uc-color-6)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-hover)]"
+                                    >
+                                      Accept requirement
+                                    </button>
+                                  )}
+                                {ref.status !== "WORKED_OUT" &&
+                                  ref.status !== "REWARDED" && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void actOnReferral(ref.id, "MARK_WORKED_OUT")
+                                      }
+                                      className="rounded-[4px] bg-[var(--jd-bg-green)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-8)]"
+                                    >
+                                      Mark worked out
+                                    </button>
+                                  )}
+                                {ref.status === "WORKED_OUT" && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void actOnReferral(ref.id, "MARK_REWARDED")
+                                    }
+                                    className="rounded-[4px] bg-[var(--uc-color-3)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-8)]"
+                                  >
+                                    Mark reward settled
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </section>
+                  )}
+                </div>
+
+                {/* Right 5 cols: Create / Publish Form */}
+                <div className="lg:col-span-5">
+                  <div className="rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-5">
+                    <div className="flex items-center gap-2">
+                      <Plus className="h-5 w-5 text-[var(--uc-color-3)]" />
+                      <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                        {tab === "LEAD_GEN" && "Publish a service listing"}
+                        {tab === "NETWORKING" && "Publish a networking event"}
+                        {tab === "RESELLING" && "Publish a resale offer"}
+                        {tab === "REFER" && "Post a referral requirement"}
+                      </h2>
+                    </div>
+
+                    {tab === "LEAD_GEN" && (
+                      <form onSubmit={submitListing} className="mt-4 space-y-3">
+                        <input
+                          required
+                          placeholder="Service title (e.g. Commercial Interior Design)"
+                          value={listingForm.title}
+                          onChange={(e) =>
+                            setListingForm({ ...listingForm, title: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          required
+                          placeholder="Company name"
+                          value={listingForm.companyName}
+                          onChange={(e) =>
+                            setListingForm({
+                              ...listingForm,
+                              companyName: e.target.value,
+                            })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            required
+                            placeholder="Segment (e.g. Real Estate)"
+                            value={listingForm.segment}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, segment: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <select
+                            value={listingForm.audience}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, audience: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            <option value="BOTH">B2B & B2C</option>
+                            <option value="B2B">B2B only</option>
+                            <option value="B2C">B2C only</option>
+                          </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            aria-label="Country"
+                            value={listingForm.market}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, market: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <input
+                            required
+                            placeholder="City (e.g. Pune)"
+                            value={listingForm.city}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, city: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <input
+                          required
+                          placeholder="Keywords (comma-separated for SEO matching)"
+                          value={listingForm.keywords}
+                          onChange={(e) =>
+                            setListingForm({ ...listingForm, keywords: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          required
+                          placeholder="Price range (e.g. ₹25,000 – ₹1,00,000)"
+                          value={listingForm.priceRange}
+                          onChange={(e) =>
+                            setListingForm({ ...listingForm, priceRange: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            placeholder="Contact phone (e.g. +91 98...)"
+                            value={listingForm.contactPhone}
+                            onChange={(e) =>
+                              setListingForm({
+                                ...listingForm,
+                                contactPhone: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <input
+                            type="email"
+                            placeholder="Contact email"
+                            value={listingForm.contactEmail}
+                            onChange={(e) =>
+                              setListingForm({
+                                ...listingForm,
+                                contactEmail: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <input
+                          type="url"
+                          placeholder="Website URL (optional)"
+                          value={listingForm.website}
+                          onChange={(e) =>
+                            setListingForm({ ...listingForm, website: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <textarea
+                          required
+                          rows={3}
+                          placeholder="Describe your service clearly..."
+                          value={listingForm.description}
+                          onChange={(e) =>
+                            setListingForm({
+                              ...listingForm,
+                              description: e.target.value,
+                            })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <button
+                          type="submit"
+                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                        >
+                          Publish listing
+                        </button>
+                      </form>
+                    )}
+
+                    {tab === "NETWORKING" && (
+                      <form onSubmit={submitEvent} className="mt-4 space-y-3">
+                        <input
+                          required
+                          placeholder="Event title"
+                          value={eventForm.title}
+                          onChange={(e) =>
+                            setEventForm({ ...eventForm, title: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            value={eventForm.mode}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, mode: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            <option value="OFFLINE">Offline</option>
+                            <option value="ONLINE">Online</option>
+                            <option value="HYBRID">Hybrid</option>
+                          </select>
+                          <select
+                            aria-label="Event country"
+                            value={eventForm.market}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, market: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.name} ({c.currency})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            required
+                            placeholder="City"
+                            value={eventForm.city}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, city: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <input
+                            required
+                            placeholder="Category (e.g. Tech Summit)"
+                            value={eventForm.category}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, category: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <input
+                          required
+                          placeholder="Venue address or meeting link"
+                          value={eventForm.venueOrLink}
+                          onChange={(e) =>
+                            setEventForm({ ...eventForm, venueOrLink: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          required
+                          type="datetime-local"
+                          value={eventForm.startAt}
+                          onChange={(e) =>
+                            setEventForm({ ...eventForm, startAt: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            required
+                            type="number"
+                            min={1}
+                            placeholder="Capacity"
+                            value={eventForm.capacity}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, capacity: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <input
+                            required
+                            type="number"
+                            min={0}
+                            placeholder="Ticket price (0 = free)"
+                            value={eventForm.ticketPrice}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, ticketPrice: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <input
+                          required
+                          placeholder="Keywords (comma-separated)"
+                          value={eventForm.keywords}
+                          onChange={(e) =>
+                            setEventForm({ ...eventForm, keywords: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <textarea
+                          required
+                          rows={2}
+                          placeholder="Event description..."
+                          value={eventForm.description}
+                          onChange={(e) =>
+                            setEventForm({ ...eventForm, description: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <button
+                          type="submit"
+                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                        >
+                          Publish event
+                        </button>
+                      </form>
+                    )}
+
+                    {tab === "RESELLING" && (
+                      <form onSubmit={submitResale} className="mt-4 space-y-3">
+                        <input
+                          required
+                          placeholder="Resale offer title"
+                          value={resaleForm.title}
+                          onChange={(e) =>
+                            setResaleForm({ ...resaleForm, title: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          required
+                          placeholder="Original software or service maker"
+                          value={resaleForm.makerName}
+                          onChange={(e) =>
+                            setResaleForm({ ...resaleForm, makerName: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            value={resaleForm.offerType}
+                            onChange={(e) =>
+                              setResaleForm({ ...resaleForm, offerType: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            <option value="SOFTWARE">Software resale</option>
+                            <option value="SERVICE">Service resale</option>
+                          </select>
+                          <select
+                            aria-label="Resale country"
+                            value={resaleForm.market}
+                            onChange={(e) =>
+                              setResaleForm({ ...resaleForm, market: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <input
+                          required
+                          placeholder="City"
+                          value={resaleForm.city}
+                          onChange={(e) =>
+                            setResaleForm({ ...resaleForm, city: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          required
+                          placeholder="Price label (e.g. $90 / seat / month)"
+                          value={resaleForm.priceLabel}
+                          onChange={(e) =>
+                            setResaleForm({ ...resaleForm, priceLabel: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          placeholder="Partner margin or rebate (optional)"
+                          value={resaleForm.commissionOrMargin}
+                          onChange={(e) =>
+                            setResaleForm({
+                              ...resaleForm,
+                              commissionOrMargin: e.target.value,
+                            })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          required
+                          placeholder="Keywords (comma-separated)"
+                          value={resaleForm.keywords}
+                          onChange={(e) =>
+                            setResaleForm({ ...resaleForm, keywords: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <textarea
+                          required
+                          rows={2}
+                          placeholder="What is included in this resale offer..."
+                          value={resaleForm.description}
+                          onChange={(e) =>
+                            setResaleForm({ ...resaleForm, description: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <button
+                          type="submit"
+                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                        >
+                          Publish resale offer
+                        </button>
+                      </form>
+                    )}
+
+                    {tab === "REFER" && (
+                      <form onSubmit={submitReferral} className="mt-4 space-y-3">
+                        <input
+                          required
+                          placeholder="Requirement title (e.g. Need React Native team)"
+                          value={referralForm.title}
+                          onChange={(e) =>
+                            setReferralForm({ ...referralForm, title: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            required
+                            placeholder="Segment"
+                            value={referralForm.segment}
+                            onChange={(e) =>
+                              setReferralForm({ ...referralForm, segment: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <select
+                            aria-label="Referral country"
+                            value={referralForm.market}
+                            onChange={(e) =>
+                              setReferralForm({ ...referralForm, market: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            {COUNTRIES.map((c) => (
+                              <option key={c.code} value={c.code}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <input
+                          required
+                          placeholder="City"
+                          value={referralForm.city}
+                          onChange={(e) =>
+                            setReferralForm({ ...referralForm, city: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            value={referralForm.rewardType}
+                            onChange={(e) =>
+                              setReferralForm({
+                                ...referralForm,
+                                rewardType: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          >
+                            <option value="COMMISSION">Commission</option>
+                            <option value="CREDIT">Platform credit</option>
+                            <option value="CUSTOM">Custom reward</option>
+                          </select>
+                          <input
+                            required
+                            placeholder="Reward (e.g. ₹15,000 or $250)"
+                            value={referralForm.rewardValue}
+                            onChange={(e) =>
+                              setReferralForm({
+                                ...referralForm,
+                                rewardValue: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <input
+                          required
+                          placeholder="Keywords (comma-separated)"
+                          value={referralForm.keywords}
+                          onChange={(e) =>
+                            setReferralForm({ ...referralForm, keywords: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <textarea
+                          required
+                          rows={2}
+                          placeholder="Full requirement details..."
+                          value={referralForm.requirement}
+                          onChange={(e) =>
+                            setReferralForm({
+                              ...referralForm,
+                              requirement: e.target.value,
+                            })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            placeholder="Initial recipient name (optional)"
+                            value={referralForm.recipientName}
+                            onChange={(e) =>
+                              setReferralForm({
+                                ...referralForm,
+                                recipientName: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <input
+                            type="email"
+                            placeholder="Recipient email (optional)"
+                            value={referralForm.recipientEmail}
+                            onChange={(e) =>
+                              setReferralForm({
+                                ...referralForm,
+                                recipientEmail: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <button
+                          type="submit"
+                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                        >
+                          Post referral requirement
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </main>
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={(loggedInUser) => setUser(loggedInUser)}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,95 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { ensureSeeded } from "@/lib/seed";
+
+export async function GET() {
+  await ensureSeeded();
+  const listings = await prisma.serviceListing.findMany({
+    include: {
+      owner: { select: { id: true, name: true, companyName: true } },
+      _count: { select: { enquiries: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+  return NextResponse.json({ listings });
+}
+
+export async function POST(req: Request) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to create a business listing." },
+        { status: 401 }
+      );
+    }
+
+    const body = await req.json();
+    const title = String(body.title ?? "").trim();
+    const companyName = String(
+      body.companyName ?? user.companyName ?? user.name
+    ).trim();
+    const segment = String(body.segment ?? "").trim();
+    const audience = ["B2B", "B2C", "BOTH"].includes(body.audience)
+      ? body.audience
+      : "BOTH";
+    const market = String(body.market ?? "IN").trim().toUpperCase() || "IN";
+    const city = String(body.city ?? "").trim();
+    const state = body.state ? String(body.state).trim() : null;
+    const keywords = String(body.keywords ?? "").trim();
+    const description = String(body.description ?? "").trim();
+    const priceRange = String(body.priceRange ?? "").trim();
+    const responseTime = String(body.responseTime ?? "Within 2 hours").trim();
+    const contactPhone = body.contactPhone
+      ? String(body.contactPhone).trim()
+      : null;
+    const contactEmail = body.contactEmail
+      ? String(body.contactEmail).trim()
+      : user.email;
+    const website = body.website ? String(body.website).trim() : null;
+
+    if (
+      !title ||
+      !companyName ||
+      !segment ||
+      !city ||
+      !keywords ||
+      !description ||
+      !priceRange
+    ) {
+      return NextResponse.json(
+        { error: "All required listing fields must be filled in." },
+        { status: 400 }
+      );
+    }
+
+    const listing = await prisma.serviceListing.create({
+      data: {
+        ownerId: user.id,
+        title,
+        companyName,
+        segment,
+        audience,
+        market,
+        city,
+        state,
+        keywords,
+        description,
+        priceRange,
+        responseTime,
+        contactPhone,
+        contactEmail,
+        website,
+      },
+    });
+
+    return NextResponse.json({ listing }, { status: 201 });
+  } catch (err) {
+    console.error("Create listing error:", err);
+    return NextResponse.json(
+      { error: "Failed to create listing." },
+      { status: 500 }
+    );
+  }
+}

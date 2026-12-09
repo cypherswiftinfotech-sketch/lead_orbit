@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  companyName  String?
+  role         String   @default("BOTH") // SEEKER | PROVIDER | BOTH
+  isAdmin      Boolean  @default(false)
+  market       String   @default("IN")   // IN | US
+  city         String   @default("Mumbai")
+  createdAt    DateTime @default(now())
+
+  listings           ServiceListing[]
+  sentEnquiries      Enquiry[]           @relation("EnquirySender")
+  organizedEvents    Event[]
+  eventRegistrations EventRegistration[]
+  resaleOffers       ResaleOffer[]
+  resaleEnquiries    ResaleEnquiry[]
+  createdReferrals   Referral[]          @relation("ReferralCreator")
+  assignedReferrals  Referral[]          @relation("ReferralAssignee")
+  hopsFrom           ReferralHop[]       @relation("HopFrom")
+  hopsTo             ReferralHop[]       @relation("HopTo")
+}
+
+model ServiceListing {
+  id           String   @id @default(cuid())
+  ownerId      String
+  owner        User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title        String
+  companyName  String
+  segment      String
+  audience     String   @default("BOTH") // B2B | B2C | BOTH
+  market       String   @default("IN")   // IN | US
+  city         String
+  state        String?
+  keywords     String
+  description  String
+  priceRange   String
+  responseTime String   @default("Within 2 hours")
+  contactPhone String?
+  contactEmail String?
+  website      String?
+  isVerified   Boolean  @default(true)
+  rating       Float    @default(4.8)
+  reviewCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  enquiries Enquiry[]
+}
+
+model Enquiry {
+  id          String         @id @default(cuid())
+  listingId   String
+  listing     ServiceListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User           @relation("EnquirySender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderName  String
+  senderEmail String
+  senderPhone String?
+  requirement   String
+  enquiryType   String         @default("ENQUIRY") // ENQUIRY | APPOINTMENT | CALL_REQUEST
+  preferredDate String?
+  budget        String?
+  status      String         @default("NEW") // NEW | CONTACTED | QUALIFIED | CLOSED_WON | CLOSED_LOST
+  notes       String?
+  createdAt   DateTime       @default(now())
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  organizerId String
+  organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  title       String
+  mode        String   @default("OFFLINE") // ONLINE | OFFLINE | HYBRID
+  market      String   @default("IN")      // IN | US
+  city        String
+  venueOrLink String
+  category    String
+  keywords    String
+  description String
+  startAt     DateTime
+  endAt       DateTime
+  capacity    Int      @default(100)
+  ticketPrice Int      @default(0)
+  currency    String   @default("INR")     // INR | USD
+  createdAt   DateTime @default(now())
+
+  registrations EventRegistration[]
+}
+
+model EventRegistration {
+  id            String   @id @default(cuid())
+  eventId       String
+  event         Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attendeeName  String
+  attendeeEmail String
+  ticketCode    String   @unique
+  paymentStatus String   @default("FREE")      // FREE | SIMULATED_PAID
+  status        String   @default("CONFIRMED") // CONFIRMED | CANCELLED
+  createdAt     DateTime @default(now())
+}
+
+model ResaleOffer {
+  id                 String   @id @default(cuid())
+  resellerId         String
+  reseller           User     @relation(fields: [resellerId], references: [id], onDelete: Cascade)
+  title              String
+  makerName          String
+  offerType          String   @default("SOFTWARE") // SOFTWARE | SERVICE
+  audience           String   @default("B2B")      // B2B | B2C | BOTH
+  market             String   @default("IN")       // IN | US
+  city               String
+  keywords           String
+  description        String
+  priceLabel         String
+  commissionOrMargin String?
+  createdAt          DateTime @default(now())
+
+  enquiries ResaleEnquiry[]
+}
+
+model ResaleEnquiry {
+  id         String      @id @default(cuid())
+  offerId    String
+  offer      ResaleOffer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  buyerId    String
+  buyer      User        @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  buyerName  String
+  buyerEmail String
+  message    String
+  status     String      @default("PENDING") // PENDING | ACTIVE | COMPLETED
+  createdAt  DateTime    @default(now())
+}
+
+model Referral {
+  id          String   @id @default(cuid())
+  title       String
+  requirement String
+  segment     String
+  market      String   @default("IN") // IN | US
+  city        String
+  keywords    String
+  creatorId   String
+  creator     User     @relation("ReferralCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  assigneeId  String?
+  assignee    User?    @relation("ReferralAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  rewardType  String   @default("COMMISSION") // CREDIT | COMMISSION | CUSTOM
+  rewardValue String
+  status      String   @default("OPEN") // OPEN | PASSED_ON | ACCEPTED | WORKED_OUT | REWARDED
+  createdAt   DateTime @default(now())
+
+  hops ReferralHop[]
+}
+
+model ReferralHop {
+  id         String   @id @default(cuid())
+  referralId String
+  referral   Referral @relation(fields: [referralId], references: [id], onDelete: Cascade)
+  fromUserId String
+  fromUser   User     @relation("HopFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUserId   String?
+  toUser     User?    @relation("HopTo", fields: [toUserId], references: [id], onDelete: SetNull)
+  toName     String
+  toEmail    String
+  note       String?
+  createdAt  DateTime @default(now())
+}
