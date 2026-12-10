@@ -11,15 +11,22 @@ export async function POST(req: Request) {
     const email = String(body.email ?? "").trim().toLowerCase();
     const password = String(body.password ?? "");
     const companyName = body.companyName ? String(body.companyName).trim() : null;
-    const role = ["SEEKER", "PROVIDER", "BOTH"].includes(body.role)
+    const role = ["SEEKER", "PROVIDER"].includes(body.role)
       ? body.role
-      : "BOTH";
+      : "SEEKER";
     const market = String(body.market ?? "IN").trim().toUpperCase() || "IN";
     const city = String(body.city ?? "").trim();
 
     if (!name || !email || password.length < 6) {
       return NextResponse.json(
         { error: "Name, valid email, and password (min 6 characters) are required." },
+        { status: 400 }
+      );
+    }
+
+    if (role === "PROVIDER" && !companyName) {
+      return NextResponse.json(
+        { error: "Business or company name is required for a Service Provider account." },
         { status: 400 }
       );
     }

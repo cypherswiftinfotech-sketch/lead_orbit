@@ -378,6 +378,8 @@ export function DashboardClient({
     void loadDashboard();
   }
 
+  const isSeeker = user?.role === "SEEKER";
+
   return (
     <div className="min-h-screen bg-[var(--uc-color-8)]">
       <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
@@ -391,12 +393,22 @@ export function DashboardClient({
               <span>Back to explore</span>
             </Link>
             <h1 className="text-[18px] font-bold text-[var(--jd-text-timer-countdown)]">
-              Lead Orbit Dashboard
+              {isSeeker ? "My Seeker Profile & Bookings" : "Service Provider Business Dashboard"}
             </h1>
+            {user && (
+              <span
+                className={`rounded-[200px] px-2.5 py-0.5 text-[11px] font-bold text-[var(--uc-color-8)] ${
+                  isSeeker ? "bg-[var(--jd-bg-dc-primary)]" : "bg-[var(--uc-color-3)]"
+                }`}
+              >
+                {isSeeker ? "Service Seeker" : "Service Provider"}
+              </span>
+            )}
           </div>
 
           {user ? (
             <span className="text-[13px] font-semibold text-[var(--jd-color-414e5a)]">
+              {user.companyName && !isSeeker ? `${user.companyName} · ` : ""}
               {user.name} · {user.city} ({user.market})
             </span>
           ) : (
@@ -415,11 +427,11 @@ export function DashboardClient({
         {!user ? (
           <div className="mx-auto max-w-lg rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-8 text-center">
             <h2 className="text-[20px] font-bold text-[var(--uc-color-1)]">
-              Sign in to manage listings, events, resale offers & referrals
+              Sign in to access your profile & activity
             </h2>
             <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-              Browsing and searching are open to everyone. Sign in (or use a 1-click
-              demo account) to publish and track activity across all four parts.
+              Browsing and searching are open to everyone. Sign in or create a Service
+              Seeker or Service Provider account to manage your activity.
             </p>
             <button
               type="button"
@@ -429,6 +441,156 @@ export function DashboardClient({
               Sign in or create account
             </button>
           </div>
+        ) : isSeeker ? (
+          loading || !data ? (
+            <div className="mt-6 h-48 animate-pulse rounded-[8px] bg-[var(--jd-bg-shimmer-highlight)]" />
+          ) : (
+            <div className="space-y-6">
+              {/* Seeker Profile Card */}
+              <section className="rounded-[8px] border border-[var(--jd-bg-stillhavequestion)] bg-[var(--jd-bg-light-blues)] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[12px] font-semibold text-[var(--jd-bg-dc-primary-hover)]">
+                      Personal Seeker Account
+                    </p>
+                    <h2 className="text-[20px] font-bold text-[var(--uc-color-1)]">
+                      {user.name}
+                    </h2>
+                    <p className="text-[14px] text-[var(--uc-color-2)]">
+                      {user.email} · {user.city} ({user.market})
+                    </p>
+                  </div>
+                  <Link
+                    href="/explore"
+                    className="rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] hover:bg-[var(--jd-bg-dc-primary-hover)]"
+                  >
+                    Browse services & events
+                  </Link>
+                </div>
+              </section>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                {/* Outgoing Appointments, Calls & Enquiries */}
+                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                    My booked appointments, calls & enquiries ({data.outgoingEnquiries.length})
+                  </h2>
+                  {data.outgoingEnquiries.length === 0 ? (
+                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+                      You have not booked any appointments or contacted providers yet.
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      {data.outgoingEnquiries.map((oe) => (
+                        <div
+                          key={oe.id}
+                          className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] p-4"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                              {oe.listing.companyName} — {oe.listing.title}
+                            </p>
+                            <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                              {oe.status}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-[13px] text-[var(--uc-color-2)]">
+                            {oe.requirement}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                {/* My Event Tickets */}
+                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                    My event tickets ({data.myRegistrations.length})
+                  </h2>
+                  {data.myRegistrations.length === 0 ? (
+                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+                      You have not registered for any events yet.
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-3">
+                      {data.myRegistrations.map((reg) => (
+                        <div
+                          key={reg.id}
+                          className="flex items-start justify-between gap-3 rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] p-4"
+                        >
+                          <div>
+                            <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                              {reg.event.title}
+                            </p>
+                            <p className="text-[13px] text-[var(--uc-color-2)]">
+                              {reg.event.mode} · {reg.event.city} · {reg.event.venueOrLink}
+                            </p>
+                          </div>
+                          <span className="flex items-center gap-1 rounded-[4px] bg-[var(--uc-color-8)] px-2.5 py-1 text-[12px] font-bold text-[var(--uc-color-3)]">
+                            <Ticket className="h-3.5 w-3.5" />
+                            {reg.ticketCode}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                {/* My Resale Requests */}
+                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                    My resale requests ({data.myResaleEnquiries.length})
+                  </h2>
+                  {data.myResaleEnquiries.length === 0 ? (
+                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+                      No resale requests submitted yet.
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      {data.myResaleEnquiries.map((re) => (
+                        <div
+                          key={re.id}
+                          className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] p-3 text-[13px]"
+                        >
+                          <strong>{re.offer.title}</strong> ({re.offer.makerName}) —{" "}
+                          {re.message}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+
+                {/* My Submitted Referrals */}
+                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                    My referral requests ({data.createdReferrals.length})
+                  </h2>
+                  {data.createdReferrals.length === 0 ? (
+                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
+                      No referral requirements posted yet.
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      {data.createdReferrals.map((ref) => (
+                        <div
+                          key={ref.id}
+                          className="rounded-[8px] border border-[var(--uc-color-7)] p-3 text-[13px]"
+                        >
+                          <div className="flex items-center justify-between">
+                            <strong>{ref.title}</strong>
+                            <span className="rounded-[4px] bg-[var(--jd-bg-avatar-odd)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-discount-off)]">
+                              {ref.status} · {ref.rewardValue}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
+          )
         ) : (
           <>
             {/* Tabs for the 4 equal parts */}

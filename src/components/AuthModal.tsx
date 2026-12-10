@@ -7,7 +7,7 @@ import { COUNTRIES } from "@/lib/countries";
 
 interface AuthModalProps {
   open: boolean;
-  defaultRole?: "BOTH" | "PROVIDER" | "SEEKER";
+  defaultRole?: "PROVIDER" | "SEEKER";
   subtitle?: string;
   onClose: () => void;
   onSuccess: (user: UserProfile) => void;
@@ -15,7 +15,7 @@ interface AuthModalProps {
 
 export function AuthModal({
   open,
-  defaultRole = "BOTH",
+  defaultRole = "SEEKER",
   subtitle,
   onClose,
   onSuccess,
@@ -27,7 +27,7 @@ export function AuthModal({
   const [companyName, setCompanyName] = useState("");
   const [market, setMarket] = useState<string>("IN");
   const [city, setCity] = useState("");
-  const [role, setRole] = useState<"BOTH" | "PROVIDER" | "SEEKER">(defaultRole);
+  const [role, setRole] = useState<"PROVIDER" | "SEEKER">(defaultRole);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +56,15 @@ export function AuthModal({
       const payload =
         mode === "login"
           ? { email, password }
-          : { name, email, password, companyName, market, city, role };
+          : {
+              name,
+              email,
+              password,
+              companyName: role === "PROVIDER" ? companyName : null,
+              market,
+              city,
+              role,
+            };
 
       const res = await fetch(endpoint, {
         method: "POST",
@@ -146,6 +154,42 @@ export function AuthModal({
             <>
               <div>
                 <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
+                  Account type
+                </label>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRole("SEEKER")}
+                    className={`rounded-[6px] border px-3 py-2 text-left text-[13px] font-semibold transition-colors ${
+                      role === "SEEKER"
+                        ? "border-[var(--jd-bg-dc-primary)] bg-[var(--jd-bg-light-blues)] text-[var(--jd-text-timer-countdown)]"
+                        : "border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)]"
+                    }`}
+                  >
+                    Service Seeker
+                    <span className="block text-[11px] font-normal text-[var(--uc-color-4)]">
+                      Book services & events
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole("PROVIDER")}
+                    className={`rounded-[6px] border px-3 py-2 text-left text-[13px] font-semibold transition-colors ${
+                      role === "PROVIDER"
+                        ? "border-[var(--uc-color-3)] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]"
+                        : "border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)]"
+                    }`}
+                  >
+                    Service Provider
+                    <span className="block text-[11px] font-normal text-[var(--uc-color-4)]">
+                      List business & services
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
                   Full name
                 </label>
                 <input
@@ -157,18 +201,23 @@ export function AuthModal({
                   className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
                 />
               </div>
-              <div>
-                <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
-                  Company or practice name (optional)
-                </label>
-                <input
-                  type="text"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="e.g. Apex Advisory"
-                  className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
-                />
-              </div>
+
+              {role === "PROVIDER" && (
+                <div>
+                  <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
+                    Business or company name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    placeholder="e.g. Apex Advisory"
+                    className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                  />
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
@@ -199,22 +248,6 @@ export function AuthModal({
                     className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
-                  How you will use Lead Orbit
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) =>
-                    setRole(e.target.value as "BOTH" | "PROVIDER" | "SEEKER")
-                  }
-                  className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
-                >
-                  <option value="BOTH">Find & offer services / refer / resell</option>
-                  <option value="PROVIDER">List services, events, or resale offers</option>
-                  <option value="SEEKER">Find services & attend events</option>
-                </select>
               </div>
             </>
           )}

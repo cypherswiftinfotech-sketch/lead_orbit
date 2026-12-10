@@ -256,7 +256,7 @@ export function DiscoveryApp({
 
         <AuthModal
           open={authOpen}
-          defaultRole={authIntent === "PROVIDER_FLOW" ? "PROVIDER" : "BOTH"}
+          defaultRole={authIntent === "PROVIDER_FLOW" ? "PROVIDER" : "SEEKER"}
           subtitle={
             authIntent === "PROVIDER_FLOW"
               ? "Sign in or create a provider account to list your business, services, and contact details."
@@ -315,12 +315,14 @@ export function DiscoveryApp({
               ))}
             </select>
 
-            <Link
-              href="/dashboard"
-              className="rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[14px] font-semibold text-[var(--jd-color-414e5a)] transition-colors hover:bg-[var(--jd-bg-hover)]"
-            >
-              Dashboard & Post
-            </Link>
+            {user && (
+              <Link
+                href="/dashboard"
+                className="rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[14px] font-semibold text-[var(--jd-color-414e5a)] transition-colors hover:bg-[var(--jd-bg-hover)]"
+              >
+                {user.role === "SEEKER" ? "My Bookings & Profile" : "Provider Dashboard"}
+              </Link>
+            )}
 
             {!lockedPart && !lockedSector && !user && (
               <Link
@@ -972,7 +974,7 @@ export function DiscoveryApp({
 
       <AuthModal
         open={authOpen}
-        defaultRole={authIntent === "PROVIDER_FLOW" ? "PROVIDER" : "BOTH"}
+        defaultRole={authIntent === "PROVIDER_FLOW" ? "PROVIDER" : "SEEKER"}
         subtitle={
           authIntent === "PROVIDER_FLOW"
             ? "Sign in or create a provider account to list your business, services, and contact details."

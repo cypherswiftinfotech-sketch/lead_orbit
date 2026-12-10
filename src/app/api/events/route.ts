@@ -25,6 +25,12 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
+    if (user.role === "SEEKER") {
+      return NextResponse.json(
+        { error: "Only Service Provider accounts can publish events." },
+        { status: 403 }
+      );
+    }
 
     const body = await req.json();
     const title = String(body.title ?? "").trim();
