@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { DiscoveryApp } from "@/components/DiscoveryApp";
@@ -19,6 +20,12 @@ async function EntryGateLoader() {
     user = await getCurrentUser();
   } catch (err) {
     console.error("EntryGate getCurrentUser error:", err);
+  }
+
+  if (user) {
+    if (user.isAdmin) redirect("/admin");
+    if (user.role === "PROVIDER") redirect("/dashboard");
+    redirect("/explore");
   }
 
   return (

@@ -269,11 +269,16 @@ export function DiscoveryApp({
           }}
           onSuccess={(loggedInUser) => {
             setUser(loggedInUser);
-            if (authIntent === "PROVIDER_FLOW") {
-              setAuthIntent("DEFAULT");
+            setAuthIntent("DEFAULT");
+            if (loggedInUser.isAdmin) {
+              router.push("/admin");
+              return;
+            }
+            if (loggedInUser.role === "PROVIDER") {
               router.push("/dashboard");
               return;
             }
+            router.push("/explore");
           }}
         />
       </div>
