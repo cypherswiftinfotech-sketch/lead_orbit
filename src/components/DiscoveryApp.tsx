@@ -464,111 +464,122 @@ export function DiscoveryApp({
         </div>
       </section>
 
-      {/* Main Content — Isolated Entry Portals + Distinct Section Designs */}
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      {/* Main Content — Justdial E-Commerce Card & Category Representation */}
+      <div className="bg-[var(--jdh-bg-page)]">
+      <main className="font-jdh mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {!lockedPart && !lockedSector && (
           <div className="mb-10 space-y-8">
-            {/* 4 Isolated Section Entry Cards — Distinct Design per Part */}
+            {/* 4 Isolated Section Entry Cards */}
             <div>
-              <h2 className="font-jd text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
+              <h2 className="text-[22px] font-bold leading-[27px] text-[var(--jdh-text-primary)]">
                 Enter by platform section
               </h2>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Link
                   href="/services"
-                  className="font-uc group rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--uc-color-8)] p-4 transition-colors hover:bg-[var(--jd-bg-light-blues)]"
+                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                 >
                   <div className="flex items-center justify-between">
-                    <Briefcase className="h-5 w-5 text-[var(--uc-color-3)]" />
-                    <ArrowRight className="h-4 w-4 text-[var(--uc-color-3)] transition-transform group-hover:translate-x-0.5" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]">
+                      <Briefcase className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-blue)] transition-transform group-hover:translate-x-0.5" />
                   </div>
-                  <p className="mt-3 text-[16px] font-bold text-[var(--uc-color-1)]">
+                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                     Lead Generation
                   </p>
-                  <p className="mt-1 text-[13px] text-[var(--uc-color-4)]">
+                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
                     Service providers, appointments & direct connect.
                   </p>
                 </Link>
 
                 <Link
                   href="/events"
-                  className="font-jd group rounded-[8px] border border-[var(--jd-bg-dc-primary)] bg-[var(--jd-bg-blog-card-2)] p-4 transition-colors hover:bg-[var(--jd-bg-progress-track)]"
+                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                 >
                   <div className="flex items-center justify-between">
-                    <Calendar className="h-5 w-5 text-[var(--jd-bg-dc-primary-hover)]" />
-                    <ArrowRight className="h-4 w-4 text-[var(--jd-bg-dc-primary-hover)] transition-transform group-hover:translate-x-0.5" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                      <Calendar className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-blue-dark)] transition-transform group-hover:translate-x-0.5" />
                   </div>
-                  <p className="mt-3 text-[16px] font-bold text-[var(--jd-text-timer-countdown)]">
+                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                     Networking Events
                   </p>
-                  <p className="mt-1 text-[13px] text-[var(--jd-color-414e5a)]">
+                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
                     Tech summits, meetups & instant tickets.
                   </p>
                 </Link>
 
                 <Link
                   href="/resale"
-                  className="font-jd group rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] p-4 transition-colors hover:bg-[var(--jd-bg-progress-track)]"
+                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                 >
                   <div className="flex items-center justify-between">
-                    <Package className="h-5 w-5 text-[var(--uc-color-3)]" />
-                    <ArrowRight className="h-4 w-4 text-[var(--uc-color-3)] transition-transform group-hover:translate-x-0.5" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]">
+                      <Package className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-orange)] transition-transform group-hover:translate-x-0.5" />
                   </div>
-                  <p className="mt-3 text-[16px] font-bold text-[var(--jd-text-timer-countdown)]">
+                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                     Reselling
                   </p>
-                  <p className="mt-1 text-[13px] text-[var(--jd-color-414e5a)]">
+                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
                     Software & services resale with maker attribution.
                   </p>
                 </Link>
 
                 <Link
                   href="/refer"
-                  className="font-uc group rounded-[8px] border border-[var(--jd-bg-avatar-accent)] bg-[var(--jd-bg-avatar-odd)] p-4 transition-colors hover:bg-[var(--jd-bg-hover)]"
+                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                 >
                   <div className="flex items-center justify-between">
-                    <GitBranch className="h-5 w-5 text-[var(--jd-text-discount-off)]" />
-                    <ArrowRight className="h-4 w-4 text-[var(--jd-text-discount-off)] transition-transform group-hover:translate-x-0.5" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                      <GitBranch className="h-5 w-5" />
+                    </span>
+                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-green)] transition-transform group-hover:translate-x-0.5" />
                   </div>
-                  <p className="mt-3 text-[16px] font-bold text-[var(--uc-color-1)]">
+                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                     Referrals
                   </p>
-                  <p className="mt-1 text-[13px] text-[var(--jd-text-discount-off)]">
+                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
                     Pass requirements onward & earn rewards.
                   </p>
                 </Link>
               </div>
             </div>
 
-            {/* Isolated Sector Entry Cards */}
+            {/* Isolated Service Category / Sector Entry Cards */}
             <div>
               <div className="flex items-center gap-2">
-                <Layers className="h-5 w-5 text-[var(--jd-bg-dc-primary)]" />
-                <h2 className="font-jd text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
+                <Layers className="h-5 w-5 text-[var(--jdh-accent-blue-dark)]" />
+                <h2 className="text-[22px] font-bold leading-[27px] text-[var(--jdh-text-primary)]">
                   Enter by service sector
                 </h2>
               </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 {SECTORS.map((sec) => (
                   <Link
                     key={sec.slug}
                     href={`/sectors/${sec.slug}`}
-                    className="rounded-[8px] border p-4 transition-transform hover:-translate-y-0.5"
+                    className="rounded-[10px] border bg-[var(--jdh-bg-card)] p-4 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                     style={{
-                      backgroundColor: sec.accentBg,
                       borderColor: sec.borderColor,
                     }}
                   >
                     <span
-                      className="text-[11px] font-bold"
-                      style={{ color: sec.accentText }}
+                      className="inline-block rounded-[4px] px-2 py-0.5 text-[11px] font-semibold"
+                      style={{
+                        backgroundColor: sec.accentBg,
+                        color: sec.accentText,
+                      }}
                     >
                       {sec.audience}
                     </span>
-                    <p className="mt-1 text-[15px] font-bold text-[var(--uc-color-1)]">
+                    <p className="mt-2 text-[15px] font-bold leading-[21px] text-[var(--jdh-text-primary)]">
                       {sec.name}
                     </p>
-                    <p className="mt-1 line-clamp-2 text-[12px] text-[var(--uc-color-2)]">
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] text-[var(--jdh-text-secondary)]">
                       {sec.tagline}
                     </p>
                   </Link>
@@ -676,15 +687,15 @@ export function DiscoveryApp({
             </button>
           </div>
         ) : (
-          <div className="font-uc mt-6 space-y-10">
-            {/* 1. Lead Generation */}
+          <div className="font-jdh mt-6 space-y-10">
+            {/* 1. Lead Generation — Justdial E-Commerce Trust-First Card */}
             {results.listings.length > 0 && (
               <section aria-labelledby="section-lead-gen">
                 <div className="mb-4 flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-[var(--uc-color-3)]" />
+                  <Briefcase className="h-5 w-5 text-[var(--jdh-accent-blue-dark)]" />
                   <h2
                     id="section-lead-gen"
-                    className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
+                    className="text-[20px] font-bold leading-[27px] text-[var(--jdh-text-primary)]"
                   >
                     Service providers & lead generation
                   </h2>
@@ -693,44 +704,46 @@ export function DiscoveryApp({
                   {results.listings.map((item) => (
                     <article
                       key={item.id}
-                      className="flex flex-col justify-between rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 transition-colors hover:border-[var(--uc-color-5)]"
+                      className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                        <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-blue)] px-5 py-2.5">
+                          <span className="text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)]">
                             {item.segment} · {item.audience}
                           </span>
-                          <span className="flex items-center gap-1 text-[12px] font-semibold text-[var(--jd-bg-green)]">
-                            {item.isVerified && <BadgeCheck className="h-4 w-4" />}
+                          <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--jdh-accent-green)] px-2 py-0.5 text-[12px] font-bold text-[var(--jdh-bg-card)]">
+                            {item.isVerified && <BadgeCheck className="h-3.5 w-3.5" />}
                             {item.rating.toFixed(1)} ({item.reviewCount})
                           </span>
                         </div>
 
-                        <h3 className="mt-3 text-[16px] font-bold leading-[24px] text-[var(--uc-color-1)]">
-                          {item.title}
-                        </h3>
-                        <p className="text-[14px] font-semibold text-[var(--uc-color-2)]">
-                          {item.companyName}
-                        </p>
-                        <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
-                          {item.description}
-                        </p>
+                        <div className="p-5">
+                          <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
+                            {item.title}
+                          </h3>
+                          <p className="mt-0.5 text-[14px] font-semibold text-[var(--jdh-accent-blue-dark)]">
+                            {item.companyName}
+                          </p>
+                          <p className="mt-2 line-clamp-3 text-[14px] leading-[21px] text-[var(--jdh-text-body)]">
+                            {item.description}
+                          </p>
+                        </div>
                       </div>
 
-                      <div className="mt-4 border-t border-[var(--uc-color-7)] pt-3">
-                        <div className="flex items-center justify-between text-[12px] text-[var(--uc-color-4)]">
+                      <div className="border-t border-[var(--jdh-border-subtle)] px-5 py-4">
+                        <div className="flex items-center justify-between text-[13px] text-[var(--jdh-text-secondary)]">
                           <span>
                             {item.city} ({item.market})
                           </span>
                           <span>{item.responseTime}</span>
                         </div>
-                        <p className="mt-1 text-[14px] font-semibold text-[var(--uc-color-1)]">
+                        <p className="mt-1 text-[15px] font-bold text-[var(--jdh-text-primary)]">
                           {item.priceRange}
                         </p>
                         <button
                           type="button"
                           onClick={() => handleActionClick({ type: "ENQUIRY", item })}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95"
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
                         >
                           <span>
                             {user ? "Book appointment / Connect" : "Sign in to book or call"}
@@ -744,14 +757,14 @@ export function DiscoveryApp({
               </section>
             )}
 
-            {/* 2. Networking Events — Luma + Justdial Event Card Design */}
+            {/* 2. Networking Events */}
             {results.events.length > 0 && (
-              <section aria-labelledby="section-networking" className="font-jd">
+              <section aria-labelledby="section-networking">
                 <div className="mb-4 flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-[var(--jd-bg-dc-primary)]" />
+                  <Calendar className="h-5 w-5 text-[var(--jdh-accent-blue)]" />
                   <h2
                     id="section-networking"
-                    className="text-[20px] font-bold leading-[28px] text-[var(--jd-text-timer-countdown)]"
+                    className="text-[20px] font-bold leading-[27px] text-[var(--jdh-text-primary)]"
                   >
                     Networking events
                   </h2>
@@ -765,51 +778,51 @@ export function DiscoveryApp({
                     return (
                       <article
                         key={ev.id}
-                        className="flex flex-col justify-between overflow-hidden rounded-[7px] border border-[var(--jd-bg-stillhavequestion)] bg-[var(--uc-color-8)] shadow-[var(--jd-shadow-sm)]"
+                        className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                       >
                         <div>
-                          <div className="flex items-center justify-between gap-2 bg-[var(--jd-bg-blog-card-2)] px-5 py-2.5">
-                            <span className="text-[12px] font-bold text-[var(--jd-text-timer-countdown)]">
+                          <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-blue)] px-5 py-2.5">
+                            <span className="text-[12px] font-bold text-[var(--jdh-accent-blue-dark)]">
                               {ev.mode} · {ev.category}
                             </span>
-                            <span className="text-[12px] font-semibold text-[var(--jd-bg-dc-primary-hover)]">
+                            <span className="text-[12px] font-semibold text-[var(--jdh-text-primary)]">
                               {formatEventDate(ev.startAt)}
                             </span>
                           </div>
                           <div className="p-5">
-                            <h3 className="text-[17px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                            <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                               {ev.title}
                             </h3>
-                            <p className="mt-1 text-[12px] text-[var(--jd-color-667281)]">
+                            <p className="mt-1 text-[13px] text-[var(--jdh-text-secondary)]">
                               {ev.city} ({ev.market}) · {ev.venueOrLink}
                             </p>
-                            <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--jd-color-414e5a)]">
+                            <p className="mt-2 line-clamp-3 text-[14px] leading-[21px] text-[var(--jdh-text-body)]">
                               {ev.description}
                             </p>
                           </div>
                         </div>
 
-                        <div className="border-t border-[var(--uc-color-7)] px-5 py-4">
+                        <div className="border-t border-[var(--jdh-border-subtle)] px-5 py-4">
                           <div className="flex items-center justify-between text-[13px]">
-                            <span className="font-bold text-[var(--jd-text-timer-countdown)]">
+                            <span className="font-bold text-[var(--jdh-text-primary)]">
                               {ev.ticketPrice === 0
                                 ? "Free ticket"
                                 : `${ev.currency} ${ev.ticketPrice}`}
                             </span>
-                            <span className="text-[12px] text-[var(--jd-color-667281)]">
+                            <span className="text-[12px] text-[var(--jdh-text-secondary)]">
                               {ev._count.registrations} / {ev.capacity} registered
                             </span>
                           </div>
-                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[4px] bg-[var(--jd-bg-progress-track)]">
+                          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-[4px] bg-[var(--jdh-surface-muted)]">
                             <div
-                              className="h-full bg-[var(--jd-bg-dc-primary)]"
+                              className="h-full bg-[var(--jdh-accent-blue)]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
                           <button
                             type="button"
                             onClick={() => handleActionClick({ type: "EVENT", item: ev })}
-                            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-colors hover:bg-[var(--jd-bg-dc-primary-hover)]"
+                            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue-dark)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue)]"
                           >
                             <span>Register / Get ticket</span>
                             <ArrowRight className="h-4 w-4" />
@@ -822,14 +835,14 @@ export function DiscoveryApp({
               </section>
             )}
 
-            {/* 3. Reselling — B2B Partner & Maker Attribution Design */}
+            {/* 3. Reselling — B2B Partner & Maker Attribution Card */}
             {results.resales.length > 0 && (
-              <section aria-labelledby="section-reselling" className="font-jd">
+              <section aria-labelledby="section-reselling">
                 <div className="mb-4 flex items-center gap-2">
-                  <Package className="h-5 w-5 text-[var(--uc-color-3)]" />
+                  <Package className="h-5 w-5 text-[var(--jdh-accent-burnt)]" />
                   <h2
                     id="section-reselling"
-                    className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
+                    className="text-[20px] font-bold leading-[27px] text-[var(--jdh-text-primary)]"
                   >
                     Software & services reselling
                   </h2>
@@ -838,40 +851,40 @@ export function DiscoveryApp({
                   {results.resales.map((offer) => (
                     <article
                       key={offer.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--uc-color-8)]"
+                      className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 bg-[var(--jd-bg-blog-card-3)] px-5 py-2.5">
-                          <span className="text-[12px] font-bold text-[var(--uc-color-3)]">
+                        <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-muted)] px-5 py-2.5">
+                          <span className="text-[12px] font-bold text-[var(--jdh-text-primary)]">
                             {offer.offerType} resale · {offer.audience}
                           </span>
-                          <span className="text-[12px] font-medium text-[var(--jd-color-414e5a)]">
+                          <span className="text-[12px] font-medium text-[var(--jdh-text-secondary)]">
                             {offer.city} ({offer.market})
                           </span>
                         </div>
                         <div className="p-5">
-                          <h3 className="text-[16px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                          <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                             {offer.title}
                           </h3>
-                          <p className="mt-1 inline-block rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                          <p className="mt-1.5 inline-block rounded-[4px] bg-[var(--jdh-surface-blue)] px-2 py-0.5 text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)]">
                             Original maker: {offer.makerName}
                           </p>
-                          <p className="mt-1 text-[12px] text-[var(--uc-color-4)]">
+                          <p className="mt-1 text-[13px] text-[var(--jdh-text-secondary)]">
                             Resold by {offer.reseller.companyName ?? offer.reseller.name}
                           </p>
-                          <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                          <p className="mt-2 line-clamp-3 text-[14px] leading-[21px] text-[var(--jdh-text-body)]">
                             {offer.description}
                           </p>
                         </div>
                       </div>
 
-                      <div className="border-t border-[var(--uc-color-7)] px-5 py-4">
+                      <div className="border-t border-[var(--jdh-border-subtle)] px-5 py-4">
                         <div className="flex items-center justify-between text-[13px]">
-                          <span className="font-bold text-[var(--uc-color-1)]">
+                          <span className="font-bold text-[var(--jdh-text-primary)]">
                             {offer.priceLabel}
                           </span>
                           {offer.commissionOrMargin && (
-                            <span className="rounded-[4px] bg-[var(--jd-bg-avatar-odd)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-discount-off)]">
+                            <span className="rounded-[4px] bg-[var(--jdh-surface-muted)] px-2 py-0.5 text-[11px] font-bold text-[var(--jdh-accent-burnt)]">
                               {offer.commissionOrMargin}
                             </span>
                           )}
@@ -879,7 +892,7 @@ export function DiscoveryApp({
                         <button
                           type="button"
                           onClick={() => handleActionClick({ type: "RESALE", item: offer })}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95"
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
                         >
                           <span>Request resale offer</span>
                           <ArrowRight className="h-4 w-4" />
@@ -891,14 +904,14 @@ export function DiscoveryApp({
               </section>
             )}
 
-            {/* 4. Refer — Tracked Requirement & Hop Chain Design */}
+            {/* 4. Refer — Tracked Requirement & Hop Chain Card */}
             {results.referrals.length > 0 && (
-              <section aria-labelledby="section-refer" className="font-uc">
+              <section aria-labelledby="section-refer">
                 <div className="mb-4 flex items-center gap-2">
-                  <GitBranch className="h-5 w-5 text-[var(--jd-bg-green)]" />
+                  <GitBranch className="h-5 w-5 text-[var(--jdh-accent-green)]" />
                   <h2
                     id="section-refer"
-                    className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
+                    className="text-[20px] font-bold leading-[27px] text-[var(--jdh-text-primary)]"
                   >
                     Tracked referrals
                   </h2>
@@ -907,35 +920,35 @@ export function DiscoveryApp({
                   {results.referrals.map((ref) => (
                     <article
                       key={ref.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[8px] border border-[var(--jd-bg-avatar-accent)] bg-[var(--uc-color-8)]"
+                      className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 bg-[var(--jd-bg-avatar-odd)] px-5 py-2.5">
-                          <span className="text-[12px] font-bold text-[var(--jd-text-discount-off)]">
+                        <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-muted)] px-5 py-2.5">
+                          <span className="text-[12px] font-bold text-[var(--jdh-accent-burnt)]">
                             {ref.segment} · {ref.status.replace("_", " ")}
                           </span>
-                          <span className="text-[12px] font-medium text-[var(--uc-color-2)]">
+                          <span className="text-[12px] font-medium text-[var(--jdh-text-secondary)]">
                             {ref.city} ({ref.market})
                           </span>
                         </div>
                         <div className="p-5">
-                          <h3 className="text-[16px] font-bold leading-[24px] text-[var(--uc-color-1)]">
+                          <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
                             {ref.title}
                           </h3>
-                          <p className="mt-2 line-clamp-3 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
+                          <p className="mt-2 line-clamp-3 text-[14px] leading-[21px] text-[var(--jdh-text-body)]">
                             {ref.requirement}
                           </p>
                           {ref.hops.length > 0 && (
-                            <p className="mt-2 border-l-2 border-[var(--jd-bg-avatar-accent)] pl-2.5 text-[12px] text-[var(--uc-color-4)]">
+                            <p className="mt-2 border-l-2 border-[var(--jdh-accent-blue)] pl-2.5 text-[12px] text-[var(--jdh-text-secondary)]">
                               Latest hop → {ref.hops[ref.hops.length - 1].toName}
                             </p>
                           )}
                         </div>
                       </div>
 
-                      <div className="border-t border-[var(--uc-color-7)] px-5 py-4">
-                        <div className="flex items-center justify-between text-[12px] text-[var(--uc-color-4)]">
-                          <span className="flex items-center gap-1 font-semibold text-[var(--jd-bg-green)]">
+                      <div className="border-t border-[var(--jdh-border-subtle)] px-5 py-4">
+                        <div className="flex items-center justify-between text-[13px] text-[var(--jdh-text-secondary)]">
+                          <span className="flex items-center gap-1 font-bold text-[var(--jdh-accent-green)]">
                             <Sparkles className="h-3.5 w-3.5" />
                             Reward: {ref.rewardValue}
                           </span>
@@ -944,7 +957,7 @@ export function DiscoveryApp({
                         <button
                           type="button"
                           onClick={() => handleActionClick({ type: "REFER_PASS", item: ref })}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--jd-bg-green)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95"
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-green)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-green-bright)]"
                         >
                           <UserCheck className="h-4 w-4" />
                           <span>Refer someone who can do it</span>
@@ -958,6 +971,7 @@ export function DiscoveryApp({
           </div>
         )}
       </main>
+      </div>
 
       <footer className="font-jd mt-12 border-t border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] py-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-[13px] text-[var(--jd-color-667281)] sm:px-6">

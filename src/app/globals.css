@@ -66,11 +66,38 @@
   --color-error: #B91C1C;
   --color-error-bg: #FEF2F2;
   --color-error-border: #FECACA;
+
+  /* === Justdial E-Commerce Card & Category Tokens === */
+  --jdh-bg-page: #F7F7F7;
+  --jdh-bg-card: #FFFFFF;
+  --jdh-surface-muted: #E8E8E8;
+  --jdh-surface-blue: #D6ECFF;
+  --jdh-text-primary: #111111;
+  --jdh-text-link: #0000EE;
+  --jdh-text-body: #666666;
+  --jdh-text-secondary: #717171;
+  --jdh-text-muted: #757575;
+  --jdh-accent-blue-dark: #005FAD;
+  --jdh-accent-blue: #0076D7;
+  --jdh-accent-green: #027C0A;
+  --jdh-accent-green-bright: #058A07;
+  --jdh-accent-orange: #FE4200;
+  --jdh-accent-burnt: #D43F11;
+  --jdh-border-dark: #999999;
+  --jdh-border-mid: #C3C3C3;
+  --jdh-border-light: #D6D6D6;
+  --jdh-border-subtle: #EAEAEA;
+  --jdh-shadow-sm: rgba(141, 108, 90, 0.5) 0px 0px 6px 0px;
 }
 
 @theme inline {
   --font-jd: var(--font-manrope), var(--font-poppins), "Times New Roman", serif;
+  --font-jdh: var(--font-poppins), "Times New Roman", serif;
   --font-uc: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-jdh {
+  font-family: var(--font-poppins), "Times New Roman", serif;
 }
 
 html,
