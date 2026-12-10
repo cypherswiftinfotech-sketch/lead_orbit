@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { notifyMany, sendNotificationEmail } from "@/lib/mailer";
 
 export async function POST(req: Request) {
   try {
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
 
     const listing = await prisma.serviceListing.findUnique({
       where: { id: listingId },
+      include: { owner: { select: { email: true, name: true } } },
     });
     if (!listing) {
       return NextResponse.json({ error: "Listing not found." }, { status: 404 });
@@ -54,6 +56,48 @@ export async function POST(req: Request) {
         status: "NEW",
       },
     });
+
+    const typeLabel =
+      enquiryType === "APPOINTMENT"
+        ? "Appointment Booking"
+        : enquiryType === "CALL_REQUEST"
+        ? "Callback Request"
+        : "Service Enquiry";
+
+    const notifications = [
+      {
+        to: user.email,
+        eventType: `BOOKING_${enquiryType}`,
+        subject: `Lead Orbit: Your ${typeLabel} for ${listing.companyName}`,
+        text: `Hi ${user.name},\n\nYour ${typeLabel.toLowerCase()} for "${listing.title}" (${listing.companyName}) has been submitted.\n${
+          preferredDate ? `Preferred Date/Time: ${preferredDate}\n` : ""
+        }Requirement: ${requirement}\n\nYou can track updates in your Lead Orbit profile.`,
+      },
+      {
+        to: listing.owner.email,
+        eventType: `PROVIDER_LEAD_${enquiryType}`,
+        subject: `Lead Orbit: New ${typeLabel} from ${user.name}`,
+        text: `Hi ${listing.owner.name},\n\nYou received a new ${typeLabel.toLowerCase()} for "${listing.title}".\nCustomer: ${user.name} (${user.email})\n${
+          senderPhone ? `Phone: ${senderPhone}\n` : ""
+        }${preferredDate ? `Preferred Date/Time: ${preferredDate}\n` : ""}${
+          budget ? `Budget: ${budget}\n` : ""
+        }Requirement: ${requirement}\n\nManage this lead in your Provider Dashboard.`,
+      },
+    ];
+
+    if (
+      listing.contactEmail &&
+      listing.contactEmail.toLowerCase() !== listing.owner.email.toLowerCase()
+    ) {
+      notifications.push({
+        to: listing.contactEmail,
+        eventType: `PROVIDER_LEAD_${enquiryType}`,
+        subject: `Lead Orbit: New ${typeLabel} from ${user.name}`,
+        text: notifications[1].text,
+      });
+    }
+
+    await notifyMany(notifications);
 
     return NextResponse.json({ enquiry }, { status: 201 });
   } catch (err) {
@@ -106,6 +150,15 @@ export async function PATCH(req: Request) {
     const updated = await prisma.enquiry.update({
       where: { id },
       data: { status, ...(notes !== undefined ? { notes } : {}) },
+    });
+
+    await sendNotificationEmail({
+      to: existing.senderEmail,
+      eventType: "BOOKING_STATUS_UPDATED",
+      subject: `Lead Orbit: Status updated to ${status.replace("_", " ")}`,
+      text: `Hi ${existing.senderName},\n\n${existing.listing.companyName} updated your request for "${existing.listing.title}" to: ${status.replace("_", " ")}.${
+        notes ? `\nNote: ${notes}` : ""
+      }`,
     });
 
     return NextResponse.json({ enquiry: updated });

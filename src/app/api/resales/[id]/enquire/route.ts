@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { notifyMany } from "@/lib/mailer";
 
 export async function POST(
   req: Request,
@@ -26,7 +27,10 @@ export async function POST(
       );
     }
 
-    const offer = await prisma.resaleOffer.findUnique({ where: { id: offerId } });
+    const offer = await prisma.resaleOffer.findUnique({
+      where: { id: offerId },
+      include: { reseller: { select: { email: true, name: true } } },
+    });
     if (!offer) {
       return NextResponse.json(
         { error: "Resale offer not found." },
@@ -44,6 +48,21 @@ export async function POST(
         status: "PENDING",
       },
     });
+
+    await notifyMany([
+      {
+        to: user.email,
+        eventType: "RESALE_REQUEST_SENT",
+        subject: `Lead Orbit: Resale request for ${offer.title}`,
+        text: `Hi ${user.name},\n\nYour resale request for "${offer.title}" (Maker: ${offer.makerName}) has been sent to ${offer.reseller.name}.\nMessage: ${message}`,
+      },
+      {
+        to: offer.reseller.email,
+        eventType: "RESALE_NEW_REQUEST",
+        subject: `Lead Orbit: New resale request from ${user.name}`,
+        text: `Hi ${offer.reseller.name},\n\n${user.name} (${user.email}) requested "${offer.title}".\nMessage: ${message}`,
+      },
+    ]);
 
     return NextResponse.json({ enquiry }, { status: 201 });
   } catch (err) {

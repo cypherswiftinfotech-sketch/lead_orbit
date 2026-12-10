@@ -176,3 +176,14 @@ model ReferralHop {
   note       String?
   createdAt  DateTime @default(now())
 }
+
+model NotificationLog {
+  id        String   @id @default(cuid())
+  toEmail   String
+  subject   String
+  body      String
+  eventType String
+  status    String   @default("SENT") // SENT | QUEUED_NO_SMTP | FAILED
+  error     String?
+  createdAt DateTime @default(now())
+}

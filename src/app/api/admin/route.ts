@@ -25,6 +25,7 @@ export async function GET() {
     resales,
     resaleEnquiries,
     referrals,
+    notifications,
   ] = await Promise.all([
     prisma.user.findMany({
       select: {
@@ -120,6 +121,10 @@ export async function GET() {
       },
       orderBy: { createdAt: "desc" },
     }),
+    prisma.notificationLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
   ]);
 
   return NextResponse.json({
@@ -131,6 +136,7 @@ export async function GET() {
     resales,
     resaleEnquiries,
     referrals,
+    notifications,
   });
 }
 

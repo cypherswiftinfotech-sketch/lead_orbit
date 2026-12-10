@@ -154,6 +154,17 @@ interface AdminReferralRow {
   hops: Array<{ id: string; toName: string; toEmail: string; note: string | null }>;
 }
 
+interface AdminNotificationRow {
+  id: string;
+  toEmail: string;
+  subject: string;
+  body: string;
+  eventType: string;
+  status: string;
+  error: string | null;
+  createdAt: string;
+}
+
 interface AdminPayload {
   users: AdminUserRow[];
   listings: AdminListingRow[];
@@ -163,6 +174,7 @@ interface AdminPayload {
   resales: AdminResaleRow[];
   resaleEnquiries: AdminResaleEnquiryRow[];
   referrals: AdminReferralRow[];
+  notifications: AdminNotificationRow[];
 }
 
 type AdminTab =
@@ -171,7 +183,8 @@ type AdminTab =
   | "BOOKINGS"
   | "TRANSACTIONS"
   | "RESELLING"
-  | "REFERRALS";
+  | "REFERRALS"
+  | "EMAILS";
 
 type InspectedItem =
   | { kind: "USER"; item: AdminUserRow }
@@ -395,6 +408,7 @@ export function AdminClient({
                     },
                     { id: "RESELLING", label: `Reselling (${data.resales.length})` },
                     { id: "REFERRALS", label: `Referrals (${data.referrals.length})` },
+                    { id: "EMAILS", label: `Email Logs (${data.notifications?.length ?? 0})` },
                   ] as { id: AdminTab; label: string }[]
                 ).map((t) => (
                   <button
@@ -897,6 +911,58 @@ export function AdminClient({
                                 <span>Delete</span>
                               </button>
                             </div>
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              )}
+
+              {tab === "EMAILS" && (
+                <table className="w-full text-left text-[13px]">
+                  <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
+                    <tr>
+                      <th className="px-4 py-3">Recipient</th>
+                      <th className="px-4 py-3">Event Type</th>
+                      <th className="px-4 py-3">Subject</th>
+                      <th className="px-4 py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--uc-color-7)]">
+                    {(data.notifications ?? [])
+                      .filter(
+                        (n) =>
+                          !q ||
+                          n.toEmail.toLowerCase().includes(q) ||
+                          n.subject.toLowerCase().includes(q) ||
+                          n.eventType.toLowerCase().includes(q)
+                      )
+                      .map((n) => (
+                        <tr key={n.id} className="hover:bg-[var(--jd-bg-light-blues)]/50">
+                          <td className="px-4 py-3 font-semibold text-[var(--uc-color-1)]">
+                            {n.toEmail}
+                          </td>
+                          <td className="px-4 py-3 text-[12px] text-[var(--uc-color-4)]">
+                            {n.eventType}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-semibold text-[var(--uc-color-1)]">{n.subject}</p>
+                            <p className="line-clamp-1 text-[12px] text-[var(--uc-color-4)]">
+                              {n.body}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`rounded-[4px] px-2 py-0.5 text-[11px] font-semibold ${
+                                n.status === "SENT"
+                                  ? "bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-green)]"
+                                  : n.status === "FAILED"
+                                  ? "bg-[var(--color-error-bg)] text-[var(--color-error)]"
+                                  : "bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]"
+                              }`}
+                            >
+                              {n.status}
+                            </span>
                           </td>
                         </tr>
                       ))}

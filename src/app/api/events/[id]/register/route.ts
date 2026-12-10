@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { notifyMany } from "@/lib/mailer";
 
 export async function POST(
   _req: Request,
@@ -19,7 +20,10 @@ export async function POST(
     const { id: eventId } = await context.params;
     const event = await prisma.event.findUnique({
       where: { id: eventId },
-      include: { _count: { select: { registrations: true } } },
+      include: {
+        organizer: { select: { email: true, name: true } },
+        _count: { select: { registrations: true } },
+      },
     });
 
     if (!event) {
@@ -56,6 +60,21 @@ export async function POST(
         status: "CONFIRMED",
       },
     });
+
+    await notifyMany([
+      {
+        to: user.email,
+        eventType: "EVENT_TICKET_CONFIRMED",
+        subject: `Lead Orbit Ticket: ${event.title} (${ticketCode})`,
+        text: `Hi ${user.name},\n\nYour registration for "${event.title}" is confirmed.\nTicket Code: ${ticketCode}\nMode: ${event.mode}\nVenue/Link: ${event.venueOrLink}`,
+      },
+      {
+        to: event.organizer.email,
+        eventType: "EVENT_NEW_ATTENDEE",
+        subject: `Lead Orbit: New attendee for ${event.title}`,
+        text: `Hi ${event.organizer.name},\n\n${user.name} (${user.email}) registered for "${event.title}". Ticket Code: ${ticketCode}.`,
+      },
+    ]);
 
     return NextResponse.json({ registration }, { status: 201 });
   } catch (err) {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { notifyMany, sendNotificationEmail } from "@/lib/mailer";
 
 export async function POST(
   req: Request,
@@ -21,6 +22,7 @@ export async function POST(
 
     const referral = await prisma.referral.findUnique({
       where: { id: referralId },
+      include: { creator: { select: { email: true, name: true } } },
     });
     if (!referral) {
       return NextResponse.json({ error: "Referral not found." }, { status: 404 });
@@ -64,6 +66,21 @@ export async function POST(
         }),
       ]);
 
+      await notifyMany([
+        {
+          to: toEmail,
+          eventType: "REFERRAL_PASSED_ON",
+          subject: `Lead Orbit: ${user.name} referred "${referral.title}" to you`,
+          text: `Hi ${toName},\n\n${user.name} (${user.email}) passed a requirement to you: "${referral.title}".\nReward: ${referral.rewardValue}${note ? `\nNote: ${note}` : ""}`,
+        },
+        {
+          to: referral.creator.email,
+          eventType: "REFERRAL_HOP_TRACKED",
+          subject: `Lead Orbit: Your referral "${referral.title}" was passed to ${toName}`,
+          text: `Hi ${referral.creator.name},\n\n${user.name} referred "${referral.title}" onward to ${toName} (${toEmail}).`,
+        },
+      ]);
+
       return NextResponse.json({ hop, referral: updated });
     }
 
@@ -72,6 +89,12 @@ export async function POST(
         where: { id: referralId },
         data: { assigneeId: user.id, status: "ACCEPTED" },
         include: { hops: { orderBy: { createdAt: "asc" } } },
+      });
+      await sendNotificationEmail({
+        to: referral.creator.email,
+        eventType: "REFERRAL_ACCEPTED",
+        subject: `Lead Orbit: ${user.name} accepted "${referral.title}"`,
+        text: `Hi ${referral.creator.name},\n\n${user.name} (${user.email}) accepted your referral "${referral.title}".`,
       });
       return NextResponse.json({ referral: updated });
     }
@@ -88,6 +111,12 @@ export async function POST(
         where: { id: referralId },
         data: { status: nextStatus },
         include: { hops: { orderBy: { createdAt: "asc" } } },
+      });
+      await sendNotificationEmail({
+        to: referral.creator.email,
+        eventType: `REFERRAL_${nextStatus}`,
+        subject: `Lead Orbit: Referral "${referral.title}" marked ${nextStatus.replace("_", " ")}`,
+        text: `Hi ${referral.creator.name},\n\nReferral "${referral.title}" has been marked as ${nextStatus.replace("_", " ")} (Reward: ${referral.rewardValue}).`,
       });
       return NextResponse.json({ referral: updated });
     }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
+import { notifyMany } from "@/lib/mailer";
 
 export async function GET() {
   await ensureSeeded();
@@ -97,6 +98,24 @@ export async function POST(req: Request) {
         hops: true,
       },
     });
+
+    const notifications = [
+      {
+        to: user.email,
+        eventType: "REFERRAL_CREATED",
+        subject: `Lead Orbit: Referral posted — ${title}`,
+        text: `Hi ${user.name},\n\nYour referral "${title}" (${segment}, Reward: ${rewardValue}) is now tracked on Lead Orbit.`,
+      },
+    ];
+    if (initialRecipientEmail) {
+      notifications.push({
+        to: initialRecipientEmail,
+        eventType: "REFERRAL_RECEIVED",
+        subject: `Lead Orbit: ${user.name} referred a requirement to you`,
+        text: `Hi ${initialRecipientName || initialRecipientEmail},\n\n${user.name} (${user.email}) referred "${title}" to you.\nRequirement: ${requirement}\nReward: ${rewardValue}`,
+      });
+    }
+    await notifyMany(notifications);
 
     return NextResponse.json({ referral }, { status: 201 });
   } catch (err) {
