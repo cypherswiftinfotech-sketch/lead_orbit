@@ -154,20 +154,13 @@ export function DiscoveryApp({
   const shouldShowListings = Boolean(lockedPart || lockedSector || hasActiveSearch);
 
   function renderSectorIcon(slug: string) {
-    switch (slug) {
-      case "home-office-improvement":
-        return <Home className="h-8 w-8 text-[var(--jdh-accent-blue)]" />;
-      case "it-software":
-        return <Code2 className="h-8 w-8 text-[var(--uc-color-3)]" />;
-      case "marketing-revops":
-        return <Megaphone className="h-8 w-8 text-[var(--jdh-accent-orange)]" />;
-      case "insurance":
-        return <Shield className="h-8 w-8 text-[var(--jdh-accent-green)]" />;
-      case "real-estate":
-        return <Building2 className="h-8 w-8 text-[var(--jdh-accent-blue-dark)]" />;
-      default:
-        return <Briefcase className="h-8 w-8 text-[var(--jdh-accent-blue)]" />;
-    }
+    return (
+      <img
+        src={`/categories/${slug}.jpg`}
+        alt={slug}
+        className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+      />
+    );
   }
 
   function formatEventDate(iso: string) {
@@ -510,8 +503,12 @@ export function DiscoveryApp({
                 href="/services"
                 className="group flex flex-col items-center text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <Briefcase className="h-8 w-8 text-[var(--jdh-accent-blue-dark)]" />
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <img
+                    src="/categories/lead-generation.jpg"
+                    alt="Lead Generation"
+                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                  />
                 </div>
                 <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
                   Lead Generation
@@ -522,8 +519,12 @@ export function DiscoveryApp({
                 href="/events"
                 className="group flex flex-col items-center text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <Calendar className="h-8 w-8 text-[var(--jdh-accent-blue)]" />
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <img
+                    src="/categories/networking-events.jpg"
+                    alt="Networking Events"
+                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                  />
                 </div>
                 <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
                   Networking Events
@@ -534,8 +535,12 @@ export function DiscoveryApp({
                 href="/resale"
                 className="group flex flex-col items-center text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <Package className="h-8 w-8 text-[var(--jdh-accent-burnt)]" />
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <img
+                    src="/categories/reselling.jpg"
+                    alt="Reselling"
+                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                  />
                 </div>
                 <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
                   Reselling
@@ -546,8 +551,12 @@ export function DiscoveryApp({
                 href="/refer"
                 className="group flex flex-col items-center text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <GitBranch className="h-8 w-8 text-[var(--jdh-accent-green)]" />
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <img
+                    src="/categories/referrals.jpg"
+                    alt="Referrals"
+                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                  />
                 </div>
                 <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
                   Referrals
@@ -561,7 +570,7 @@ export function DiscoveryApp({
                   href={`/sectors/${sec.slug}`}
                   className="group flex flex-col items-center text-center"
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
                     {renderSectorIcon(sec.slug)}
                   </div>
                   <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
