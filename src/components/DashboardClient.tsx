@@ -8,9 +8,12 @@ import {
   Calendar,
   CheckCircle2,
   GitBranch,
+  Inbox,
   Package,
   Plus,
+  Sparkles,
   Ticket,
+  Users,
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
@@ -593,56 +596,72 @@ export function DashboardClient({
           )
         ) : (
           <>
-            {/* Module-themed Tabs for the 4 equal parts */}
-            <div role="tablist" className="font-jdh flex flex-wrap gap-2.5 border-b border-[var(--jdh-border-light)] pb-4">
+            {/* Module-themed Segmented Tab Bar */}
+            <div className="font-jdh inline-flex flex-wrap gap-1.5 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" role="tablist">
               {(
                 [
                   {
                     id: "LEAD_GEN",
                     label: "Lead generation",
                     icon: Briefcase,
-                    activeClass: "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-[var(--jdh-shadow-sm)]",
+                    count: data ? data.incomingEnquiries.length + data.myListings.length : null,
+                    activeClass: "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-sm",
                   },
                   {
                     id: "NETWORKING",
                     label: "Networking events",
                     icon: Calendar,
-                    activeClass: "bg-[var(--jdh-accent-blue)] text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]",
+                    count: data ? data.organizedEvents.length + data.myRegistrations.length : null,
+                    activeClass: "bg-[var(--jdh-accent-blue)] text-[var(--jdh-bg-card)] shadow-sm",
                   },
                   {
                     id: "RESELLING",
                     label: "Reselling",
                     icon: Package,
-                    activeClass: "bg-[var(--jdh-accent-burnt)] text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]",
+                    count: data ? data.myResaleOffers.length + data.myResaleEnquiries.length : null,
+                    activeClass: "bg-[var(--jdh-accent-burnt)] text-[var(--jdh-bg-card)] shadow-sm",
                   },
                   {
                     id: "REFER",
                     label: "Referrals",
                     icon: GitBranch,
-                    activeClass: "bg-[var(--jdh-accent-green)] text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]",
+                    count: data ? data.createdReferrals.length + data.assignedReferrals.length : null,
+                    activeClass: "bg-[var(--jdh-accent-green)] text-[var(--jdh-bg-card)] shadow-sm",
                   },
                 ] as const
               ).map((t) => {
                 const Icon = t.icon;
+                const active = tab === t.id;
                 return (
                   <button
                     key={t.id}
                     role="tab"
-                    aria-selected={tab === t.id}
+                    aria-selected={active}
                     type="button"
                     onClick={() => {
                       setTab(t.id);
                       setFeedback(null);
                       setError(null);
                     }}
-                    className={`flex items-center gap-2 rounded-[6px] px-4 py-2 text-[14px] font-semibold transition-all ${
-                      tab === t.id
+                    className={`flex items-center gap-2 rounded-[7px] px-4 py-2 text-[14px] font-semibold transition-all ${
+                      active
                         ? t.activeClass
-                        : "border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] text-[var(--jdh-text-body)] hover:bg-[var(--jdh-surface-muted)]"
+                        : "text-[var(--jdh-text-body)] hover:bg-[var(--jdh-surface-muted)] hover:text-[var(--jdh-text-primary)]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                     <span>{t.label}</span>
+                    {t.count !== null && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                          active
+                            ? "bg-white/20 text-white"
+                            : "bg-[var(--jdh-surface-muted)] text-[var(--jdh-text-secondary)]"
+                        }`}
+                      >
+                        {t.count}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -669,78 +688,150 @@ export function DashboardClient({
             ) : (
               <>
                 {/* Module-specific KPI Summary Strip */}
-                <div className="font-jdh mt-6 grid gap-3 sm:grid-cols-3">
+                <div className="font-jdh mt-6 grid gap-4 sm:grid-cols-3">
                   {tab === "LEAD_GEN" && (
                     <>
-                      <div className="rounded-[10px] border border-[var(--uc-color-5)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Published Listings</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--uc-color-3)]">{data.myListings.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--uc-color-3)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Published Listings</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.myListings.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Live in search & sectors</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                          <Briefcase className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Incoming Bookings & Leads</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.incomingEnquiries.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Incoming Bookings & Leads</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.incomingEnquiries.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Appointments, calls & enquiries</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                          <Inbox className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Closed Won</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-green)]">
-                          {data.incomingEnquiries.filter((e) => e.status === "CLOSED_WON").length}
-                        </p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Closed Won</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-green)]">
+                            {data.incomingEnquiries.filter((e) => e.status === "CLOSED_WON").length}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Converted opportunities</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                          <CheckCircle2 className="h-5 w-5" />
+                        </span>
                       </div>
                     </>
                   )}
                   {tab === "NETWORKING" && (
                     <>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)]">Events Organized</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.organizedEvents.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Events Organized</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.organizedEvents.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Online, offline & hybrid</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]">
+                          <Calendar className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Total Attendees Registered</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-blue)]">
-                          {data.organizedEvents.reduce((sum, ev) => sum + ev._count.registrations, 0)}
-                        </p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue-dark)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Total Attendees Registered</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-blue)]">
+                            {data.organizedEvents.reduce((sum, ev) => sum + ev._count.registrations, 0)}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Across your events</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                          <Users className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Event Tickets</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.myRegistrations.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Event Tickets</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.myRegistrations.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Confirmed passes</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                          <Ticket className="h-5 w-5" />
+                        </span>
                       </div>
                     </>
                   )}
                   {tab === "RESELLING" && (
                     <>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-muted)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-primary)]">Active Resale Offers</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-burnt)]">{data.myResaleOffers.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-burnt)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Active Resale Offers</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-burnt)]">{data.myResaleOffers.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Software & service bundles</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]">
+                          <Package className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Buyer Requests</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">
-                          {data.myResaleOffers.reduce((sum, r) => sum + r.enquiries.length, 0)}
-                        </p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-orange)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Buyer Requests</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">
+                            {data.myResaleOffers.reduce((sum, r) => sum + r.enquiries.length, 0)}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Partner enquiries received</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-orange)]">
+                          <Inbox className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Outgoing Requests</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-blue)]">{data.myResaleEnquiries.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Outgoing Requests</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-blue)]">{data.myResaleEnquiries.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Offers you requested</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                          <Users className="h-5 w-5" />
+                        </span>
                       </div>
                     </>
                   )}
                   {tab === "REFER" && (
                     <>
-                      <div className="rounded-[10px] border border-[var(--jd-bg-avatar-accent)] bg-[var(--jd-bg-avatar-odd)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jd-text-discount-off)]">Assigned to Me</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.assignedReferrals.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jd-bg-avatar-accent)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Assigned to Me</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.assignedReferrals.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Incoming referral opportunities</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]">
+                          <GitBranch className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Created by Me</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.createdReferrals.length}</p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Created by Me</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.createdReferrals.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Requirements passed onward</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                          <Sparkles className="h-5 w-5" />
+                        </span>
                       </div>
-                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
-                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Worked Out / Rewarded</p>
-                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-green)]">
-                          {[...data.assignedReferrals, ...data.createdReferrals].filter(
-                            (r) => r.status === "WORKED_OUT" || r.status === "REWARDED"
-                          ).length}
-                        </p>
+                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div>
+                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Worked Out / Rewarded</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-green)]">
+                            {[...data.assignedReferrals, ...data.createdReferrals].filter(
+                              (r) => r.status === "WORKED_OUT" || r.status === "REWARDED"
+                            ).length}
+                          </p>
+                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Completed referral deals</p>
+                        </div>
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                          <CheckCircle2 className="h-5 w-5" />
+                        </span>
                       </div>
                     </>
                   )}
@@ -751,14 +842,31 @@ export function DashboardClient({
                   <div className="space-y-6 lg:col-span-7">
                   {tab === "LEAD_GEN" && (
                     <>
-                      <section className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5">
-                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                          Incoming enquiries ({data.incomingEnquiries.length})
-                        </h2>
+                      <section className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div className="flex items-center justify-between border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-page)]/70 px-5 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <Inbox className="h-4 w-4 text-[var(--uc-color-3)]" />
+                            <h2 className="text-[16px] font-bold text-[var(--jdh-text-primary)]">
+                              Incoming enquiries
+                            </h2>
+                          </div>
+                          <span className="rounded-full bg-[var(--jd-bg-blog-card-3)] px-2.5 py-0.5 text-[12px] font-bold text-[var(--uc-color-3)]">
+                            {data.incomingEnquiries.length}
+                          </span>
+                        </div>
+                        <div className="p-5">
                         {data.incomingEnquiries.length === 0 ? (
-                          <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-                            No enquiries received yet.
-                          </p>
+                          <div className="flex flex-col items-center justify-center rounded-[8px] border border-dashed border-[var(--jdh-border-mid)] bg-[var(--jdh-bg-page)]/60 py-8 text-center">
+                            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                              <Inbox className="h-5 w-5" />
+                            </span>
+                            <p className="mt-3 text-[14px] font-semibold text-[var(--jdh-text-primary)]">
+                              No enquiries received yet
+                            </p>
+                            <p className="mt-1 max-w-xs text-[12px] text-[var(--jdh-text-secondary)]">
+                              Publish a service listing on the right to start receiving appointments, call requests, and project leads.
+                            </p>
+                          </div>
                         ) : (
                           <div className="mt-4 space-y-3">
                             {data.incomingEnquiries.map((enq) => (
@@ -798,13 +906,22 @@ export function DashboardClient({
                             ))}
                           </div>
                         )}
+                        </div>
                       </section>
 
-                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                          My listings ({data.myListings.length}) & sent enquiries (
-                          {data.outgoingEnquiries.length})
-                        </h2>
+                      <section className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                        <div className="flex items-center justify-between border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-page)]/70 px-5 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <Briefcase className="h-4 w-4 text-[var(--uc-color-3)]" />
+                            <h2 className="text-[16px] font-bold text-[var(--jdh-text-primary)]">
+                              My listings & sent enquiries
+                            </h2>
+                          </div>
+                          <span className="rounded-full bg-[var(--jd-bg-blog-card-3)] px-2.5 py-0.5 text-[12px] font-bold text-[var(--uc-color-3)]">
+                            {data.myListings.length + data.outgoingEnquiries.length}
+                          </span>
+                        </div>
+                        <div className="p-5">
                         <div className="mt-3 space-y-2">
                           {data.myListings.map((l) => (
                             <div
@@ -840,6 +957,7 @@ export function DashboardClient({
                               </span>
                             </div>
                           ))}
+                        </div>
                         </div>
                       </section>
                     </>
@@ -1023,9 +1141,9 @@ export function DashboardClient({
 
                 {/* Right 5 cols: Module-themed Create / Publish Form */}
                 <div className="lg:col-span-5">
-                  <div className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]">
+                  <div className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
                     <div
-                      className={`font-jdh flex items-center gap-2 border-b border-[var(--jdh-border-subtle)] px-5 py-3.5 ${
+                      className={`font-jdh flex items-center gap-3 border-b border-[var(--jdh-border-subtle)] px-5 py-4 ${
                         tab === "LEAD_GEN"
                           ? "bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]"
                           : tab === "NETWORKING"
@@ -1035,13 +1153,20 @@ export function DashboardClient({
                           : "bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]"
                       }`}
                     >
-                      <Plus className="h-5 w-5" />
-                      <h2 className="text-[17px] font-bold">
-                        {tab === "LEAD_GEN" && "Publish a service listing"}
-                        {tab === "NETWORKING" && "Publish a networking event"}
-                        {tab === "RESELLING" && "Publish a resale offer"}
-                        {tab === "REFER" && "Post a referral requirement"}
-                      </h2>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-white/80 shadow-xs">
+                        <Plus className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h2 className="text-[16px] font-bold leading-[20px]">
+                          {tab === "LEAD_GEN" && "Publish a service listing"}
+                          {tab === "NETWORKING" && "Publish a networking event"}
+                          {tab === "RESELLING" && "Publish a resale offer"}
+                          {tab === "REFER" && "Post a referral requirement"}
+                        </h2>
+                        <p className="text-[12px] opacity-80">
+                          Visible immediately in search & category pages
+                        </p>
+                      </div>
                     </div>
                     <div className="p-5">
 
@@ -1182,7 +1307,7 @@ export function DashboardClient({
                         />
                         <button
                           type="submit"
-                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-3 text-[15px] font-bold text-[var(--uc-color-8)] shadow-sm transition-all hover:opacity-95 active:scale-[0.99]"
                         >
                           Publish listing
                         </button>
