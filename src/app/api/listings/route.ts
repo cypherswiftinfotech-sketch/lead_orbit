@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
+import { computeProfileCompleteness } from "@/lib/gmb-ranking";
 
 export async function GET() {
   await ensureSeeded();
@@ -43,6 +44,17 @@ export async function POST(req: Request) {
     const market = String(body.market ?? "IN").trim().toUpperCase() || "IN";
     const city = String(body.city ?? "").trim();
     const state = body.state ? String(body.state).trim() : null;
+    const address = body.address ? String(body.address).trim() : null;
+    const postalCode = body.postalCode ? String(body.postalCode).trim() : null;
+    const serviceAreas = body.serviceAreas
+      ? String(body.serviceAreas).trim()
+      : null;
+    const businessHours = body.businessHours
+      ? String(body.businessHours).trim()
+      : null;
+    const yearsInBusiness = body.yearsInBusiness
+      ? Math.max(0, Number(body.yearsInBusiness))
+      : null;
     const keywords = String(body.keywords ?? "").trim();
     const description = String(body.description ?? "").trim();
     const priceRange = String(body.priceRange ?? "").trim();
@@ -70,6 +82,26 @@ export async function POST(req: Request) {
       );
     }
 
+    const { score: profileScore } = computeProfileCompleteness({
+      title,
+      companyName,
+      segment,
+      city,
+      state,
+      address,
+      postalCode,
+      serviceAreas,
+      businessHours,
+      yearsInBusiness,
+      contactPhone,
+      contactEmail,
+      website,
+      keywords,
+      description,
+      priceRange,
+      responseTime,
+    });
+
     const listing = await prisma.serviceListing.create({
       data: {
         ownerId: user.id,
@@ -80,6 +112,12 @@ export async function POST(req: Request) {
         market,
         city,
         state,
+        address,
+        postalCode,
+        serviceAreas,
+        businessHours,
+        yearsInBusiness,
+        profileScore,
         keywords,
         description,
         priceRange,

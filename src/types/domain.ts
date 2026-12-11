@@ -19,6 +19,12 @@ export interface ServiceListingItem {
   market: string;
   city: string;
   state: string | null;
+  address?: string | null;
+  postalCode?: string | null;
+  serviceAreas?: string | null;
+  businessHours?: string | null;
+  yearsInBusiness?: number | null;
+  profileScore?: number;
   keywords: string;
   description: string;
   priceRange: string;
@@ -29,6 +35,13 @@ export interface ServiceListingItem {
   isVerified: boolean;
   rating: number;
   reviewCount: number;
+  _rankBreakdown?: {
+    total: number;
+    relevance: number;
+    distance: number;
+    prominence: number;
+    completeness: number;
+  };
   owner: { id: string; name: string; companyName: string | null };
   _count: { enquiries: number };
 }

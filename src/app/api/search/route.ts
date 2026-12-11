@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded } from "@/lib/seed";
+import { computeGmbRankScore } from "@/lib/gmb-ranking";
 
 function scoreMatch(
   terms: string[],
@@ -121,16 +122,14 @@ export async function GET(req: Request) {
     ]);
 
     const listings = rawListings
-      .map((item) => ({
-        ...item,
-        _score: scoreMatch(terms, location, {
-          title: item.title,
-          keywords: item.keywords,
-          description: item.description,
-          city: item.city,
-          extra: `${item.companyName} ${item.segment} ${item.state ?? ""}`,
-        }),
-      }))
+      .map((item) => {
+        const rank = computeGmbRankScore(terms, location, item);
+        return {
+          ...item,
+          _score: rank ? rank.total : -1,
+          _rankBreakdown: rank ?? undefined,
+        };
+      })
       .filter(
         (item) =>
           item._score >= 0 &&

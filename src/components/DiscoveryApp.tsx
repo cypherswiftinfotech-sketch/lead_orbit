@@ -746,9 +746,22 @@ export function DiscoveryApp({
                         <div className="flex items-center justify-between text-[13px] text-[var(--jdh-text-secondary)]">
                           <span>
                             {item.city} ({item.market})
+                            {item.businessHours ? ` · ${item.businessHours}` : ""}
                           </span>
                           <span>{item.responseTime}</span>
                         </div>
+                        {item._rankBreakdown && (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span className="rounded-[4px] bg-[var(--jdh-surface-blue)] px-1.5 py-0.5 font-bold text-[var(--jdh-accent-blue-dark)]">
+                              Rank {item._rankBreakdown.total}/100
+                            </span>
+                            <span className="text-[var(--jdh-text-muted)]">
+                              Relevance {item._rankBreakdown.relevance} · Proximity{" "}
+                              {item._rankBreakdown.distance} · Prominence{" "}
+                              {item._rankBreakdown.prominence}
+                            </span>
+                          </div>
+                        )}
                         <p className="mt-1 text-[15px] font-bold text-[var(--jdh-text-primary)]">
                           {item.priceRange}
                         </p>

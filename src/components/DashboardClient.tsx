@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
+import { computeProfileCompleteness } from "@/lib/gmb-ranking";
 import { AuthModal } from "./AuthModal";
 
 interface DashboardData {
@@ -161,6 +162,12 @@ export function DashboardClient({
     audience: "BOTH",
     market: initialUser?.market ?? "IN",
     city: initialUser?.city ?? "",
+    state: "",
+    address: "",
+    postalCode: "",
+    serviceAreas: "",
+    businessHours: "",
+    yearsInBusiness: "",
     keywords: "",
     description: "",
     priceRange: "",
@@ -288,6 +295,12 @@ export function DashboardClient({
     setListingForm((f) => ({
       ...f,
       title: "",
+      state: "",
+      address: "",
+      postalCode: "",
+      serviceAreas: "",
+      businessHours: "",
+      yearsInBusiness: "",
       keywords: "",
       description: "",
       priceRange: "",
@@ -1170,8 +1183,39 @@ export function DashboardClient({
                     </div>
                     <div className="p-5">
 
-                    {tab === "LEAD_GEN" && (
-                      <form onSubmit={submitListing} className="mt-4 space-y-3">
+                    {tab === "LEAD_GEN" && (() => {
+                      const liveRank = computeProfileCompleteness({
+                        ...listingForm,
+                        yearsInBusiness: listingForm.yearsInBusiness
+                          ? Number(listingForm.yearsInBusiness)
+                          : null,
+                      });
+                      return (
+                      <form onSubmit={submitListing} className="mt-2 space-y-3">
+                        {/* Live Google My Business Profile Strength Meter */}
+                        <div className="rounded-[8px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)]/60 p-3">
+                          <div className="flex items-center justify-between text-[12px] font-bold text-[var(--jdh-accent-blue-dark)]">
+                            <span>Search Ranking Readiness (GMB Score)</span>
+                            <span>{liveRank.score} / 100</span>
+                          </div>
+                          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white">
+                            <div
+                              className={`h-full transition-all ${
+                                liveRank.score >= 80
+                                  ? "bg-[var(--jdh-accent-green)]"
+                                  : liveRank.score >= 50
+                                  ? "bg-[var(--jdh-accent-blue)]"
+                                  : "bg-[var(--jdh-accent-orange)]"
+                              }`}
+                              style={{ width: `${liveRank.score}%` }}
+                            />
+                          </div>
+                          {liveRank.missingTips.length > 0 && (
+                            <p className="mt-1.5 text-[11px] text-[var(--jdh-text-secondary)]">
+                              Tip to rank higher: {liveRank.missingTips.slice(0, 2).join(" · ")}
+                            </p>
+                          )}
+                        </div>
                         <input
                           required
                           placeholder="Service title (e.g. Commercial Interior Design)"
@@ -1305,6 +1349,60 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            placeholder="State / Region"
+                            value={listingForm.state}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, state: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <input
+                            placeholder="PIN / ZIP code"
+                            value={listingForm.postalCode}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, postalCode: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
+                        <input
+                          placeholder="Street address / locality"
+                          value={listingForm.address}
+                          onChange={(e) =>
+                            setListingForm({ ...listingForm, address: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <input
+                          placeholder="Service areas served (e.g. Baner, Koregaon Park, Pune)"
+                          value={listingForm.serviceAreas}
+                          onChange={(e) =>
+                            setListingForm({ ...listingForm, serviceAreas: e.target.value })
+                          }
+                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            placeholder="Business hours (e.g. Mon–Sat 9–7)"
+                            value={listingForm.businessHours}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, businessHours: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                          <input
+                            type="number"
+                            min={0}
+                            placeholder="Years in business"
+                            value={listingForm.yearsInBusiness}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, yearsInBusiness: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
+                          />
+                        </div>
                         <button
                           type="submit"
                           className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-3 text-[15px] font-bold text-[var(--uc-color-8)] shadow-sm transition-all hover:opacity-95 active:scale-[0.99]"
@@ -1312,7 +1410,8 @@ export function DashboardClient({
                           Publish listing
                         </button>
                       </form>
-                    )}
+                      );
+                    })()}
 
                     {tab === "NETWORKING" && (
                       <form onSubmit={submitEvent} className="mt-4 space-y-3">

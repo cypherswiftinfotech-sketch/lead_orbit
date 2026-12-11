@@ -40,9 +40,15 @@ model ServiceListing {
   segment      String
   audience     String   @default("BOTH") // B2B | B2C | BOTH
   market       String   @default("IN")   // IN | US
-  city         String
-  state        String?
-  keywords     String
+  city            String
+  state           String?
+  address         String?
+  postalCode      String?
+  serviceAreas    String?
+  businessHours   String?
+  yearsInBusiness Int?
+  profileScore    Int      @default(50)
+  keywords        String
   description  String
   priceRange   String
   responseTime String   @default("Within 2 hours")
