@@ -381,7 +381,7 @@ export function DashboardClient({
   const isSeeker = user?.role === "SEEKER";
 
   return (
-    <div className="min-h-screen bg-[var(--uc-color-8)]">
+    <div className="min-h-screen bg-[var(--jdh-bg-page)]">
       <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
@@ -593,14 +593,34 @@ export function DashboardClient({
           )
         ) : (
           <>
-            {/* Tabs for the 4 equal parts */}
-            <div role="tablist" className="flex flex-wrap gap-2 border-b border-[var(--uc-color-7)] pb-4">
+            {/* Module-themed Tabs for the 4 equal parts */}
+            <div role="tablist" className="font-jdh flex flex-wrap gap-2.5 border-b border-[var(--jdh-border-light)] pb-4">
               {(
                 [
-                  { id: "LEAD_GEN", label: "Lead generation", icon: Briefcase },
-                  { id: "NETWORKING", label: "Networking events", icon: Calendar },
-                  { id: "RESELLING", label: "Reselling", icon: Package },
-                  { id: "REFER", label: "Referrals", icon: GitBranch },
+                  {
+                    id: "LEAD_GEN",
+                    label: "Lead generation",
+                    icon: Briefcase,
+                    activeClass: "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-[var(--jdh-shadow-sm)]",
+                  },
+                  {
+                    id: "NETWORKING",
+                    label: "Networking events",
+                    icon: Calendar,
+                    activeClass: "bg-[var(--jdh-accent-blue)] text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]",
+                  },
+                  {
+                    id: "RESELLING",
+                    label: "Reselling",
+                    icon: Package,
+                    activeClass: "bg-[var(--jdh-accent-burnt)] text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]",
+                  },
+                  {
+                    id: "REFER",
+                    label: "Referrals",
+                    icon: GitBranch,
+                    activeClass: "bg-[var(--jdh-accent-green)] text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]",
+                  },
                 ] as const
               ).map((t) => {
                 const Icon = t.icon;
@@ -615,10 +635,10 @@ export function DashboardClient({
                       setFeedback(null);
                       setError(null);
                     }}
-                    className={`flex items-center gap-2 rounded-[200px] px-4 py-2 text-[14px] font-semibold transition-colors ${
+                    className={`flex items-center gap-2 rounded-[6px] px-4 py-2 text-[14px] font-semibold transition-all ${
                       tab === t.id
-                        ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
-                        : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                        ? t.activeClass
+                        : "border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] text-[var(--jdh-text-body)] hover:bg-[var(--jdh-surface-muted)]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -629,7 +649,7 @@ export function DashboardClient({
             </div>
 
             {feedback && (
-              <div className="mt-4 flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] px-4 py-3 text-[14px] font-semibold text-[var(--jd-bg-green)]">
+              <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)] px-4 py-3 text-[14px] font-semibold text-[var(--jdh-accent-green)]">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>{feedback}</span>
               </div>
@@ -638,21 +658,100 @@ export function DashboardClient({
             {error && (
               <div
                 role="alert"
-                className="mt-4 rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-4 py-3 text-[14px] text-[var(--color-error)]"
+                className="mt-4 rounded-[10px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-4 py-3 text-[14px] text-[var(--color-error)]"
               >
                 {error}
               </div>
             )}
 
             {loading || !data ? (
-              <div className="mt-6 h-48 animate-pulse rounded-[8px] bg-[var(--jd-bg-shimmer-highlight)]" />
+              <div className="mt-6 h-48 animate-pulse rounded-[10px] bg-[var(--jdh-surface-muted)]" />
             ) : (
-              <div className="mt-6 grid gap-8 lg:grid-cols-12">
-                {/* Left 7 cols: Activity & Tracking */}
-                <div className="space-y-6 lg:col-span-7">
+              <>
+                {/* Module-specific KPI Summary Strip */}
+                <div className="font-jdh mt-6 grid gap-3 sm:grid-cols-3">
                   {tab === "LEAD_GEN" && (
                     <>
-                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
+                      <div className="rounded-[10px] border border-[var(--uc-color-5)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Published Listings</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--uc-color-3)]">{data.myListings.length}</p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Incoming Bookings & Leads</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.incomingEnquiries.length}</p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Closed Won</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-green)]">
+                          {data.incomingEnquiries.filter((e) => e.status === "CLOSED_WON").length}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                  {tab === "NETWORKING" && (
+                    <>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)]">Events Organized</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.organizedEvents.length}</p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Total Attendees Registered</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-blue)]">
+                          {data.organizedEvents.reduce((sum, ev) => sum + ev._count.registrations, 0)}
+                        </p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Event Tickets</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.myRegistrations.length}</p>
+                      </div>
+                    </>
+                  )}
+                  {tab === "RESELLING" && (
+                    <>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-muted)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-primary)]">Active Resale Offers</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-burnt)]">{data.myResaleOffers.length}</p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Buyer Requests</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">
+                          {data.myResaleOffers.reduce((sum, r) => sum + r.enquiries.length, 0)}
+                        </p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Outgoing Requests</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-blue)]">{data.myResaleEnquiries.length}</p>
+                      </div>
+                    </>
+                  )}
+                  {tab === "REFER" && (
+                    <>
+                      <div className="rounded-[10px] border border-[var(--jd-bg-avatar-accent)] bg-[var(--jd-bg-avatar-odd)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jd-text-discount-off)]">Assigned to Me</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.assignedReferrals.length}</p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Created by Me</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-text-primary)]">{data.createdReferrals.length}</p>
+                      </div>
+                      <div className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Worked Out / Rewarded</p>
+                        <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-green)]">
+                          {[...data.assignedReferrals, ...data.createdReferrals].filter(
+                            (r) => r.status === "WORKED_OUT" || r.status === "REWARDED"
+                          ).length}
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="mt-6 grid gap-6 lg:grid-cols-12">
+                  {/* Left 7 cols: Activity & Tracking */}
+                  <div className="space-y-6 lg:col-span-7">
+                  {tab === "LEAD_GEN" && (
+                    <>
+                      <section className="rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5">
                         <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
                           Incoming enquiries ({data.incomingEnquiries.length})
                         </h2>
@@ -922,18 +1021,29 @@ export function DashboardClient({
                   )}
                 </div>
 
-                {/* Right 5 cols: Create / Publish Form */}
+                {/* Right 5 cols: Module-themed Create / Publish Form */}
                 <div className="lg:col-span-5">
-                  <div className="rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-5">
-                    <div className="flex items-center gap-2">
-                      <Plus className="h-5 w-5 text-[var(--uc-color-3)]" />
-                      <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                  <div className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)]">
+                    <div
+                      className={`font-jdh flex items-center gap-2 border-b border-[var(--jdh-border-subtle)] px-5 py-3.5 ${
+                        tab === "LEAD_GEN"
+                          ? "bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]"
+                          : tab === "NETWORKING"
+                          ? "bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]"
+                          : tab === "RESELLING"
+                          ? "bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]"
+                          : "bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]"
+                      }`}
+                    >
+                      <Plus className="h-5 w-5" />
+                      <h2 className="text-[17px] font-bold">
                         {tab === "LEAD_GEN" && "Publish a service listing"}
                         {tab === "NETWORKING" && "Publish a networking event"}
                         {tab === "RESELLING" && "Publish a resale offer"}
                         {tab === "REFER" && "Post a referral requirement"}
                       </h2>
                     </div>
+                    <div className="p-5">
 
                     {tab === "LEAD_GEN" && (
                       <form onSubmit={submitListing} className="mt-4 space-y-3">
@@ -1200,7 +1310,7 @@ export function DashboardClient({
                         />
                         <button
                           type="submit"
-                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                          className="w-full rounded-[6px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
                         >
                           Publish event
                         </button>
@@ -1303,7 +1413,7 @@ export function DashboardClient({
                         />
                         <button
                           type="submit"
-                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                          className="w-full rounded-[6px] bg-[var(--jdh-accent-burnt)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-orange)]"
                         >
                           Publish resale offer
                         </button>
@@ -1432,15 +1542,17 @@ export function DashboardClient({
                         </div>
                         <button
                           type="submit"
-                          className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                          className="w-full rounded-[6px] bg-[var(--jdh-accent-green)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-green-bright)]"
                         >
                           Post referral requirement
                         </button>
                       </form>
                     )}
+                    </div>
                   </div>
                 </div>
               </div>
+              </>
             )}
           </>
         )}
