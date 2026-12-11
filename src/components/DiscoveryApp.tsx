@@ -1030,6 +1030,29 @@ export function DiscoveryApp({
           void runSearch();
         }}
       />
+
+      {/* Right-Edge Vertical Floating Tabs — Free Listing & Advertise */}
+      {(!user || user.role !== "SEEKER") && (
+        <div
+          aria-label="Provider quick actions"
+          className="font-jdh fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-2 sm:flex"
+        >
+          <button
+            type="button"
+            onClick={handleProviderEntry}
+            className="rounded-l-[10px] bg-[var(--jdh-accent-burnt)] px-2.5 py-4 text-[13px] font-bold tracking-wide text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)] transition-colors hover:bg-[var(--jdh-accent-orange)] [writing-mode:vertical-rl] rotate-180"
+          >
+            Advertise
+          </button>
+          <button
+            type="button"
+            onClick={handleProviderEntry}
+            className="rounded-l-[10px] bg-[var(--jdh-accent-blue)] px-2.5 py-4 text-[13px] font-bold tracking-wide text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)] [writing-mode:vertical-rl] rotate-180"
+          >
+            Free Listing
+          </button>
+        </div>
+      )}
     </div>
   );
 }
