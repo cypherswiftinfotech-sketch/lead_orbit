@@ -8,13 +8,18 @@ import {
   ArrowRight,
   BadgeCheck,
   Briefcase,
+  Building2,
   Calendar,
+  Code2,
   GitBranch,
   Globe,
-  Layers,
+  Home,
+  LayoutGrid,
   MapPin,
+  Megaphone,
   Package,
   Search,
+  Shield,
   Sparkles,
   UserCheck,
 } from "lucide-react";
@@ -54,6 +59,7 @@ export function DiscoveryApp({
   const [part, setPart] = useState<PartTab>(lockedPart ?? "ALL");
   const [market, setMarket] = useState<MarketFilter>("ALL");
   const [audience, setAudience] = useState<AudienceFilter>("ALL");
+  const [showAllOnHome, setShowAllOnHome] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -136,6 +142,32 @@ export function DiscoveryApp({
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
+  }
+
+  const hasActiveSearch =
+    Boolean(query.trim()) ||
+    Boolean(location.trim()) ||
+    market !== "ALL" ||
+    audience !== "ALL" ||
+    showAllOnHome;
+
+  const shouldShowListings = Boolean(lockedPart || lockedSector || hasActiveSearch);
+
+  function renderSectorIcon(slug: string) {
+    switch (slug) {
+      case "home-office-improvement":
+        return <Home className="h-8 w-8 text-[var(--jdh-accent-blue)]" />;
+      case "it-software":
+        return <Code2 className="h-8 w-8 text-[var(--uc-color-3)]" />;
+      case "marketing-revops":
+        return <Megaphone className="h-8 w-8 text-[var(--jdh-accent-orange)]" />;
+      case "insurance":
+        return <Shield className="h-8 w-8 text-[var(--jdh-accent-green)]" />;
+      case "real-estate":
+        return <Building2 className="h-8 w-8 text-[var(--jdh-accent-blue-dark)]" />;
+      default:
+        return <Briefcase className="h-8 w-8 text-[var(--jdh-accent-blue)]" />;
+    }
   }
 
   function formatEventDate(iso: string) {
@@ -464,130 +496,101 @@ export function DiscoveryApp({
         </div>
       </section>
 
-      {/* Main Content — Justdial E-Commerce Card & Category Representation */}
+      {/* Main Content — Clean Justdial Icon-Tile Category Grid */}
       <div className="bg-[var(--jdh-bg-page)]">
       <main className="font-jdh mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {!lockedPart && !lockedSector && (
-          <div className="mb-10 space-y-8">
-            {/* 4 Isolated Section Entry Cards */}
-            <div>
-              <h2 className="text-[22px] font-bold leading-[27px] text-[var(--jdh-text-primary)]">
-                Enter by platform section
-              </h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Link
-                  href="/services"
-                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]">
-                      <Briefcase className="h-5 w-5" />
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-blue)] transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
-                    Lead Generation
-                  </p>
-                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
-                    Service providers, appointments & direct connect.
-                  </p>
-                </Link>
+          <div className="mb-8 rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-6 sm:p-8">
+            <h2 className="text-[18px] font-bold text-[var(--jdh-text-primary)]">
+              Explore categories & sections
+            </h2>
+            <div className="mt-6 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-5 lg:grid-cols-10">
+              {/* 4 Platform Sections */}
+              <Link
+                href="/services"
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <Briefcase className="h-8 w-8 text-[var(--jdh-accent-blue-dark)]" />
+                </div>
+                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
+                  Lead Generation
+                </span>
+              </Link>
 
-                <Link
-                  href="/events"
-                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
-                      <Calendar className="h-5 w-5" />
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-blue-dark)] transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
-                    Networking Events
-                  </p>
-                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
-                    Tech summits, meetups & instant tickets.
-                  </p>
-                </Link>
+              <Link
+                href="/events"
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <Calendar className="h-8 w-8 text-[var(--jdh-accent-blue)]" />
+                </div>
+                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
+                  Networking Events
+                </span>
+              </Link>
 
-                <Link
-                  href="/resale"
-                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]">
-                      <Package className="h-5 w-5" />
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-orange)] transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
-                    Reselling
-                  </p>
-                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
-                    Software & services resale with maker attribution.
-                  </p>
-                </Link>
+              <Link
+                href="/resale"
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <Package className="h-8 w-8 text-[var(--jdh-accent-burnt)]" />
+                </div>
+                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
+                  Reselling
+                </span>
+              </Link>
 
-                <Link
-                  href="/refer"
-                  className="group rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
-                      <GitBranch className="h-5 w-5" />
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-[var(--jdh-accent-green)] transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                  <p className="mt-3 text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
-                    Referrals
-                  </p>
-                  <p className="mt-1 text-[13px] leading-[18px] text-[var(--jdh-text-body)]">
-                    Pass requirements onward & earn rewards.
-                  </p>
-                </Link>
-              </div>
-            </div>
+              <Link
+                href="/refer"
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <GitBranch className="h-8 w-8 text-[var(--jdh-accent-green)]" />
+                </div>
+                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
+                  Referrals
+                </span>
+              </Link>
 
-            {/* Isolated Service Category / Sector Entry Cards */}
-            <div>
-              <div className="flex items-center gap-2">
-                <Layers className="h-5 w-5 text-[var(--jdh-accent-blue-dark)]" />
-                <h2 className="text-[22px] font-bold leading-[27px] text-[var(--jdh-text-primary)]">
-                  Enter by service sector
-                </h2>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                {SECTORS.map((sec) => (
-                  <Link
-                    key={sec.slug}
-                    href={`/sectors/${sec.slug}`}
-                    className="rounded-[10px] border bg-[var(--jdh-bg-card)] p-4 transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
-                    style={{
-                      borderColor: sec.borderColor,
-                    }}
-                  >
-                    <span
-                      className="inline-block rounded-[4px] px-2 py-0.5 text-[11px] font-semibold"
-                      style={{
-                        backgroundColor: sec.accentBg,
-                        color: sec.accentText,
-                      }}
-                    >
-                      {sec.audience}
-                    </span>
-                    <p className="mt-2 text-[15px] font-bold leading-[21px] text-[var(--jdh-text-primary)]">
-                      {sec.name}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-[13px] leading-[18px] text-[var(--jdh-text-secondary)]">
-                      {sec.tagline}
-                    </p>
-                  </Link>
-                ))}
-              </div>
+              {/* Service Sectors */}
+              {SECTORS.map((sec) => (
+                <Link
+                  key={sec.slug}
+                  href={`/sectors/${sec.slug}`}
+                  className="group flex flex-col items-center text-center"
+                >
+                  <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                    {renderSectorIcon(sec.slug)}
+                  </div>
+                  <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
+                    {sec.name}
+                  </span>
+                </Link>
+              ))}
+
+              {/* Browse All Toggle Tile */}
+              <button
+                type="button"
+                onClick={() => setShowAllOnHome((prev) => !prev)}
+                className="group flex flex-col items-center text-center"
+              >
+                <div className="flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--jdh-border-dark)] bg-[var(--jdh-bg-card)] transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--jdh-accent-blue)] text-[var(--jdh-bg-card)]">
+                    <LayoutGrid className="h-5 w-5" />
+                  </span>
+                </div>
+                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
+                  {showAllOnHome ? "Hide All" : "Popular Listings"}
+                </span>
+              </button>
             </div>
           </div>
         )}
+
+        {!shouldShowListings ? null : (
+        <>
 
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--uc-color-7)] pb-4 md:flex-row md:items-center">
           {/* Four equal parts + All (hidden when locked to one part) */}
@@ -969,6 +972,8 @@ export function DiscoveryApp({
               </section>
             )}
           </div>
+        )}
+        </>
         )}
       </main>
       </div>
