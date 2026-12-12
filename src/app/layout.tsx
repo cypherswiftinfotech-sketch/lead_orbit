@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Poppins } from "next/font/google";
+import { Manrope, Poppins, Roboto } from "next/font/google";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -14,6 +14,12 @@ const poppins = Poppins({
   weight: ["400", "500", "600", "700"],
 });
 
+const roboto = Roboto({
+  variable: "--font-roboto",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Lead Orbit — Find Services, Events, Resale & Referrals",
   description:
@@ -24,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${poppins.variable} h-full antialiased`}
+      className={`${manrope.variable} ${poppins.variable} ${roboto.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[var(--uc-color-8)] text-[var(--uc-color-1)]">
         {children}

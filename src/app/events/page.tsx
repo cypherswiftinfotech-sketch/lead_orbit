@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
 import { loadInitialDiscoveryData } from "@/lib/queries";
-import { DiscoveryApp } from "@/components/DiscoveryApp";
+import { EventsDiscoveryClient } from "@/components/EventsDiscoveryClient";
 
 async function EventsLoader() {
   await connection();
@@ -12,10 +12,9 @@ async function EventsLoader() {
   const initialResults = await loadInitialDiscoveryData({ part: "NETWORKING" });
 
   return (
-    <DiscoveryApp
+    <EventsDiscoveryClient
       initialUser={user ? JSON.parse(JSON.stringify(user)) : null}
-      initialResults={initialResults}
-      lockedPart="NETWORKING"
+      initialEvents={initialResults.events}
     />
   );
 }
@@ -24,8 +23,8 @@ export default function EventsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[var(--uc-color-8)] p-8 text-center text-[15px] text-[var(--uc-color-4)]">
-          Loading Networking Events...
+        <div className="min-h-screen bg-[var(--bms-bg)] p-8 text-center text-[16px] text-[var(--bms-text-body)]">
+          Loading Events...
         </div>
       }
     >

@@ -88,12 +88,26 @@
   --jdh-border-light: #D6D6D6;
   --jdh-border-subtle: #EAEAEA;
   --jdh-shadow-sm: rgba(141, 108, 90, 0.5) 0px 0px 6px 0px;
+
+  /* === BookMyShow Design Tokens (Events & Summits) === */
+  --bms-bg: #F2F5F9;
+  --bms-text-primary: #333333;
+  --bms-text-link: #0000EE;
+  --bms-text-body: #666666;
+  --bms-text-secondary: #999999;
+  --bms-accent: #DC354B;
+  --bms-white: #FFFFFF;
 }
 
 @theme inline {
   --font-jd: var(--font-manrope), var(--font-poppins), "Times New Roman", serif;
   --font-jdh: var(--font-poppins), "Times New Roman", serif;
+  --font-bms: var(--font-roboto), "Roboto", sans-serif;
   --font-uc: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-bms {
+  font-family: var(--font-roboto), "Roboto", sans-serif;
 }
 
 .font-jdh {
