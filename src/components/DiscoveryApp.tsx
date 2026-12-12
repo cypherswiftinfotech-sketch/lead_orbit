@@ -1053,28 +1053,50 @@ export function DiscoveryApp({
         }}
       />
 
-      {/* Right-Edge Vertical Floating Tabs — Free Listing & Advertise */}
-      {(!user || user.role !== "SEEKER") && (
-        <div
-          aria-label="Provider quick actions"
-          className="font-jdh fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-2 sm:flex"
-        >
-          <button
-            type="button"
-            onClick={handleProviderEntry}
-            className="rounded-l-[10px] bg-[var(--jdh-accent-burnt)] px-2.5 py-4 text-[13px] font-bold tracking-wide text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)] transition-colors hover:bg-[var(--jdh-accent-orange)] [writing-mode:vertical-rl] rotate-180"
+      {/* Right-Edge Vertical Floating Segment Tabs */}
+      <nav
+        aria-label="Platform segment navigation"
+        className="font-jdh fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-1.5 sm:flex"
+      >
+        {(
+          [
+            {
+              href: "/services",
+              label: "Lead Gen",
+              active: lockedPart === "LEAD_GEN" || (!lockedPart && !lockedSector),
+              bg: "bg-[var(--uc-color-3)] hover:opacity-95",
+            },
+            {
+              href: "/events",
+              label: "Networking",
+              active: lockedPart === "NETWORKING",
+              bg: "bg-[var(--jdh-accent-blue)] hover:bg-[var(--jdh-accent-blue-dark)]",
+            },
+            {
+              href: "/resale",
+              label: "Reselling",
+              active: lockedPart === "RESELLING",
+              bg: "bg-[var(--jdh-accent-burnt)] hover:bg-[var(--jdh-accent-orange)]",
+            },
+            {
+              href: "/refer",
+              label: "Referrals",
+              active: lockedPart === "REFER",
+              bg: "bg-[var(--jdh-accent-green)] hover:bg-[var(--jdh-accent-green-bright)]",
+            },
+          ] as const
+        ).map((seg) => (
+          <Link
+            key={seg.href}
+            href={seg.href}
+            className={`rounded-l-[10px] py-3.5 text-[12px] font-bold tracking-wide text-white shadow-[var(--jdh-shadow-sm)] transition-all [writing-mode:vertical-rl] rotate-180 ${seg.bg} ${
+              seg.active ? "px-3.5 ring-2 ring-white" : "px-2.5 opacity-90 hover:opacity-100"
+            }`}
           >
-            Advertise
-          </button>
-          <button
-            type="button"
-            onClick={handleProviderEntry}
-            className="rounded-l-[10px] bg-[var(--jdh-accent-blue)] px-2.5 py-4 text-[13px] font-bold tracking-wide text-[var(--jdh-bg-card)] shadow-[var(--jdh-shadow-sm)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)] [writing-mode:vertical-rl] rotate-180"
-          >
-            Free Listing
-          </button>
-        </div>
-      )}
+            {seg.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }
