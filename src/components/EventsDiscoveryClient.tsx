@@ -50,14 +50,23 @@ const EVENT_CATEGORIES: EventCategoryConfig[] = [
   },
 ];
 
+function slugifyCategory(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
 interface EventsDiscoveryClientProps {
   initialUser: UserProfile | null;
   initialEvents: EventItem[];
+  lockedCategory?: string;
 }
 
 export function EventsDiscoveryClient({
   initialUser,
   initialEvents,
+  lockedCategory,
 }: EventsDiscoveryClientProps) {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(initialUser);
@@ -65,7 +74,7 @@ export function EventsDiscoveryClient({
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
   const [market, setMarket] = useState("ALL");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const selectedCategory = lockedCategory ?? null;
   const [loading, setLoading] = useState(false);
 
   const [authOpen, setAuthOpen] = useState(false);
@@ -239,19 +248,21 @@ export function EventsDiscoveryClient({
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-4">
             <Link
-              href="/explore"
+              href={lockedCategory ? "/events" : "/explore"}
               className="inline-flex items-center gap-1.5 rounded-[8px] border border-black/10 bg-[var(--bms-bg)] px-3 py-1 text-[14px] font-medium text-[var(--bms-text-body)] hover:text-[var(--bms-text-primary)]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>All sections & sectors</span>
+              <span>{lockedCategory ? "All event categories" : "All sections & sectors"}</span>
             </Link>
           </div>
 
           <h1 className="text-[24px] font-bold leading-[32px] text-[var(--bms-text-primary)] sm:text-[32px] sm:leading-[38px]">
-            Networking Events & Summits
+            {lockedCategory ? lockedCategory : "Networking Events & Summits"}
           </h1>
           <p className="mt-1 text-[16px] leading-[24px] text-[var(--bms-text-body)]">
-            Choose an event category below to explore upcoming online, offline, and hybrid events.
+            {lockedCategory
+              ? `Browse and register for all listed ${lockedCategory} events.`
+              : "Choose an event category below to explore upcoming online, offline, and hybrid events."}
           </p>
 
           <form
@@ -296,39 +307,24 @@ export function EventsDiscoveryClient({
       </section>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {/* BookMyShow-style Event Category Poster Cards */}
-        <section aria-labelledby="best-of-events-heading">
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2
-              id="best-of-events-heading"
-              className="text-[24px] font-bold leading-[28px] text-[var(--bms-text-primary)]"
-            >
-              The Best Of Live & Networking Events
-            </h2>
-            {selectedCategory && (
-              <button
-                type="button"
-                onClick={() => setSelectedCategory(null)}
-                className="rounded-[20px] border border-[var(--bms-accent)] px-4 py-1 text-[14px] font-medium text-[var(--bms-accent)] transition-colors hover:bg-[var(--bms-accent)] hover:text-[var(--bms-white)]"
+        {/* BookMyShow-style Event Category Poster Cards (shown on /events) */}
+        {!lockedCategory && (
+          <section aria-labelledby="best-of-events-heading">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <h2
+                id="best-of-events-heading"
+                className="text-[24px] font-bold leading-[28px] text-[var(--bms-text-primary)]"
               >
-                Show all categories
-              </button>
-            )}
-          </div>
+                The Best Of Live & Networking Events
+              </h2>
+            </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            {categoriesWithCounts.map((cat) => {
-              const isActive = selectedCategory === cat.name;
-              return (
-                <button
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {categoriesWithCounts.map((cat) => (
+                <Link
                   key={cat.name}
-                  type="button"
-                  onClick={() =>
-                    setSelectedCategory((prev) => (prev === cat.name ? null : cat.name))
-                  }
-                  className={`group relative aspect-square w-full overflow-hidden rounded-[10px] text-left transition-transform duration-200 hover:-translate-y-1 ${
-                    isActive ? "ring-4 ring-[var(--bms-accent)]" : ""
-                  }`}
+                  href={`/events/${slugifyCategory(cat.name)}`}
+                  className="group relative aspect-square w-full overflow-hidden rounded-[10px] text-left transition-transform duration-200 hover:-translate-y-1"
                 >
                   <img
                     src={cat.image}
@@ -347,15 +343,18 @@ export function EventsDiscoveryClient({
                       {cat.count} {cat.count === 1 ? "Event" : "Events"}
                     </p>
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
-        {/* Listed Events inside selected category (or active search) */}
+        {/* Listed Events inside dedicated category page (or active search) */}
         {shouldShowEvents && (
-          <section aria-labelledby="events-list-heading" className="mt-10">
+          <section
+            aria-labelledby="events-list-heading"
+            className={lockedCategory ? "" : "mt-10"}
+          >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2
                 id="events-list-heading"
