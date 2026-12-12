@@ -265,6 +265,7 @@ export function EventsDiscoveryClient({
               : "Choose an event category below to explore upcoming online, offline, and hybrid events."}
           </p>
 
+          {lockedCategory && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -279,7 +280,7 @@ export function EventsDiscoveryClient({
                 aria-label="Search events"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search summits, meetups, workshops..."
+                placeholder={`Search ${lockedCategory} events...`}
                 className="w-full bg-transparent text-[16px] text-[var(--bms-text-primary)] placeholder:text-[var(--bms-text-secondary)] focus:outline-none"
               />
             </div>
@@ -303,6 +304,7 @@ export function EventsDiscoveryClient({
               Search
             </button>
           </form>
+          )}
         </div>
       </section>
 
