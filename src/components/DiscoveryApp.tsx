@@ -245,23 +245,30 @@ export function DiscoveryApp({
 
   if (showEntryGate) {
     return (
-      <div className="flex min-h-screen flex-col justify-between bg-[var(--jd-bg-light-blues)]">
-        <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
+      <div className="flex min-h-screen flex-col justify-between bg-gradient-to-b from-[var(--jd-bg-light-blues)] via-[#F0F4FF] to-[var(--jd-bg-light-blues)]">
+        <header className="font-jd sticky top-0 z-30 border-b border-[var(--uc-color-6)] bg-[var(--uc-color-8)]/95 backdrop-blur-xs">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-2 text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
-              <img
-                src="/lead-orbit-logo.jpg"
-                alt="Lead Orbit logo"
-                className="h-8 w-8 rounded-[5px] object-contain"
-              />
-              <span>Lead Orbit</span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 text-[20px] font-bold tracking-tight text-[var(--jd-text-timer-countdown)]">
+                <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-0.5 shadow-xs">
+                  <img
+                    src="/lead-orbit-logo.jpg"
+                    alt="Lead Orbit logo"
+                    className="h-8 w-8 scale-125 object-contain"
+                  />
+                </span>
+                <span>Lead Orbit</span>
+              </div>
+              <span className="hidden rounded-[200px] bg-[var(--jd-bg-progress-track)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--jd-text-timer-countdown)] sm:inline-block">
+                Global · B2B &amp; B2C
+              </span>
             </div>
             <div className="flex items-center gap-3">
               {user ? (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                  className="rounded-[8px] border border-[var(--uc-color-6)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--uc-color-2)] transition-colors hover:bg-[var(--jd-bg-hover)]"
                 >
                   Sign out
                 </button>
@@ -272,7 +279,7 @@ export function DiscoveryApp({
                     setAuthIntent("DEFAULT");
                     setAuthOpen(true);
                   }}
-                  className="rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)] hover:bg-[var(--jd-bg-dc-primary-hover)]"
+                  className="rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)] shadow-xs transition-all hover:bg-[var(--jd-bg-dc-primary-hover)] active:scale-[0.98]"
                 >
                   Sign in
                 </button>
@@ -283,67 +290,107 @@ export function DiscoveryApp({
 
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6">
           <div className="text-center">
-            <span className="font-jd inline-block rounded-[20px] bg-[var(--jd-bg-progress-track)] px-3 py-1 text-[12px] font-bold text-[var(--jd-text-timer-countdown)]">
-              Global · B2B & B2C
+            <span className="font-jd inline-flex items-center gap-1.5 rounded-[200px] border border-[var(--uc-color-5)]/50 bg-[var(--uc-color-8)] px-3.5 py-1 text-[12px] font-bold text-[var(--jd-text-timer-countdown)] shadow-xs">
+              <BadgeCheck className="h-3.5 w-3.5 text-[var(--jd-bg-green)]" />
+              Verified Services · Events · Reselling · Referrals
             </span>
-            <h1 className="font-jd mt-4 text-[30px] font-bold leading-[38px] text-[var(--jd-text-timer-countdown)] sm:text-[36px] sm:leading-[44px]">
+            <h1 className="font-jd mt-4 text-[30px] font-bold leading-[38px] tracking-tight text-[var(--jd-text-timer-countdown)] sm:text-[38px] sm:leading-[46px]">
               How would you like to visit Lead Orbit?
             </h1>
             <p className="font-uc mx-auto mt-3 max-w-xl text-[16px] leading-[24px] text-[var(--uc-color-2)]">
-              Choose your path before entering. One platform for services, networking
-              events, software & services reselling, and tracked referrals.
+              Choose your path before entering. One global platform for verified services,
+              networking events, authorized software reselling, and tracked referrals.
             </p>
           </div>
 
-          <div className="mt-8 grid w-full gap-5 sm:grid-cols-2">
+          <div className="mt-9 grid w-full gap-6 sm:grid-cols-2">
+            {/* Service Seeker Card */}
             <button
               type="button"
               onClick={handleSeekerEntry}
-              className="font-uc group flex flex-col justify-between rounded-[8px] border-2 border-[var(--jd-bg-dc-primary)] bg-[var(--uc-color-8)] p-6 text-left shadow-[var(--jd-shadow-sm)] transition-transform hover:-translate-y-0.5"
+              className="font-uc group flex flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-left shadow-[var(--jd-shadow-sm)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--jd-bg-dc-primary)] hover:shadow-lg"
             >
-              <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]">
-                  <Search className="h-6 w-6" />
+              <div className="h-1.5 w-full bg-[var(--jd-bg-dc-primary)]" />
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]">
+                      <Search className="h-6 w-6" />
+                    </div>
+                    <span className="rounded-[200px] bg-[var(--jd-bg-light-blues)] px-3 py-1 text-[11px] font-bold text-[var(--jd-bg-dc-primary-hover)]">
+                      Free to browse
+                    </span>
+                  </div>
+                  <h2 className="mt-4 text-[21px] font-bold text-[var(--uc-color-1)]">
+                    Looking for a service
+                  </h2>
+                  <p className="mt-2 text-[14px] leading-[21px] text-[var(--uc-color-2)]">
+                    Browse listed businesses, events, software resale offers, and referrals freely.
+                    Sign in only when you want to book an appointment, call, or connect.
+                  </p>
+                  <ul className="mt-4 space-y-1.5 text-[13px] text-[var(--jd-color-414e5a)]">
+                    <li className="flex items-center gap-2">
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--jd-bg-dc-primary)]" />
+                      <span>Search by keyword, city &amp; verified reviews</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--jd-bg-dc-primary)]" />
+                      <span>Instant event tickets &amp; direct provider connect</span>
+                    </li>
+                  </ul>
                 </div>
-                <h2 className="mt-4 text-[20px] font-bold text-[var(--uc-color-1)]">
-                  Looking for a service
-                </h2>
-                <p className="mt-2 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
-                  Enter the home page to browse listed businesses, services, events,
-                  resale offers, and referrals freely. Sign in only when you want to
-                  book an appointment, call, or connect.
-                </p>
+
+                <div className="mt-6 flex w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-4 py-2.5 text-[14px] font-bold text-[var(--uc-color-8)] transition-colors group-hover:bg-[var(--jd-bg-dc-primary-hover)]">
+                  <span>Enter as a Service Seeker</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
               </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-bold text-[var(--jd-bg-dc-primary-hover)]">
-                <span>Enter as a Service Seeker</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
             </button>
 
+            {/* Service Provider Card */}
             <button
               type="button"
               onClick={handleProviderEntry}
-              className="font-uc group flex flex-col justify-between rounded-[8px] border-2 border-[var(--uc-color-3)] bg-[var(--uc-color-8)] p-6 text-left shadow-[var(--jd-shadow-sm)] transition-transform hover:-translate-y-0.5"
+              className="font-uc group flex flex-col justify-between overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-left shadow-[var(--jd-shadow-sm)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--uc-color-3)] hover:shadow-lg"
             >
-              <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-[8px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
-                  <Briefcase className="h-6 w-6" />
+              <div className="h-1.5 w-full bg-[var(--uc-color-3)]" />
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-[10px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                      <Briefcase className="h-6 w-6" />
+                    </div>
+                    <span className="rounded-[200px] bg-[var(--jd-bg-blog-card-3)] px-3 py-1 text-[11px] font-bold text-[var(--uc-color-3)]">
+                      For Businesses
+                    </span>
+                  </div>
+                  <h2 className="mt-4 text-[21px] font-bold text-[var(--uc-color-1)]">
+                    Visit as a Service Provider
+                  </h2>
+                  <p className="mt-2 text-[14px] leading-[21px] text-[var(--uc-color-2)]">
+                    {user
+                      ? "Go directly to your Provider Dashboard to list your business, services, pricing, and contact details."
+                      : "Sign in or create an account to list your business, upload service photos, set pricing, and receive leads."}
+                  </p>
+                  <ul className="mt-4 space-y-1.5 text-[13px] text-[var(--jd-color-414e5a)]">
+                    <li className="flex items-center gap-2">
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--uc-color-3)]" />
+                      <span>Rank higher with keywords, hours &amp; reviews</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--uc-color-3)]" />
+                      <span>Receive instant email alerts for every booking</span>
+                    </li>
+                  </ul>
                 </div>
-                <h2 className="mt-4 text-[20px] font-bold text-[var(--uc-color-1)]">
-                  Visit as a Service Provider
-                </h2>
-                <p className="mt-2 text-[14px] leading-[20px] text-[var(--uc-color-2)]">
-                  {user
-                    ? "Go directly to your Provider Dashboard to list your business, services, pricing, and contact details."
-                    : "Sign in or create an account to list your business, services, pricing, and full contact details."}
-                </p>
+
+                <div className="mt-6 flex w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-bold text-[var(--uc-color-8)] transition-opacity group-hover:opacity-95">
+                  <span>
+                    {user ? "Go to Provider Dashboard" : "Sign in & List Business"}
+                  </span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
               </div>
-              <span className="mt-6 inline-flex items-center gap-1.5 text-[14px] font-bold text-[var(--uc-color-3)]">
-                <span>
-                  {user ? "Go to Provider Dashboard" : "Sign in & List Business"}
-                </span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
             </button>
           </div>
         </main>
