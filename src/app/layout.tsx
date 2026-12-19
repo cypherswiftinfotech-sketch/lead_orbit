@@ -24,6 +24,11 @@ export const metadata: Metadata = {
   title: "Lead Orbit — Find Services, Events, Resale & Referrals",
   description:
     "One platform for lead generation, networking events, software & services reselling, and tracked referrals across India and the US.",
+  icons: {
+    icon: "/lead-orbit-logo.jpg",
+    shortcut: "/lead-orbit-logo.jpg",
+    apple: "/lead-orbit-logo.jpg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
