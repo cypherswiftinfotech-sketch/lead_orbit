@@ -508,46 +508,47 @@ export function DiscoveryApp({
             </p>
           </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void runSearch();
-            }}
-            className="mt-6 flex flex-col gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3 shadow-[var(--jd-shadow-sm)] md:flex-row md:items-center"
-          >
-            <div className="flex flex-1 items-center gap-2 border-b border-[var(--uc-color-7)] pb-2 md:border-b-0 md:border-r md:pb-0 md:pr-3">
-              <Search className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
-              <input
-                id="lead-orbit-search-input"
-                type="text"
-                aria-label="Search services, events, resale offers, or referrals"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search service, keyword, software, or event (e.g. office interior design, hubspot)"
-                className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 md:w-64">
-              <MapPin className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
-              <input
-                id="lead-orbit-search-input"
-                type="text"
-                aria-label="Location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="City (e.g. Pune, Mumbai, Austin)"
-                className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="rounded-[7px] bg-[var(--jd-bg-dc-primary)] px-6 py-2.5 text-[15px] font-semibold text-[var(--uc-color-8)] transition-colors hover:bg-[var(--jd-bg-dc-primary-hover)]"
+          {shouldShowListings && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runSearch();
+              }}
+              className="mt-6 flex flex-col gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3 shadow-[var(--jd-shadow-sm)] md:flex-row md:items-center"
             >
-              Search
-            </button>
-          </form>
+              <div className="flex flex-1 items-center gap-2 border-b border-[var(--uc-color-7)] pb-2 md:border-b-0 md:border-r md:pb-0 md:pr-3">
+                <Search className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
+                <input
+                  id="lead-orbit-search-input"
+                  type="text"
+                  aria-label="Search services, events, resale offers, or referrals"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search service, keyword, software, or event (e.g. office interior design, hubspot)"
+                  className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 md:w-64">
+                <MapPin className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
+                <input
+                  type="text"
+                  aria-label="Location"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="City (e.g. Pune, Mumbai, Austin)"
+                  className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="rounded-[7px] bg-[var(--jd-bg-dc-primary)] px-6 py-2.5 text-[15px] font-semibold text-[var(--uc-color-8)] transition-colors hover:bg-[var(--jd-bg-dc-primary-hover)]"
+              >
+                Search
+              </button>
+            </form>
+          )}
         </div>
       </section>
 
