@@ -575,80 +575,119 @@ export function DiscoveryApp({
               </p>
 
               {!shouldShowListings && (
-                <div className="mt-5 flex flex-wrap items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAllOnHome(true);
-                      void runSearch();
-                    }}
-                    className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)] shadow-xs transition-all hover:bg-[var(--jd-bg-dc-primary-hover)] active:scale-[0.98]"
-                  >
-                    <span>Browse Popular Listings</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleProviderEntry}
-                    className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-3)] bg-[var(--uc-color-8)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-3)] transition-colors hover:bg-[var(--jd-bg-blog-card-3)]"
-                  >
-                    <Briefcase className="h-4 w-4" />
-                    <span>{user ? "Provider Dashboard" : "List Your Business"}</span>
-                  </button>
+                <div className="mt-6 space-y-4">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAllOnHome(true);
+                        void runSearch();
+                      }}
+                      className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-5 py-3 text-[15px] font-semibold text-[var(--uc-color-8)] shadow-[var(--jd-shadow-sm)] transition-all duration-200 hover:bg-[var(--jd-bg-dc-primary-hover)] active:scale-[0.98]"
+                    >
+                      <span>Browse Popular Listings</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleProviderEntry}
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--uc-color-3)] underline decoration-[var(--uc-color-5)] underline-offset-4 transition-colors hover:text-[var(--jd-text-timer-countdown)]"
+                    >
+                      <Briefcase className="h-4 w-4" />
+                      <span>{user ? "Go to Provider Dashboard" : "List your business →"}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] font-medium text-[var(--jd-color-667281)]">
+                    <span className="inline-flex items-center gap-1.5">
+                      <BadgeCheck className="h-3.5 w-3.5 text-[var(--jd-bg-green)]" />
+                      Verified booking reviews
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <BadgeCheck className="h-3.5 w-3.5 text-[var(--jd-bg-dc-primary)]" />
+                      Direct call &amp; appointment booking
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <BadgeCheck className="h-3.5 w-3.5 text-[var(--uc-color-3)]" />
+                      Global B2B &amp; B2C network
+                    </span>
+                  </div>
                 </div>
               )}
             </div>
 
             {!shouldShowListings ? (
-              <div className="hidden shrink-0 grid-cols-2 gap-2.5 md:grid">
-                <Link
-                  href="/services/lead-generation"
-                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--uc-color-3)]"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
-                    <Briefcase className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Lead Gen</p>
-                    <p className="text-[11px] text-[var(--uc-color-4)]">Verified providers</p>
-                  </div>
-                </Link>
-                <Link
-                  href="/services/networking-events"
-                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--jd-bg-dc-primary)]"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]">
-                    <Calendar className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Networking</p>
-                    <p className="text-[11px] text-[var(--uc-color-4)]">Live &amp; summits</p>
-                  </div>
-                </Link>
-                <Link
-                  href="/services/reselling"
-                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--jdh-accent-burnt)]"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--jd-bg-avatar-odd)] text-[var(--jdh-accent-burnt)]">
-                    <Package className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Reselling</p>
-                    <p className="text-[11px] text-[var(--uc-color-4)]">Partner margins</p>
-                  </div>
-                </Link>
-                <Link
-                  href="/services/referrals"
-                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--jd-bg-green)]"
-                >
-                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#ECFDF3] text-[var(--jd-bg-green)]">
-                    <GitBranch className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Referrals</p>
-                    <p className="text-[11px] text-[var(--uc-color-4)]">Tracked rewards</p>
-                  </div>
-                </Link>
+              <div className="hidden w-full max-w-sm shrink-0 rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-4 shadow-[var(--jd-shadow-sm)] md:block">
+                <div className="mb-3 flex items-center justify-between border-b border-[var(--uc-color-7)] pb-2.5">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--jd-text-timer-countdown)]">
+                    4 Growth Pillars
+                  </span>
+                  <span className="rounded-[200px] bg-[var(--jd-bg-light-blues)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--jd-bg-dc-primary-hover)]">
+                    One Platform
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    href="/services/lead-generation"
+                    className="group flex flex-col justify-between rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)]/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--uc-color-3)] hover:bg-[var(--uc-color-8)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                        <Briefcase className="h-4 w-4" />
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[var(--uc-color-4)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--uc-color-3)]" />
+                    </div>
+                    <div className="mt-2.5">
+                      <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Lead Gen</p>
+                      <p className="text-[11px] text-[var(--uc-color-4)]">Verified providers</p>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/services/networking-events"
+                    className="group flex flex-col justify-between rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)]/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--jd-bg-dc-primary)] hover:bg-[var(--uc-color-8)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]">
+                        <Calendar className="h-4 w-4" />
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[var(--uc-color-4)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--jd-bg-dc-primary)]" />
+                    </div>
+                    <div className="mt-2.5">
+                      <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Networking</p>
+                      <p className="text-[11px] text-[var(--uc-color-4)]">Live &amp; summits</p>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/services/reselling"
+                    className="group flex flex-col justify-between rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)]/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--jdh-accent-burnt)] hover:bg-[var(--uc-color-8)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[var(--jd-bg-avatar-odd)] text-[var(--jdh-accent-burnt)]">
+                        <Package className="h-4 w-4" />
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[var(--uc-color-4)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--jdh-accent-burnt)]" />
+                    </div>
+                    <div className="mt-2.5">
+                      <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Reselling</p>
+                      <p className="text-[11px] text-[var(--uc-color-4)]">Partner margins</p>
+                    </div>
+                  </Link>
+                  <Link
+                    href="/services/referrals"
+                    className="group flex flex-col justify-between rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)]/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--jd-bg-green)] hover:bg-[var(--uc-color-8)]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#ECFDF3] text-[var(--jd-bg-green)]">
+                        <GitBranch className="h-4 w-4" />
+                      </span>
+                      <ArrowRight className="h-3.5 w-3.5 text-[var(--uc-color-4)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--jd-bg-green)]" />
+                    </div>
+                    <div className="mt-2.5">
+                      <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Referrals</p>
+                      <p className="text-[11px] text-[var(--uc-color-4)]">Tracked rewards</p>
+                    </div>
+                  </Link>
+                </div>
               </div>
             ) : (
               <div className="hidden shrink-0 items-center gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-4 py-3 shadow-xs md:flex">
