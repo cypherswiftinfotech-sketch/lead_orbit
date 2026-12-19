@@ -208,11 +208,12 @@ model SiteSettings {
 }
 
 model Category {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  name      String
-  tagline   String   @default("")
-  audience  String   @default("B2B & B2C")
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  tagline       String   @default("")
+  subcategories String   @default("")
+  audience      String   @default("B2B & B2C")
   href      String
   imageUrl  String
   kind      String   @default("SECTOR") // SECTION | SECTOR

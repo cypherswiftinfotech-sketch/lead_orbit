@@ -193,6 +193,7 @@ interface AdminCategoryRow {
   slug: string;
   name: string;
   tagline: string;
+  subcategories?: string;
   audience: string;
   href: string;
   imageUrl: string;
@@ -238,6 +239,7 @@ export function AdminClient({
     name: string;
     slug: string;
     tagline: string;
+    subcategories: string;
     audience: "B2B" | "B2C" | "B2B & B2C";
     kind: "SECTION" | "SECTOR";
     href: string;
@@ -248,6 +250,7 @@ export function AdminClient({
     name: "",
     slug: "",
     tagline: "",
+    subcategories: "",
     audience: "B2B & B2C",
     kind: "SECTOR",
     href: "",
@@ -349,6 +352,7 @@ export function AdminClient({
       name: "",
       slug: "",
       tagline: "",
+      subcategories: "",
       audience: "B2B & B2C",
       kind: "SECTOR",
       href: "",
@@ -1283,6 +1287,19 @@ export function AdminClient({
                       />
                     </div>
 
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                        Subcategories (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={catForm.subcategories}
+                        onChange={(e) => setCatForm({ ...catForm, subcategories: e.target.value })}
+                        placeholder="e.g. Cloud Migration, FinOps, Custom SaaS"
+                        className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                      />
+                    </div>
+
                     <div className="grid grid-cols-3 gap-3">
                       <div>
                         <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
@@ -1436,6 +1453,11 @@ export function AdminClient({
                               <p className="truncate text-[12px] text-[var(--uc-color-4)]">
                                 {cat.href} · {cat.tagline || "No tagline"}
                               </p>
+                              {cat.subcategories && (
+                                <p className="truncate text-[11px] font-medium text-[var(--uc-color-3)]">
+                                  Subcategories: {cat.subcategories}
+                                </p>
+                              )}
                             </div>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
@@ -1448,6 +1470,7 @@ export function AdminClient({
                                   name: cat.name,
                                   slug: cat.slug,
                                   tagline: cat.tagline,
+                                  subcategories: cat.subcategories ?? "",
                                   audience:
                                     cat.audience === "B2B" || cat.audience === "B2C"
                                       ? cat.audience

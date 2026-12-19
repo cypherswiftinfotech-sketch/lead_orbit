@@ -27,6 +27,7 @@ export async function POST(request: Request) {
   const rawSlug = typeof body?.slug === "string" ? body.slug.trim() : "";
   const slug = toSlug(rawSlug || name);
   const tagline = typeof body?.tagline === "string" ? body.tagline.trim() : "";
+  const subcategories = typeof body?.subcategories === "string" ? body.subcategories.trim() : "";
   const audience =
     body?.audience === "B2B" || body?.audience === "B2C" ? body.audience : "B2B & B2C";
   const kind = body?.kind === "SECTION" ? "SECTION" : "SECTOR";
@@ -55,6 +56,7 @@ export async function POST(request: Request) {
       slug,
       name,
       tagline,
+      subcategories,
       audience,
       href,
       imageUrl,
@@ -89,6 +91,8 @@ export async function PUT(request: Request) {
       : existing.name;
   const tagline =
     typeof body?.tagline === "string" ? body.tagline.trim() : existing.tagline;
+  const subcategories =
+    typeof body?.subcategories === "string" ? body.subcategories.trim() : existing.subcategories;
   const audience =
     body?.audience === "B2B" || body?.audience === "B2C" || body?.audience === "B2B & B2C"
       ? body.audience
@@ -111,6 +115,7 @@ export async function PUT(request: Request) {
     data: {
       name,
       tagline,
+      subcategories,
       audience,
       kind,
       href,

@@ -5,6 +5,7 @@ export interface CategoryDTO {
   slug: string;
   name: string;
   tagline: string;
+  subcategories?: string;
   audience: string;
   href: string;
   imageUrl: string;
@@ -127,6 +128,7 @@ export async function getAllCategories(): Promise<CategoryDTO[]> {
       slug: true,
       name: true,
       tagline: true,
+      subcategories: true,
       audience: true,
       href: true,
       imageUrl: true,
