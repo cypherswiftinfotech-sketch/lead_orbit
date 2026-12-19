@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
 import { loadInitialDiscoveryData } from "@/lib/queries";
-import { getSectorBySlug } from "@/lib/sectors";
+import { getSectorBySlug, type SectorMeta } from "@/lib/sectors";
+import { prisma } from "@/lib/prisma";
 import { DiscoveryApp } from "@/components/DiscoveryApp";
 
 async function SectorLoader({
@@ -14,8 +15,24 @@ async function SectorLoader({
 }) {
   await connection();
   const { slug } = await params;
-  const sector = getSectorBySlug(slug);
-  if (!sector) notFound();
+  const dbCat = await prisma.category.findUnique({ where: { slug } });
+  const fallback = getSectorBySlug(slug);
+  if (!dbCat && !fallback) notFound();
+
+  const sector: SectorMeta = dbCat
+    ? {
+        slug: dbCat.slug,
+        name: dbCat.name,
+        tagline: dbCat.tagline || `Explore verified ${dbCat.name} services & providers.`,
+        audience:
+          dbCat.audience === "B2B" || dbCat.audience === "B2C"
+            ? dbCat.audience
+            : "B2B & B2C",
+        accentBg: fallback?.accentBg ?? "var(--jdh-surface-blue)",
+        accentText: fallback?.accentText ?? "var(--jdh-accent-blue-dark)",
+        borderColor: fallback?.borderColor ?? "var(--jdh-border-light)",
+      }
+    : fallback!;
 
   const user = await getCurrentUser();
   await ensureSeeded();

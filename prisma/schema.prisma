@@ -203,3 +203,17 @@ model SiteSettings {
   youtubeUrl   String?
   updatedAt    DateTime @updatedAt
 }
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  tagline   String   @default("")
+  audience  String   @default("B2B & B2C")
+  href      String
+  imageUrl  String
+  kind      String   @default("SECTOR") // SECTION | SECTOR
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

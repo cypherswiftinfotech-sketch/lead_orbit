@@ -28,6 +28,28 @@ import type {
   UserProfile,
 } from "@/types/domain";
 import { SECTORS, type SectorMeta } from "@/lib/sectors";
+
+interface DynamicCategoryTile {
+  id: string;
+  slug: string;
+  name: string;
+  href: string;
+  imageUrl: string;
+}
+
+const INITIAL_CATEGORY_TILES: DynamicCategoryTile[] = [
+  { id: "lead-generation", slug: "lead-generation", name: "Lead Generation", href: "/services", imageUrl: "/categories/lead-generation.jpg" },
+  { id: "networking-events", slug: "networking-events", name: "Networking Events", href: "/events", imageUrl: "/categories/networking-events.jpg" },
+  { id: "reselling", slug: "reselling", name: "Reselling", href: "/resale", imageUrl: "/categories/reselling.jpg" },
+  { id: "referrals", slug: "referrals", name: "Referrals", href: "/refer", imageUrl: "/categories/referrals.jpg" },
+  ...SECTORS.map((s) => ({
+    id: s.slug,
+    slug: s.slug,
+    name: s.name,
+    href: `/sectors/${s.slug}`,
+    imageUrl: `/categories/${s.slug}.jpg`,
+  })),
+];
 import { COUNTRIES } from "@/lib/countries";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
@@ -61,7 +83,23 @@ export function DiscoveryApp({
   const [market, setMarket] = useState<MarketFilter>("ALL");
   const [audience, setAudience] = useState<AudienceFilter>("ALL");
   const [showAllOnHome, setShowAllOnHome] = useState(false);
+  const [categoryTiles, setCategoryTiles] = useState<DynamicCategoryTile[]>(INITIAL_CATEGORY_TILES);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/categories")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (active && Array.isArray(json?.categories) && json.categories.length > 0) {
+          setCategoryTiles(json.categories);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   const [error, setError] = useState<string | null>(null);
 
   const [authOpen, setAuthOpen] = useState(false);
@@ -501,83 +539,21 @@ export function DiscoveryApp({
               Explore categories & sections
             </h2>
             <div className="mt-6 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-5 lg:grid-cols-10">
-              {/* 4 Platform Sections */}
-              <Link
-                href="/services"
-                className="group flex flex-col items-center text-center"
-              >
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <img
-                    src="/categories/lead-generation.jpg"
-                    alt="Lead Generation"
-                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
-                  />
-                </div>
-                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
-                  Lead Generation
-                </span>
-              </Link>
-
-              <Link
-                href="/events"
-                className="group flex flex-col items-center text-center"
-              >
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <img
-                    src="/categories/networking-events.jpg"
-                    alt="Networking Events"
-                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
-                  />
-                </div>
-                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
-                  Networking Events
-                </span>
-              </Link>
-
-              <Link
-                href="/resale"
-                className="group flex flex-col items-center text-center"
-              >
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <img
-                    src="/categories/reselling.jpg"
-                    alt="Reselling"
-                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
-                  />
-                </div>
-                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
-                  Reselling
-                </span>
-              </Link>
-
-              <Link
-                href="/refer"
-                className="group flex flex-col items-center text-center"
-              >
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                  <img
-                    src="/categories/referrals.jpg"
-                    alt="Referrals"
-                    className="h-12 w-12 object-contain sm:h-14 sm:w-14"
-                  />
-                </div>
-                <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
-                  Referrals
-                </span>
-              </Link>
-
-              {/* Service Sectors */}
-              {SECTORS.map((sec) => (
+              {categoryTiles.map((cat) => (
                 <Link
-                  key={sec.slug}
-                  href={`/sectors/${sec.slug}`}
+                  key={cat.id}
+                  href={cat.href}
                   className="group flex flex-col items-center text-center"
                 >
                   <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-1 transition-shadow group-hover:shadow-[var(--jdh-shadow-sm)] sm:h-[72px] sm:w-[72px]">
-                    {renderSectorIcon(sec.slug)}
+                    <img
+                      src={cat.imageUrl}
+                      alt={cat.name}
+                      className="h-12 w-12 object-contain sm:h-14 sm:w-14"
+                    />
                   </div>
                   <span className="mt-2 text-[12px] font-medium leading-[16px] text-[var(--jdh-text-primary)]">
-                    {sec.name}
+                    {cat.name}
                   </span>
                 </Link>
               ))}

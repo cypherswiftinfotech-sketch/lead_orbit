@@ -185,7 +185,20 @@ type AdminTab =
   | "RESELLING"
   | "REFERRALS"
   | "EMAILS"
+  | "CATEGORIES"
   | "SOCIAL";
+
+interface AdminCategoryRow {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  audience: string;
+  href: string;
+  imageUrl: string;
+  kind: string;
+  sortOrder: number;
+}
 
 type InspectedItem =
   | { kind: "USER"; item: AdminUserRow }
@@ -217,14 +230,39 @@ export function AdminClient({
   });
   const [socialSaving, setSocialSaving] = useState(false);
   const [socialSavedMsg, setSocialSavedMsg] = useState<string | null>(null);
+  const [categories, setCategories] = useState<AdminCategoryRow[]>([]);
+  const [catSaving, setCatSaving] = useState(false);
+  const [catMsg, setCatMsg] = useState<string | null>(null);
+  const [catForm, setCatForm] = useState<{
+    id: string | null;
+    name: string;
+    slug: string;
+    tagline: string;
+    audience: "B2B" | "B2C" | "B2B & B2C";
+    kind: "SECTION" | "SECTOR";
+    href: string;
+    imageUrl: string;
+    sortOrder: number;
+  }>({
+    id: null,
+    name: "",
+    slug: "",
+    tagline: "",
+    audience: "B2B & B2C",
+    kind: "SECTOR",
+    href: "",
+    imageUrl: "",
+    sortOrder: 10,
+  });
 
   const loadAdmin = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [res, socialRes] = await Promise.all([
+      const [res, socialRes, catRes] = await Promise.all([
         fetch("/api/admin"),
         fetch("/api/settings/social"),
+        fetch("/api/categories"),
       ]);
       if (res.status === 401 || res.status === 403) {
         const json = await res.json();
@@ -247,12 +285,94 @@ export function AdminClient({
           });
         }
       }
+      if (catRes.ok) {
+        const cJson = await catRes.json();
+        if (Array.isArray(cJson?.categories)) {
+          setCategories(cJson.categories);
+        }
+      }
     } catch {
       setError("Could not load admin panel data.");
     } finally {
       setLoading(false);
     }
   }, []);
+
+  async function handleCategoryImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const scale = Math.min(size / img.width, size / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        const dataUrl = canvas.toDataURL("image/png");
+        setCatForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function resetCatForm() {
+    setCatForm({
+      id: null,
+      name: "",
+      slug: "",
+      tagline: "",
+      audience: "B2B & B2C",
+      kind: "SECTOR",
+      href: "",
+      imageUrl: "",
+      sortOrder: categories.length + 1,
+    });
+  }
+
+  async function saveCategory(e: React.FormEvent) {
+    e.preventDefault();
+    setCatSaving(true);
+    setCatMsg(null);
+    setError(null);
+    try {
+      const isEdit = Boolean(catForm.id);
+      const res = await fetch("/api/categories", {
+        method: isEdit ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(catForm),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "Failed to save category.");
+        return;
+      }
+      setCatMsg(isEdit ? "Category updated." : "Category created.");
+      resetCatForm();
+      void loadAdmin();
+    } finally {
+      setCatSaving(false);
+    }
+  }
+
+  async function deleteCategory(id: string, name: string) {
+    if (!window.confirm(`Delete category "${name}"?`)) return;
+    const res = await fetch(`/api/categories?id=${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      if (catForm.id === id) resetCatForm();
+      void loadAdmin();
+    }
+  }
 
   async function saveSocialLinks(e: React.FormEvent) {
     e.preventDefault();
@@ -456,6 +576,7 @@ export function AdminClient({
                     { id: "RESELLING", label: `Reselling (${data.resales.length})` },
                     { id: "REFERRALS", label: `Referrals (${data.referrals.length})` },
                     { id: "EMAILS", label: `Email Logs (${data.notifications?.length ?? 0})` },
+                    { id: "CATEGORIES", label: `Categories (${categories.length})` },
                     { id: "SOCIAL", label: "Footer & Social Links" },
                   ] as { id: AdminTab; label: string }[]
                 ).map((t) => (
@@ -1016,6 +1137,264 @@ export function AdminClient({
                       ))}
                   </tbody>
                 </table>
+              )}
+
+              {tab === "CATEGORIES" && (
+                <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12">
+                  {/* Category Create / Edit Form */}
+                  <form
+                    onSubmit={saveCategory}
+                    className="space-y-4 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-5 lg:col-span-5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[16px] font-bold text-[var(--uc-color-1)]">
+                        {catForm.id ? "Edit Category" : "Create New Category"}
+                      </h2>
+                      {catForm.id && (
+                        <button
+                          type="button"
+                          onClick={resetCatForm}
+                          className="text-[12px] font-semibold text-[var(--uc-color-3)] hover:underline"
+                        >
+                          Cancel edit
+                        </button>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                        Category Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={catForm.name}
+                        onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+                        placeholder="e.g. Healthcare & Wellness"
+                        className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                      />
+                    </div>
+
+                    {!catForm.id && (
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                          Slug (optional, auto-generated if empty)
+                        </label>
+                        <input
+                          type="text"
+                          value={catForm.slug}
+                          onChange={(e) => setCatForm({ ...catForm, slug: e.target.value })}
+                          placeholder="e.g. healthcare-wellness"
+                          className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                        />
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                        Tagline / Description
+                      </label>
+                      <input
+                        type="text"
+                        value={catForm.tagline}
+                        onChange={(e) => setCatForm({ ...catForm, tagline: e.target.value })}
+                        placeholder="Short description shown on category page"
+                        className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                          Audience
+                        </label>
+                        <select
+                          value={catForm.audience}
+                          onChange={(e) =>
+                            setCatForm({
+                              ...catForm,
+                              audience: e.target.value as "B2B" | "B2C" | "B2B & B2C",
+                            })
+                          }
+                          className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-2 text-[13px] text-[var(--uc-color-1)]"
+                        >
+                          <option value="B2B & B2C">B2B & B2C</option>
+                          <option value="B2B">B2B</option>
+                          <option value="B2C">B2C</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                          Type
+                        </label>
+                        <select
+                          value={catForm.kind}
+                          onChange={(e) =>
+                            setCatForm({
+                              ...catForm,
+                              kind: e.target.value as "SECTION" | "SECTOR",
+                            })
+                          }
+                          className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-2 text-[13px] text-[var(--uc-color-1)]"
+                        >
+                          <option value="SECTOR">Sector</option>
+                          <option value="SECTION">Section</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                          Sort Order
+                        </label>
+                        <input
+                          type="number"
+                          value={catForm.sortOrder}
+                          onChange={(e) =>
+                            setCatForm({ ...catForm, sortOrder: Number(e.target.value) || 0 })
+                          }
+                          className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-2 text-[13px] text-[var(--uc-color-1)]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                        Target Link (optional, defaults to /sectors/slug)
+                      </label>
+                      <input
+                        type="text"
+                        value={catForm.href}
+                        onChange={(e) => setCatForm({ ...catForm, href: e.target.value })}
+                        placeholder="/sectors/your-slug"
+                        className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                        Category Icon / Image (Upload or paste URL)
+                      </label>
+                      <div className="mt-1 flex items-center gap-3">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-1">
+                          {catForm.imageUrl ? (
+                            <img
+                              src={catForm.imageUrl}
+                              alt="Category preview"
+                              className="h-12 w-12 object-contain"
+                            />
+                          ) : (
+                            <span className="text-[11px] text-[var(--uc-color-4)]">No img</span>
+                          )}
+                        </div>
+                        <div className="flex-1 space-y-1.5">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleCategoryImageUpload}
+                            className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--uc-color-8)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                          />
+                          <input
+                            type="text"
+                            value={catForm.imageUrl}
+                            onChange={(e) => setCatForm({ ...catForm, imageUrl: e.target.value })}
+                            placeholder="/categories/...jpg or https://..."
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px] text-[var(--uc-color-1)]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {catMsg && (
+                      <div className="rounded-[4px] border border-[var(--uc-color-5)] bg-[var(--uc-color-8)] px-3 py-2 text-[13px] font-semibold text-[var(--jd-bg-green)]">
+                        {catMsg}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={catSaving}
+                      className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)] disabled:opacity-50"
+                    >
+                      {catSaving
+                        ? "Saving..."
+                        : catForm.id
+                          ? "Update Category"
+                          : "Create Category"}
+                    </button>
+                  </form>
+
+                  {/* Category List */}
+                  <div className="space-y-3 lg:col-span-7">
+                    <h3 className="text-[16px] font-bold text-[var(--uc-color-1)]">
+                      All Categories & Sections ({categories.length})
+                    </h3>
+                    <div className="divide-y divide-[var(--uc-color-7)] rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)]">
+                      {categories.map((cat) => (
+                        <div
+                          key={cat.id}
+                          className="flex items-center justify-between gap-3 p-3.5 hover:bg-[var(--jd-bg-light-blues)]/50"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-1">
+                              <img
+                                src={cat.imageUrl}
+                                alt={cat.name}
+                                className="h-10 w-10 object-contain"
+                              />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[14px] font-bold text-[var(--uc-color-1)]">
+                                  {cat.name}
+                                </span>
+                                <span className="rounded-[200px] bg-[var(--jd-bg-progress-track)] px-2 py-0.5 text-[10px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                                  {cat.kind}
+                                </span>
+                                <span className="text-[11px] text-[var(--uc-color-4)]">
+                                  #{cat.sortOrder} · {cat.audience}
+                                </span>
+                              </div>
+                              <p className="truncate text-[12px] text-[var(--uc-color-4)]">
+                                {cat.href} · {cat.tagline || "No tagline"}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCatMsg(null);
+                                setCatForm({
+                                  id: cat.id,
+                                  name: cat.name,
+                                  slug: cat.slug,
+                                  tagline: cat.tagline,
+                                  audience:
+                                    cat.audience === "B2B" || cat.audience === "B2C"
+                                      ? cat.audience
+                                      : "B2B & B2C",
+                                  kind: cat.kind === "SECTION" ? "SECTION" : "SECTOR",
+                                  href: cat.href,
+                                  imageUrl: cat.imageUrl,
+                                  sortOrder: cat.sortOrder,
+                                });
+                              }}
+                              className="rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-1)] hover:border-[var(--uc-color-3)]"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteCategory(cat.id, cat.name)}
+                              className="rounded-[4px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-2.5 py-1 text-[12px] font-semibold text-[var(--color-error)]"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               )}
 
               {tab === "SOCIAL" && (

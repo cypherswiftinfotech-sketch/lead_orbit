@@ -1,0 +1,137 @@
+import { prisma } from "@/lib/prisma";
+
+export interface CategoryDTO {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  audience: string;
+  href: string;
+  imageUrl: string;
+  kind: string;
+  sortOrder: number;
+}
+
+export const DEFAULT_CATEGORIES: Omit<CategoryDTO, "id">[] = [
+  {
+    slug: "lead-generation",
+    name: "Lead Generation",
+    tagline: "Verified B2B & B2C service providers ranked by relevance & reviews.",
+    audience: "B2B & B2C",
+    href: "/services",
+    imageUrl: "/categories/lead-generation.jpg",
+    kind: "SECTION",
+    sortOrder: 1,
+  },
+  {
+    slug: "networking-events",
+    name: "Networking Events",
+    tagline: "Online, offline, and hybrid business events & summits.",
+    audience: "B2B & B2C",
+    href: "/events",
+    imageUrl: "/categories/networking-events.jpg",
+    kind: "SECTION",
+    sortOrder: 2,
+  },
+  {
+    slug: "reselling",
+    name: "Reselling",
+    tagline: "Partner resale offers across software, SaaS & services.",
+    audience: "B2B",
+    href: "/resale",
+    imageUrl: "/categories/reselling.jpg",
+    kind: "SECTION",
+    sortOrder: 3,
+  },
+  {
+    slug: "referrals",
+    name: "Referrals",
+    tagline: "Tracked multi-hop business referrals with commissions & rewards.",
+    audience: "B2B & B2C",
+    href: "/refer",
+    imageUrl: "/categories/referrals.jpg",
+    kind: "SECTION",
+    sortOrder: 4,
+  },
+  {
+    slug: "home-office-improvement",
+    name: "Home & Office Improvement",
+    tagline: "Commercial interiors, workspace fit-outs, deep cleaning & maintenance.",
+    audience: "B2B & B2C",
+    href: "/sectors/home-office-improvement",
+    imageUrl: "/categories/home-office-improvement.jpg",
+    kind: "SECTOR",
+    sortOrder: 5,
+  },
+  {
+    slug: "it-software",
+    name: "IT & Software",
+    tagline: "Cloud migration, FinOps, custom engineering & SaaS implementation.",
+    audience: "B2B",
+    href: "/sectors/it-software",
+    imageUrl: "/categories/it-software.jpg",
+    kind: "SECTOR",
+    sortOrder: 6,
+  },
+  {
+    slug: "marketing-revops",
+    name: "Marketing & RevOps",
+    tagline: "HubSpot automation, pipeline routing, SEO & B2B growth.",
+    audience: "B2B",
+    href: "/sectors/marketing-revops",
+    imageUrl: "/categories/marketing-revops.jpg",
+    kind: "SECTOR",
+    sortOrder: 7,
+  },
+  {
+    slug: "insurance",
+    name: "Insurance",
+    tagline: "Commercial property, cyber liability, E&O & advisory coverage.",
+    audience: "B2B & B2C",
+    href: "/sectors/insurance",
+    imageUrl: "/categories/insurance.jpg",
+    kind: "SECTOR",
+    sortOrder: 8,
+  },
+  {
+    slug: "real-estate",
+    name: "Real Estate",
+    tagline: "Residential buyer advisory, commercial leasing & PropTech.",
+    audience: "B2B & B2C",
+    href: "/sectors/real-estate",
+    imageUrl: "/categories/real-estate.jpg",
+    kind: "SECTOR",
+    sortOrder: 9,
+  },
+];
+
+export async function ensureDefaultCategories() {
+  const count = await prisma.category.count();
+  if (count === 0) {
+    for (const item of DEFAULT_CATEGORIES) {
+      await prisma.category.upsert({
+        where: { slug: item.slug },
+        update: {},
+        create: item,
+      });
+    }
+  }
+}
+
+export async function getAllCategories(): Promise<CategoryDTO[]> {
+  await ensureDefaultCategories();
+  return prisma.category.findMany({
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      tagline: true,
+      audience: true,
+      href: true,
+      imageUrl: true,
+      kind: true,
+      sortOrder: true,
+    },
+  });
+}
