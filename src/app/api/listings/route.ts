@@ -66,6 +66,10 @@ export async function POST(req: Request) {
       ? String(body.contactEmail).trim()
       : user.email;
     const website = body.website ? String(body.website).trim() : null;
+    const imageUrl =
+      typeof body.imageUrl === "string" && body.imageUrl.trim().length > 0
+        ? body.imageUrl.trim()
+        : null;
 
     if (
       !title ||
@@ -125,6 +129,7 @@ export async function POST(req: Request) {
         contactPhone,
         contactEmail,
         website,
+        imageUrl,
       },
     });
 
@@ -133,6 +138,54 @@ export async function POST(req: Request) {
     console.error("Create listing error:", err);
     return NextResponse.json(
       { error: "Failed to create listing." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const id = typeof body?.id === "string" ? body.id.trim() : "";
+    const imageUrl =
+      typeof body?.imageUrl === "string" && body.imageUrl.trim().length > 0
+        ? body.imageUrl.trim()
+        : null;
+
+    if (!id) {
+      return NextResponse.json({ error: "Listing ID is required." }, { status: 400 });
+    }
+
+    const existing = await prisma.serviceListing.findUnique({
+      where: { id },
+      select: { id: true, ownerId: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "Listing not found." }, { status: 404 });
+    }
+    if (existing.ownerId !== user.id && !user.isAdmin) {
+      return NextResponse.json(
+        { error: "You can only update your own service listings." },
+        { status: 403 }
+      );
+    }
+
+    const listing = await prisma.serviceListing.update({
+      where: { id },
+      data: { imageUrl },
+    });
+
+    return NextResponse.json({ listing });
+  } catch (err) {
+    console.error("Update listing image error:", err);
+    return NextResponse.json(
+      { error: "Failed to update listing image." },
       { status: 500 }
     );
   }

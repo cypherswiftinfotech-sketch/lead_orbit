@@ -56,6 +56,7 @@ model ServiceListing {
   contactPhone String?
   contactEmail String?
   website      String?
+  imageUrl     String?
   isVerified   Boolean  @default(true)
   rating       Float    @default(0)
   reviewCount  Int      @default(0)

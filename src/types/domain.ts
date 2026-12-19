@@ -32,6 +32,7 @@ export interface ServiceListingItem {
   contactPhone: string | null;
   contactEmail: string | null;
   website: string | null;
+  imageUrl?: string | null;
   isVerified: boolean;
   rating: number;
   reviewCount: number;

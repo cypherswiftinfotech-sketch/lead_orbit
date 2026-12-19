@@ -210,7 +210,10 @@ export function DiscoveryApp({
     );
   }
 
-  function getListingCardImage(segment: string) {
+  function getListingCardImage(segment: string, customImageUrl?: string | null) {
+    if (customImageUrl && customImageUrl.trim().length > 0) {
+      return customImageUrl;
+    }
     const key = segment.toLowerCase();
     if (key.includes("home") || key.includes("office")) return "/cards/home-office-improvement.jpg";
     if (key.includes("it") || key.includes("software")) return "/cards/it-software.jpg";
@@ -738,7 +741,7 @@ export function DiscoveryApp({
                         {/* Visual Card Header with Cover Image & Trust Signals */}
                         <div className="relative h-44 w-full overflow-hidden rounded-t-[10px] bg-[var(--jdh-surface-muted)]">
                           <img
-                            src={getListingCardImage(item.segment)}
+                            src={getListingCardImage(item.segment, item.imageUrl)}
                             alt={`${item.title} — ${item.companyName}`}
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />

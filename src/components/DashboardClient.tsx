@@ -31,6 +31,7 @@ interface DashboardData {
     market: string;
     city: string;
     priceRange: string;
+    imageUrl?: string | null;
     _count: { enquiries: number };
   }>;
   incomingEnquiries: Array<{
@@ -212,7 +213,65 @@ export function DashboardClient({
     contactPhone: "",
     contactEmail: initialUser?.email ?? "",
     website: "",
+    imageUrl: "",
   });
+
+  async function resizeListingImage(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const w = 640;
+          const h = 360;
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return reject(new Error("Canvas unavailable"));
+          const scale = Math.max(w / img.width, h / img.height);
+          const sw = img.width * scale;
+          const sh = img.height * scale;
+          ctx.drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = reject;
+        img.src = String(reader.result);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleNewListingImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await resizeListingImage(file);
+    setListingForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+  }
+
+  async function handleExistingListingImage(
+    listingId: string,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setFeedback(null);
+    const dataUrl = await resizeListingImage(file);
+    const res = await fetch("/api/listings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: listingId, imageUrl: dataUrl }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setError(json.error ?? "Failed to update service image.");
+      return;
+    }
+    setFeedback("Service cover image updated!");
+    void loadDashboard();
+  }
 
   const [eventForm, setEventForm] = useState({
     title: "",
@@ -1050,19 +1109,45 @@ export function DashboardClient({
                           {data.myListings.map((l) => (
                             <div
                               key={l.id}
-                              className="flex items-center justify-between rounded-[4px] border border-[var(--uc-color-7)] px-3 py-2 text-[14px]"
+                              className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--uc-color-7)] p-2.5 text-[14px]"
                             >
-                              <div>
-                                <span className="font-semibold text-[var(--uc-color-1)]">
-                                  {l.title}
-                                </span>
-                                <span className="ml-2 text-[12px] text-[var(--uc-color-4)]">
-                                  {l.city} ({l.market}) · {l.segment}
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="h-12 w-16 shrink-0 overflow-hidden rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)]">
+                                  {l.imageUrl ? (
+                                    <img
+                                      src={l.imageUrl}
+                                      alt={l.title}
+                                      className="h-full w-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center text-[10px] font-semibold text-[var(--uc-color-4)]">
+                                      Default
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <span className="block truncate font-semibold text-[var(--uc-color-1)]">
+                                    {l.title}
+                                  </span>
+                                  <span className="block truncate text-[12px] text-[var(--uc-color-4)]">
+                                    {l.city} ({l.market}) · {l.segment}
+                                  </span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2.5">
+                                <label className="cursor-pointer rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1 text-[11px] font-semibold text-[var(--uc-color-1)] hover:border-[var(--uc-color-3)]">
+                                  {l.imageUrl ? "Change photo" : "Upload photo"}
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) => handleExistingListingImage(l.id, e)}
+                                  />
+                                </label>
+                                <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
+                                  {l._count.enquiries} enquiries
                                 </span>
                               </div>
-                              <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
-                                {l._count.enquiries} enquiries
-                              </span>
                             </div>
                           ))}
                           {data.outgoingEnquiries.map((oe) => (
@@ -1514,6 +1599,36 @@ export function DashboardClient({
                             className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                           />
                         </div>
+                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
+                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                            Service Cover Image (optional)
+                          </label>
+                          <div className="mt-1.5 flex items-center gap-3">
+                            {listingForm.imageUrl && (
+                              <img
+                                src={listingForm.imageUrl}
+                                alt="Service preview"
+                                className="h-12 w-20 shrink-0 rounded-[4px] border border-[var(--uc-color-6)] object-cover"
+                              />
+                            )}
+                            <div className="flex-1 space-y-1.5">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleNewListingImage}
+                                className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                              />
+                              <input
+                                placeholder="Or paste image URL (https://...)"
+                                value={listingForm.imageUrl}
+                                onChange={(e) =>
+                                  setListingForm({ ...listingForm, imageUrl: e.target.value })
+                                }
+                                className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px]"
+                              />
+                            </div>
+                          </div>
+                        </div>
                         <button
                           type="submit"
                           className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-3 text-[15px] font-bold text-[var(--uc-color-8)] shadow-sm transition-all hover:opacity-95 active:scale-[0.99]"
@@ -1643,6 +1758,36 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
+                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
+                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                            Service Cover Image (optional)
+                          </label>
+                          <div className="mt-1.5 flex items-center gap-3">
+                            {listingForm.imageUrl && (
+                              <img
+                                src={listingForm.imageUrl}
+                                alt="Service preview"
+                                className="h-12 w-20 shrink-0 rounded-[4px] border border-[var(--uc-color-6)] object-cover"
+                              />
+                            )}
+                            <div className="flex-1 space-y-1.5">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleNewListingImage}
+                                className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                              />
+                              <input
+                                placeholder="Or paste image URL (https://...)"
+                                value={listingForm.imageUrl}
+                                onChange={(e) =>
+                                  setListingForm({ ...listingForm, imageUrl: e.target.value })
+                                }
+                                className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px]"
+                              />
+                            </div>
+                          </div>
+                        </div>
                         <button
                           type="submit"
                           className="w-full rounded-[6px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
@@ -1746,6 +1891,36 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
+                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
+                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                            Service Cover Image (optional)
+                          </label>
+                          <div className="mt-1.5 flex items-center gap-3">
+                            {listingForm.imageUrl && (
+                              <img
+                                src={listingForm.imageUrl}
+                                alt="Service preview"
+                                className="h-12 w-20 shrink-0 rounded-[4px] border border-[var(--uc-color-6)] object-cover"
+                              />
+                            )}
+                            <div className="flex-1 space-y-1.5">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleNewListingImage}
+                                className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                              />
+                              <input
+                                placeholder="Or paste image URL (https://...)"
+                                value={listingForm.imageUrl}
+                                onChange={(e) =>
+                                  setListingForm({ ...listingForm, imageUrl: e.target.value })
+                                }
+                                className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px]"
+                              />
+                            </div>
+                          </div>
+                        </div>
                         <button
                           type="submit"
                           className="w-full rounded-[6px] bg-[var(--jdh-accent-burnt)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-orange)]"
@@ -1874,6 +2049,36 @@ export function DashboardClient({
                             }
                             className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                           />
+                        </div>
+                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
+                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                            Service Cover Image (optional)
+                          </label>
+                          <div className="mt-1.5 flex items-center gap-3">
+                            {listingForm.imageUrl && (
+                              <img
+                                src={listingForm.imageUrl}
+                                alt="Service preview"
+                                className="h-12 w-20 shrink-0 rounded-[4px] border border-[var(--uc-color-6)] object-cover"
+                              />
+                            )}
+                            <div className="flex-1 space-y-1.5">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleNewListingImage}
+                                className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                              />
+                              <input
+                                placeholder="Or paste image URL (https://...)"
+                                value={listingForm.imageUrl}
+                                onChange={(e) =>
+                                  setListingForm({ ...listingForm, imageUrl: e.target.value })
+                                }
+                                className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px]"
+                              />
+                            </div>
+                          </div>
                         </div>
                         <button
                           type="submit"
