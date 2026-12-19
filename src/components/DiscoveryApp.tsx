@@ -202,6 +202,27 @@ export function DiscoveryApp({
     );
   }
 
+  function getListingCardImage(segment: string) {
+    const key = segment.toLowerCase();
+    if (key.includes("home") || key.includes("office")) return "/cards/home-office-improvement.jpg";
+    if (key.includes("it") || key.includes("software")) return "/cards/it-software.jpg";
+    if (key.includes("marketing") || key.includes("revops")) return "/cards/marketing-revops.jpg";
+    if (key.includes("insurance")) return "/cards/insurance.jpg";
+    if (key.includes("real estate")) return "/cards/real-estate.jpg";
+    const matched = categoryTiles.find((c) => c.name.toLowerCase() === key);
+    return matched?.imageUrl ?? "/cards/it-software.jpg";
+  }
+
+  function getEventCardImage(category: string) {
+    const key = category.toLowerCase();
+    if (key.includes("tech")) return "/events/tech-summit.jpg";
+    if (key.includes("industry") || key.includes("meetup")) return "/events/industry-meetup.jpg";
+    if (key.includes("revops") || key.includes("channel")) return "/events/revops-channel.jpg";
+    if (key.includes("online") || key.includes("briefing")) return "/events/online-briefing.jpg";
+    if (key.includes("real estate") || key.includes("expansion")) return "/events/real-estate-expansion.jpg";
+    return "/events/tech-summit.jpg";
+  }
+
   function formatEventDate(iso: string) {
     return new Date(iso).toLocaleDateString("en-US", {
       month: "short",
@@ -695,17 +716,35 @@ export function DiscoveryApp({
                   {results.listings.map((item) => (
                     <article
                       key={item.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
+                      className="group flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--jdh-shadow-sm)]"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-blue)] px-5 py-2.5">
-                          <span className="text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)]">
-                            {item.segment} · {item.audience}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--jdh-accent-green)] px-2 py-0.5 text-[12px] font-bold text-[var(--jdh-bg-card)]">
-                            {item.isVerified && <BadgeCheck className="h-3.5 w-3.5" />}
-                            {item.rating.toFixed(1)} ({item.reviewCount})
-                          </span>
+                        {/* Visual Card Header with Cover Image & Trust Signals */}
+                        <div className="relative h-44 w-full overflow-hidden rounded-t-[10px] bg-[var(--jdh-surface-muted)]">
+                          <img
+                            src={getListingCardImage(item.segment)}
+                            alt={`${item.title} — ${item.companyName}`}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                            <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)] shadow-sm">
+                              {item.segment} · {item.audience}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--jdh-accent-green)] px-2 py-0.5 text-[12px] font-bold text-[var(--jdh-bg-card)] shadow-sm">
+                              {item.isVerified && <BadgeCheck className="h-3.5 w-3.5" />}
+                              {item.rating.toFixed(1)} ({item.reviewCount})
+                            </span>
+                          </div>
+                          <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[12px] font-semibold text-white">
+                            <span>
+                              {item.city} ({item.market})
+                              {item.businessHours ? ` · ${item.businessHours}` : ""}
+                            </span>
+                            <span className="rounded-[4px] bg-black/45 px-2 py-0.5 text-[11px]">
+                              {item.responseTime}
+                            </span>
+                          </div>
                         </div>
 
                         <div className="p-5">
@@ -722,15 +761,8 @@ export function DiscoveryApp({
                       </div>
 
                       <div className="border-t border-[var(--jdh-border-subtle)] px-5 py-4">
-                        <div className="flex items-center justify-between text-[13px] text-[var(--jdh-text-secondary)]">
-                          <span>
-                            {item.city} ({item.market})
-                            {item.businessHours ? ` · ${item.businessHours}` : ""}
-                          </span>
-                          <span>{item.responseTime}</span>
-                        </div>
                         {item._rankBreakdown && (
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
                             <span className="rounded-[4px] bg-[var(--jdh-surface-blue)] px-1.5 py-0.5 font-bold text-[var(--jdh-accent-blue-dark)]">
                               Rank {item._rankBreakdown.total}/100
                             </span>
@@ -741,7 +773,7 @@ export function DiscoveryApp({
                             </span>
                           </div>
                         )}
-                        <p className="mt-1 text-[15px] font-bold text-[var(--jdh-text-primary)]">
+                        <p className="text-[15px] font-bold text-[var(--jdh-text-primary)]">
                           {item.priceRange}
                         </p>
                         <button
@@ -782,16 +814,24 @@ export function DiscoveryApp({
                     return (
                       <article
                         key={ev.id}
-                        className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
+                        className="group flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--jdh-shadow-sm)]"
                       >
                         <div>
-                          <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-blue)] px-5 py-2.5">
-                            <span className="text-[12px] font-bold text-[var(--jdh-accent-blue-dark)]">
-                              {ev.mode} · {ev.category}
-                            </span>
-                            <span className="text-[12px] font-semibold text-[var(--jdh-text-primary)]">
-                              {formatEventDate(ev.startAt)}
-                            </span>
+                          <div className="relative h-40 w-full overflow-hidden rounded-t-[10px] bg-[var(--jdh-surface-muted)]">
+                            <img
+                              src={getEventCardImage(ev.category)}
+                              alt={ev.title}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                            <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                              <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)] shadow-sm">
+                                {ev.mode} · {ev.category}
+                              </span>
+                              <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2 py-0.5 text-[11px] font-bold text-[var(--jdh-text-primary)] shadow-sm">
+                                {formatEventDate(ev.startAt)}
+                              </span>
+                            </div>
                           </div>
                           <div className="p-5">
                             <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
@@ -855,16 +895,24 @@ export function DiscoveryApp({
                   {results.resales.map((offer) => (
                     <article
                       key={offer.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
+                      className="group flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--jdh-shadow-sm)]"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-muted)] px-5 py-2.5">
-                          <span className="text-[12px] font-bold text-[var(--jdh-text-primary)]">
-                            {offer.offerType} resale · {offer.audience}
-                          </span>
-                          <span className="text-[12px] font-medium text-[var(--jdh-text-secondary)]">
-                            {offer.city} ({offer.market})
-                          </span>
+                        <div className="relative h-40 w-full overflow-hidden rounded-t-[10px] bg-[var(--jdh-surface-muted)]">
+                          <img
+                            src="/cards/reselling.jpg"
+                            alt={offer.title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                            <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-text-primary)] shadow-sm">
+                              {offer.offerType} resale · {offer.audience}
+                            </span>
+                            <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2 py-0.5 text-[11px] font-semibold text-[var(--jdh-text-secondary)] shadow-sm">
+                              {offer.city} ({offer.market})
+                            </span>
+                          </div>
                         </div>
                         <div className="p-5">
                           <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
@@ -924,16 +972,24 @@ export function DiscoveryApp({
                   {results.referrals.map((ref) => (
                     <article
                       key={ref.id}
-                      className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-shadow hover:shadow-[var(--jdh-shadow-sm)]"
+                      className="group flex flex-col justify-between overflow-hidden rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--jdh-shadow-sm)]"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 border-b border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-muted)] px-5 py-2.5">
-                          <span className="text-[12px] font-bold text-[var(--jdh-accent-burnt)]">
-                            {ref.segment} · {ref.status.replace("_", " ")}
-                          </span>
-                          <span className="text-[12px] font-medium text-[var(--jdh-text-secondary)]">
-                            {ref.city} ({ref.market})
-                          </span>
+                        <div className="relative h-40 w-full overflow-hidden rounded-t-[10px] bg-[var(--jdh-surface-muted)]">
+                          <img
+                            src="/cards/referrals.jpg"
+                            alt={ref.title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                            <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-accent-burnt)] shadow-sm">
+                              {ref.segment} · {ref.status.replace("_", " ")}
+                            </span>
+                            <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2 py-0.5 text-[11px] font-semibold text-[var(--jdh-text-secondary)] shadow-sm">
+                              {ref.city} ({ref.market})
+                            </span>
+                          </div>
                         </div>
                         <div className="p-5">
                           <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
