@@ -147,16 +147,16 @@ export function SiteFooter() {
             . All Rights Reserved.
           </p>
           <div className="flex flex-wrap items-center gap-4 text-[12px] font-medium text-[var(--jd-color-414e5a)]">
-            <Link href="/services" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+            <Link href="/services/lead-generation" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Lead Generation
             </Link>
-            <Link href="/events" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+            <Link href="/services/networking-events" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Networking
             </Link>
-            <Link href="/resale" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+            <Link href="/services/reselling" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Reselling
             </Link>
-            <Link href="/refer" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+            <Link href="/services/referrals" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Referrals
             </Link>
           </div>

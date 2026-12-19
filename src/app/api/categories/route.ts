@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     body?.audience === "B2B" || body?.audience === "B2C" ? body.audience : "B2B & B2C";
   const kind = body?.kind === "SECTION" ? "SECTION" : "SECTOR";
   const rawHref = typeof body?.href === "string" ? body.href.trim() : "";
-  const href = rawHref || `/sectors/${slug}`;
+  const href = rawHref || `/services/${slug}`;
   const imageUrl =
     typeof body?.imageUrl === "string" && body.imageUrl.trim().length > 0
       ? body.imageUrl.trim()

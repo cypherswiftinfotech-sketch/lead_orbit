@@ -38,15 +38,15 @@ interface DynamicCategoryTile {
 }
 
 const INITIAL_CATEGORY_TILES: DynamicCategoryTile[] = [
-  { id: "lead-generation", slug: "lead-generation", name: "Lead Generation", href: "/services", imageUrl: "/categories/lead-generation.jpg" },
-  { id: "networking-events", slug: "networking-events", name: "Networking Events", href: "/events", imageUrl: "/categories/networking-events.jpg" },
-  { id: "reselling", slug: "reselling", name: "Reselling", href: "/resale", imageUrl: "/categories/reselling.jpg" },
-  { id: "referrals", slug: "referrals", name: "Referrals", href: "/refer", imageUrl: "/categories/referrals.jpg" },
+  { id: "lead-generation", slug: "lead-generation", name: "Lead Generation", href: "/services/lead-generation", imageUrl: "/categories/lead-generation.jpg" },
+  { id: "networking-events", slug: "networking-events", name: "Networking Events", href: "/services/networking-events", imageUrl: "/categories/networking-events.jpg" },
+  { id: "reselling", slug: "reselling", name: "Reselling", href: "/services/reselling", imageUrl: "/categories/reselling.jpg" },
+  { id: "referrals", slug: "referrals", name: "Referrals", href: "/services/referrals", imageUrl: "/categories/referrals.jpg" },
   ...SECTORS.map((s) => ({
     id: s.slug,
     slug: s.slug,
     name: s.name,
-    href: `/sectors/${s.slug}`,
+    href: `/services/${s.slug}`,
     imageUrl: `/categories/${s.slug}.jpg`,
   })),
 ];
@@ -1081,25 +1081,25 @@ export function DiscoveryApp({
         {(
           [
             {
-              href: "/services",
+              href: "/services/lead-generation",
               label: "Lead Gen",
               active: lockedPart === "LEAD_GEN" || (!lockedPart && !lockedSector),
               bg: "bg-[var(--uc-color-3)] hover:opacity-95",
             },
             {
-              href: "/events",
+              href: "/services/networking-events",
               label: "Networking",
               active: lockedPart === "NETWORKING",
               bg: "bg-[var(--jdh-accent-blue)] hover:bg-[var(--jdh-accent-blue-dark)]",
             },
             {
-              href: "/resale",
+              href: "/services/reselling",
               label: "Reselling",
               active: lockedPart === "RESELLING",
               bg: "bg-[var(--jdh-accent-burnt)] hover:bg-[var(--jdh-accent-orange)]",
             },
             {
-              href: "/refer",
+              href: "/services/referrals",
               label: "Referrals",
               active: lockedPart === "REFER",
               bg: "bg-[var(--jdh-accent-green)] hover:bg-[var(--jdh-accent-green-bright)]",
