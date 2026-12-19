@@ -74,7 +74,7 @@ export function EventsDiscoveryClient({
   const [events, setEvents] = useState<EventItem[]>(initialEvents);
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
-  const [market, setMarket] = useState("ALL");
+  const [market, setMarket] = useState(initialUser?.market || "ALL");
   const selectedCategory = lockedCategory ?? null;
   const [loading, setLoading] = useState(false);
 
@@ -478,6 +478,7 @@ export function EventsDiscoveryClient({
         }}
         onSuccess={(loggedInUser) => {
           setUser(loggedInUser);
+          setMarket(loggedInUser.market || "ALL");
           if (pendingAction) {
             setActiveAction(pendingAction);
             setPendingAction(null);

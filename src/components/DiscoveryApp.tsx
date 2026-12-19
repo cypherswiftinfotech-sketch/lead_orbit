@@ -80,11 +80,19 @@ export function DiscoveryApp({
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
   const [part, setPart] = useState<PartTab>(lockedPart ?? "ALL");
-  const [market, setMarket] = useState<MarketFilter>("ALL");
+  const [market, setMarket] = useState<MarketFilter>(initialUser?.market || "ALL");
   const [audience, setAudience] = useState<AudienceFilter>("ALL");
   const [showAllOnHome, setShowAllOnHome] = useState(false);
   const [categoryTiles, setCategoryTiles] = useState<DynamicCategoryTile[]>(INITIAL_CATEGORY_TILES);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (initialUser?.market && (lockedPart || lockedSector)) {
+      void runSearch({ m: initialUser.market });
+    }
+    // Only apply initial profile market filter once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -1057,10 +1065,15 @@ export function DiscoveryApp({
         }}
         onSuccess={(loggedInUser) => {
           setUser(loggedInUser);
+          const profileMarket = loggedInUser.market || "ALL";
+          setMarket(profileMarket);
           if (authIntent === "PROVIDER_FLOW") {
             setAuthIntent("DEFAULT");
             router.push("/dashboard");
             return;
+          }
+          if (shouldShowListings) {
+            void runSearch({ m: profileMarket });
           }
           if (pendingAction) {
             setActiveAction(pendingAction);
