@@ -473,41 +473,51 @@ export function AdminClient({
   const q = filter.trim().toLowerCase();
 
   return (
-    <div className="min-h-screen bg-[var(--uc-color-8)]">
-      <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
+    <div className="min-h-screen bg-[var(--jdh-bg-page)]">
+      <header className="font-jd sticky top-0 z-30 border-b border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
-              href="/"
-              className="flex items-center gap-1.5 rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+              href="/explore"
+              className="flex items-center gap-1.5 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jd-text-timer-countdown)] transition-colors hover:border-[var(--jd-bg-dc-primary)]"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Back to platform</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[var(--uc-color-3)]" />
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-0.5">
+                <img
+                  src="/lead-orbit-logo.jpg"
+                  alt="Lead Orbit"
+                  className="h-7 w-7 scale-125 object-contain"
+                />
+              </span>
               <h1 className="text-[18px] font-bold text-[var(--jd-text-timer-countdown)]">
                 Lead Orbit Admin Panel
               </h1>
+              <span className="hidden rounded-[200px] bg-[var(--jd-bg-blog-card-3)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--uc-color-3)] sm:inline-block">
+                Admin Console
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/dashboard"
-              className="rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+              className="rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] transition-colors hover:bg-[var(--jd-bg-hover)]"
             >
               My Dashboard
             </Link>
             {user ? (
-              <span className="text-[13px] font-semibold text-[var(--jd-color-414e5a)]">
+              <span className="inline-flex items-center gap-1.5 rounded-[200px] bg-[var(--jd-bg-light-blues)] px-3 py-1.5 text-[12px] font-bold text-[var(--jd-text-timer-countdown)]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[var(--uc-color-3)]" />
                 {user.name} {user.isAdmin ? "(Admin)" : "(Not Admin)"}
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="rounded-[5px] bg-[var(--jd-bg-dc-primary)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+                className="rounded-[8px] bg-[var(--uc-color-3)] px-4 py-1.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
               >
                 Sign in as Admin
               </button>
@@ -516,28 +526,30 @@ export function AdminClient({
         </div>
       </header>
 
-      <main className="font-uc mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <main className="font-uc mx-auto max-w-7xl px-4 py-7 sm:px-6">
         {!user || !user.isAdmin ? (
-          <div className="mx-auto max-w-lg rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-8 text-center">
-            <ShieldCheck className="mx-auto h-10 w-10 text-[var(--uc-color-3)]" />
+          <div className="mx-auto max-w-lg rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-8 text-center shadow-[var(--jd-shadow-sm)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
             <h2 className="mt-3 text-[20px] font-bold text-[var(--uc-color-1)]">
               Admin sign-in required
             </h2>
             <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
               {user && !user.isAdmin
-                ? `Signed in as ${user.email}, which does not have admin privileges. Sign in with the Admin demo account (admin@leadorbit.in) to inspect all users, businesses, bookings, and transactions.`
+                ? `Signed in as ${user.email}, which does not have admin privileges. Sign in with an Admin account to inspect all users, businesses, bookings, and transactions.`
                 : "Sign in with an admin account to inspect all users, listed businesses, bookings, ticket transactions, resale offers, and referrals."}
             </p>
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              className="mt-5 rounded-[8px] bg-[var(--uc-color-3)] px-6 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)]"
+              className="mt-5 rounded-[8px] bg-[var(--uc-color-3)] px-6 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)] shadow-xs transition-opacity hover:opacity-95"
             >
               Sign in as Admin
             </button>
           </div>
         ) : loading || !data ? (
-          <div className="h-64 animate-pulse rounded-[8px] bg-[var(--jd-bg-shimmer-highlight)]" />
+          <div className="h-64 animate-pulse rounded-[10px] bg-[var(--jd-bg-shimmer-highlight)]" />
         ) : (
           <>
             {error && (
@@ -549,87 +561,136 @@ export function AdminClient({
               </div>
             )}
 
-            {/* KPI Overview */}
+            {/* KPI Overview — Elevated Interactive Metric Cards */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {[
-                { label: "Users", value: data.users.length, icon: Users },
-                { label: "Businesses & Services", value: data.listings.length, icon: Briefcase },
-                { label: "Bookings & Leads", value: data.enquiries.length, icon: Calendar },
-                {
-                  label: "Ticket & Resale Txns",
-                  value: data.registrations.length + data.resaleEnquiries.length,
-                  icon: Receipt,
-                },
-                { label: "Tracked Referrals", value: data.referrals.length, icon: GitBranch },
-              ].map((stat) => {
+              {(
+                [
+                  {
+                    label: "Users",
+                    value: data.users.length,
+                    icon: Users,
+                    targetTab: "USERS" as AdminTab,
+                    bar: "bg-[var(--uc-color-3)]",
+                    iconBg: "bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]",
+                  },
+                  {
+                    label: "Businesses & Services",
+                    value: data.listings.length,
+                    icon: Briefcase,
+                    targetTab: "LISTINGS" as AdminTab,
+                    bar: "bg-[var(--jd-bg-dc-primary)]",
+                    iconBg: "bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]",
+                  },
+                  {
+                    label: "Bookings & Leads",
+                    value: data.enquiries.length,
+                    icon: Calendar,
+                    targetTab: "BOOKINGS" as AdminTab,
+                    bar: "bg-[var(--jd-bg-green)]",
+                    iconBg: "bg-[#ECFDF3] text-[var(--jd-bg-green)]",
+                  },
+                  {
+                    label: "Ticket & Resale Txns",
+                    value: data.registrations.length + data.resaleEnquiries.length,
+                    icon: Receipt,
+                    targetTab: "TRANSACTIONS" as AdminTab,
+                    bar: "bg-[var(--jdh-accent-burnt)]",
+                    iconBg: "bg-[var(--jd-bg-avatar-odd)] text-[var(--jdh-accent-burnt)]",
+                  },
+                  {
+                    label: "Tracked Referrals",
+                    value: data.referrals.length,
+                    icon: GitBranch,
+                    targetTab: "REFERRALS" as AdminTab,
+                    bar: "bg-[var(--jd-text-timer-countdown)]",
+                    iconBg: "bg-[var(--jd-bg-progress-track)] text-[var(--jd-text-timer-countdown)]",
+                  },
+                ]
+              ).map((stat) => {
                 const Icon = stat.icon;
+                const isActive = tab === stat.targetTab;
                 return (
-                  <div
+                  <button
                     key={stat.label}
-                    className="rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-4"
+                    type="button"
+                    onClick={() => setTab(stat.targetTab)}
+                    className={`group overflow-hidden rounded-[10px] border bg-[var(--uc-color-8)] text-left shadow-[var(--jd-shadow-sm)] transition-all duration-200 hover:-translate-y-0.5 ${
+                      isActive
+                        ? "border-[var(--uc-color-3)] ring-1 ring-[var(--uc-color-5)]"
+                        : "border-[var(--uc-color-6)]"
+                    }`}
                   >
-                    <div className="flex items-center justify-between text-[var(--uc-color-4)]">
-                      <span className="text-[12px] font-semibold">{stat.label}</span>
-                      <Icon className="h-4 w-4 text-[var(--uc-color-3)]" />
+                    <div className={`h-1 w-full ${stat.bar}`} />
+                    <div className="p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[12px] font-semibold text-[var(--uc-color-4)]">
+                          {stat.label}
+                        </span>
+                        <span className={`flex h-8 w-8 items-center justify-center rounded-[8px] ${stat.iconBg}`}>
+                          <Icon className="h-4 w-4" />
+                        </span>
+                      </div>
+                      <p className="mt-2 text-[28px] font-bold leading-[32px] text-[var(--uc-color-1)]">
+                        {stat.value}
+                      </p>
                     </div>
-                    <p className="mt-2 text-[28px] font-bold leading-[32px] text-[var(--uc-color-1)]">
-                      {stat.value}
-                    </p>
-                  </div>
+                  </button>
                 );
               })}
             </div>
 
-            {/* Tabs + Search Filter */}
-            <div className="mt-6 flex flex-col justify-between gap-4 border-b border-[var(--uc-color-7)] pb-4 md:flex-row md:items-center">
-              <div role="tablist" className="flex flex-wrap gap-2">
-                {(
-                  [
-                    { id: "USERS", label: `Users (${data.users.length})` },
-                    { id: "LISTINGS", label: `Businesses & Services (${data.listings.length})` },
-                    { id: "BOOKINGS", label: `Bookings & Leads (${data.enquiries.length})` },
-                    {
-                      id: "TRANSACTIONS",
-                      label: `Events & Tickets (${data.registrations.length})`,
-                    },
-                    { id: "RESELLING", label: `Reselling (${data.resales.length})` },
-                    { id: "REFERRALS", label: `Referrals (${data.referrals.length})` },
-                    { id: "EMAILS", label: `Email Logs (${data.notifications?.length ?? 0})` },
-                    { id: "CATEGORIES", label: `Categories (${categories.length})` },
-                    { id: "SOCIAL", label: "Footer & Social Links" },
-                  ] as { id: AdminTab; label: string }[]
-                ).map((t) => (
-                  <button
-                    key={t.id}
-                    role="tab"
-                    aria-selected={tab === t.id}
-                    type="button"
-                    onClick={() => setTab(t.id)}
-                    className={`rounded-[200px] px-4 py-1.5 text-[13px] font-semibold transition-colors ${
-                      tab === t.id
-                        ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
-                        : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+            {/* Tabs + Search Filter Toolbar */}
+            <div className="mt-6 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-4 shadow-[var(--jd-shadow-sm)]">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                <div role="tablist" className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { id: "USERS", label: `Users (${data.users.length})` },
+                      { id: "LISTINGS", label: `Businesses & Services (${data.listings.length})` },
+                      { id: "BOOKINGS", label: `Bookings & Leads (${data.enquiries.length})` },
+                      {
+                        id: "TRANSACTIONS",
+                        label: `Events & Tickets (${data.registrations.length})`,
+                      },
+                      { id: "RESELLING", label: `Reselling (${data.resales.length})` },
+                      { id: "REFERRALS", label: `Referrals (${data.referrals.length})` },
+                      { id: "EMAILS", label: `Email Logs (${data.notifications?.length ?? 0})` },
+                      { id: "CATEGORIES", label: `Categories (${categories.length})` },
+                      { id: "SOCIAL", label: "Footer & Social Links" },
+                    ] as { id: AdminTab; label: string }[]
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      role="tab"
+                      aria-selected={tab === t.id}
+                      type="button"
+                      onClick={() => setTab(t.id)}
+                      className={`rounded-[200px] px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-150 ${
+                        tab === t.id
+                          ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-xs"
+                          : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:border-[var(--uc-color-3)]/50 hover:bg-[var(--jd-bg-light-blues)]"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
 
-              <div className="flex items-center gap-2 rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 md:w-64">
-                <Search className="h-4 w-4 text-[var(--uc-color-4)]" />
-                <input
-                  type="text"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Filter records..."
-                  className="w-full text-[13px] text-[var(--uc-color-1)] focus:outline-none"
-                />
+                <div className="flex shrink-0 items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)]/60 px-3 py-2 focus-within:border-[var(--uc-color-3)] focus-within:bg-[var(--uc-color-8)] md:w-64">
+                  <Search className="h-4 w-4 text-[var(--uc-color-4)]" />
+                  <input
+                    type="text"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Filter records..."
+                    className="w-full bg-transparent text-[13px] text-[var(--uc-color-1)] placeholder:text-[var(--uc-color-4)] focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
 
             {/* Tab Tables */}
-            <div className="mt-6 overflow-x-auto rounded-[8px] border border-[var(--uc-color-6)]">
+            <div className="mt-5 overflow-x-auto rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[var(--jd-shadow-sm)]">
               {tab === "USERS" && (
                 <table className="w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
