@@ -88,52 +88,142 @@ export function SiteFooter() {
   );
 
   return (
-    <footer className="font-jd border-t border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] text-[var(--jd-color-414e5a)]">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="flex flex-col items-center justify-between gap-6 border-b border-[var(--uc-color-6)] pb-6 md:flex-row">
-          {/* Lead Orbit Brand Logo */}
-          <div className="flex items-center gap-3">
+    <footer className="font-jd border-t border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--jd-color-414e5a)]">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+          {/* Brand Column */}
+          <div className="space-y-4 md:col-span-5">
             <Link
               href="/"
-              className="flex items-center gap-2.5 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 shadow-[var(--jd-shadow-sm)] transition-colors hover:border-[var(--jd-bg-dc-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-bg-dc-primary)]"
+              className="inline-flex items-center gap-2.5 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-3 py-1.5 transition-colors hover:border-[var(--jd-bg-dc-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-bg-dc-primary)]"
             >
-              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--uc-color-8)]">
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--uc-color-8)]">
                 <img
                   src="/lead-orbit-logo.jpg"
                   alt="Lead Orbit logo"
-                  className="h-10 w-10 scale-125 object-contain"
+                  className="h-9 w-9 scale-125 object-contain"
                 />
               </span>
               <span className="text-[17px] font-bold tracking-tight text-[var(--jd-text-timer-countdown)]">
                 Lead Orbit
               </span>
             </Link>
-            <span className="hidden text-[13px] font-medium text-[var(--jd-color-667281)] sm:inline">
-              Lead Generation · Networking · Reselling · Referrals
-            </span>
+            <p className="max-w-sm text-[13px] leading-[20px] text-[var(--jd-color-667281)]">
+              One global B2B &amp; B2C platform for verified service discovery, networking events, authorized software reselling, and tracked referrals.
+            </p>
+
+            {/* Dynamic Social Media Links (managed from Admin Panel) */}
+            {links.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {links.map((item) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.label}
+                    title={item.label}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] text-[var(--jd-text-timer-countdown)] transition-all duration-200 hover:border-[var(--jd-bg-dc-primary)] hover:bg-[var(--jd-bg-dc-primary)] hover:text-[var(--uc-color-8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-bg-dc-primary)]"
+                  >
+                    <SocialSvg name={item.icon} />
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Dynamic Social Media Links (managed from Admin Panel) */}
-          {links.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2.5">
-              {links.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={item.label}
-                  title={item.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--jd-text-timer-countdown)] shadow-[var(--jd-shadow-sm)] transition-all hover:border-[var(--jd-bg-dc-primary)] hover:bg-[var(--jd-bg-dc-primary)] hover:text-[var(--uc-color-8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-bg-dc-primary)]"
-                >
-                  <SocialSvg name={item.icon} />
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
+          {/* Platform Sections */}
+          <div className="space-y-3 md:col-span-2">
+            <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--jd-text-timer-countdown)]">
+              Platform
+            </h3>
+            <ul className="space-y-2 text-[13px] font-medium text-[var(--jd-color-414e5a)]">
+              <li>
+                <Link href="/services/lead-generation" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Lead Generation
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/networking-events" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Networking Events
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/reselling" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Reselling
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/referrals" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Referrals
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-        <div className="mt-5 flex flex-col items-center justify-between gap-3 text-[13px] text-[var(--jd-color-667281)] sm:flex-row">
+          {/* Popular Sectors */}
+          <div className="space-y-3 md:col-span-3">
+            <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--jd-text-timer-countdown)]">
+              Popular Sectors
+            </h3>
+            <ul className="space-y-2 text-[13px] font-medium text-[var(--jd-color-414e5a)]">
+              <li>
+                <Link href="/services/home-office-improvement" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Home &amp; Office Improvement
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/it-software" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  IT &amp; Software
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/marketing-revops" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Marketing &amp; RevOps
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/insurance" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Insurance
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/real-estate" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Real Estate
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Account & Access */}
+          <div className="space-y-3 md:col-span-2">
+            <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--jd-text-timer-countdown)]">
+              Explore
+            </h3>
+            <ul className="space-y-2 text-[13px] font-medium text-[var(--jd-color-414e5a)]">
+              <li>
+                <Link href="/explore" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Browse Categories
+                </Link>
+              </li>
+              <li>
+                <Link href="/dashboard" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Provider Dashboard
+                </Link>
+              </li>
+              <li>
+                <Link href="/" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
+                  Entry Portal
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Copyright & Credit Bar */}
+      <div className="border-t border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-4 text-[12px] text-[var(--jd-color-667281)] sm:flex-row sm:px-6">
           <p>
             © {new Date().getFullYear()} Lead Orbit. Developed by{" "}
             <a
@@ -146,19 +236,13 @@ export function SiteFooter() {
             </a>
             . All Rights Reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-4 text-[12px] font-medium text-[var(--jd-color-414e5a)]">
-            <Link href="/services/lead-generation" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
-              Lead Generation
-            </Link>
-            <Link href="/services/networking-events" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
-              Networking
-            </Link>
-            <Link href="/services/reselling" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
-              Reselling
-            </Link>
-            <Link href="/services/referrals" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
-              Referrals
-            </Link>
+          <div className="flex items-center gap-2">
+            <span className="rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
+              Global · B2B &amp; B2C
+            </span>
+            <span className="rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-0.5 text-[11px] font-semibold text-[var(--jd-bg-green)]">
+              Verified Reviews
+            </span>
           </div>
         </div>
       </div>
