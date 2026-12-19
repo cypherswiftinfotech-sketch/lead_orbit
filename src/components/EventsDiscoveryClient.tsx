@@ -389,57 +389,73 @@ export function EventsDiscoveryClient({
               </div>
             ) : (
               <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {filteredEvents.map((ev) => (
-                  <article
-                    key={ev.id}
-                    className="flex flex-col justify-between overflow-hidden rounded-[10px] border border-black/10 bg-[var(--bms-white)] transition-shadow hover:shadow-md"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between bg-[var(--bms-bg)] px-5 py-3 text-[14px]">
-                        <span className="inline-flex items-center gap-1.5 font-medium text-[var(--bms-accent)]">
-                          <Calendar className="h-4 w-4" />
-                          {ev.mode}
-                        </span>
-                        <span className="font-bold text-[var(--bms-text-primary)]">
-                          {formatDate(ev.startAt)}
-                        </span>
-                      </div>
-                      <div className="p-5">
-                        <h3 className="text-[18px] font-bold leading-[24px] text-[var(--bms-text-primary)]">
-                          {ev.title}
-                        </h3>
-                        <p className="mt-1 text-[14px] text-[var(--bms-text-secondary)]">
-                          {ev.city} ({ev.market}) · {ev.venueOrLink}
-                        </p>
-                        <p className="mt-2 line-clamp-3 text-[16px] leading-[24px] text-[var(--bms-text-body)]">
-                          {ev.description}
-                        </p>
-                      </div>
-                    </div>
+                {filteredEvents.map((ev) => {
+                  const matchedCat = EVENT_CATEGORIES.find(
+                    (c) => c.name.toLowerCase() === ev.category.toLowerCase()
+                  );
+                  const coverImage = matchedCat?.image ?? "/events/tech-summit.jpg";
+                  return (
+                    <article
+                      key={ev.id}
+                      className="group flex flex-col justify-between overflow-hidden rounded-[10px] border border-black/10 bg-[var(--bms-white)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                    >
+                      <div>
+                        {/* Visual Event Poster Header */}
+                        <div className="relative h-44 w-full overflow-hidden rounded-t-[10px] bg-[var(--bms-bg)]">
+                          <img
+                            src={coverImage}
+                            alt={ev.title}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1 rounded-[4px] bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[var(--bms-accent)] shadow-sm">
+                              <Calendar className="h-3.5 w-3.5" />
+                              {ev.mode} · {ev.category}
+                            </span>
+                            <span className="rounded-[4px] bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[var(--bms-text-primary)] shadow-sm">
+                              {formatDate(ev.startAt)}
+                            </span>
+                          </div>
+                          <div className="absolute inset-x-3 bottom-2.5 text-[12px] font-semibold text-white">
+                            {ev.city} ({ev.market}) · {ev.venueOrLink}
+                          </div>
+                        </div>
 
-                    <div className="border-t border-black/5 px-5 py-4">
-                      <div className="flex items-center justify-between text-[14px]">
-                        <span className="font-bold text-[var(--bms-text-primary)]">
-                          {ev.ticketPrice === 0
-                            ? "Free ticket"
-                            : `${ev.currency} ${ev.ticketPrice}`}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[var(--bms-text-secondary)]">
-                          <Users className="h-4 w-4" />
-                          {ev._count.registrations} / {ev.capacity}
-                        </span>
+                        <div className="p-5">
+                          <h3 className="text-[18px] font-bold leading-[24px] text-[var(--bms-text-primary)]">
+                            {ev.title}
+                          </h3>
+                          <p className="mt-2 line-clamp-3 text-[15px] leading-[22px] text-[var(--bms-text-body)]">
+                            {ev.description}
+                          </p>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleRegisterClick(ev)}
-                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--bms-accent)] px-4 py-2.5 text-[16px] font-bold text-[var(--bms-white)] transition-opacity hover:opacity-90"
-                      >
-                        <span>Register / Get ticket</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </article>
-                ))}
+
+                      <div className="border-t border-black/5 px-5 py-4">
+                        <div className="flex items-center justify-between text-[14px]">
+                          <span className="font-bold text-[var(--bms-text-primary)]">
+                            {ev.ticketPrice === 0
+                              ? "Free ticket"
+                              : `${ev.currency} ${ev.ticketPrice}`}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[var(--bms-text-secondary)]">
+                            <Users className="h-4 w-4" />
+                            {ev._count.registrations} / {ev.capacity} registered
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRegisterClick(ev)}
+                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[8px] bg-[var(--bms-accent)] px-4 py-2.5 text-[15px] font-bold text-[var(--bms-white)] transition-opacity hover:opacity-90"
+                        >
+                          <span>Register / Get ticket</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -452,10 +468,10 @@ export function EventsDiscoveryClient({
         className="font-jdh fixed right-0 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-1.5 sm:flex"
       >
         {[
-          { href: "/services", label: "Lead Gen", bg: "bg-[var(--uc-color-3)]", active: false },
-          { href: "/events", label: "Networking", bg: "bg-[var(--bms-accent)]", active: true },
-          { href: "/resale", label: "Reselling", bg: "bg-[var(--jdh-accent-burnt)]", active: false },
-          { href: "/refer", label: "Referrals", bg: "bg-[var(--jdh-accent-green)]", active: false },
+          { href: "/services/lead-generation", label: "Lead Gen", bg: "bg-[var(--uc-color-3)]", active: false },
+          { href: "/services/networking-events", label: "Networking", bg: "bg-[var(--bms-accent)]", active: true },
+          { href: "/services/reselling", label: "Reselling", bg: "bg-[var(--jdh-accent-burnt)]", active: false },
+          { href: "/services/referrals", label: "Referrals", bg: "bg-[var(--jdh-accent-green)]", active: false },
         ].map((seg) => (
           <Link
             key={seg.href}
