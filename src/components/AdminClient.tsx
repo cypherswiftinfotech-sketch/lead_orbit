@@ -262,40 +262,42 @@ export function AdminClient({
     setLoading(true);
     setError(null);
     try {
-      const [res, socialRes, catRes] = await Promise.all([
-        fetch("/api/admin"),
-        fetch("/api/settings/social"),
-        fetch("/api/categories"),
-      ]);
+      const res = await fetch("/api/admin");
       if (res.status === 401 || res.status === 403) {
         const json = await res.json();
         setError(json.error ?? "Admin access required.");
         setData(null);
         return;
       }
-      if (!res.ok) throw new Error("Failed to load admin data.");
-      const json = (await res.json()) as AdminPayload;
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => null);
+        throw new Error(errJson?.error ?? "Failed to load admin data.");
+      }
+      const json = (await res.json()) as AdminPayload & {
+        socialSettings?: {
+          facebookUrl?: string | null;
+          instagramUrl?: string | null;
+          twitterUrl?: string | null;
+          linkedinUrl?: string | null;
+          youtubeUrl?: string | null;
+        } | null;
+        categories?: AdminCategoryRow[];
+      };
       setData(json);
-      if (socialRes.ok) {
-        const sJson = await socialRes.json();
-        if (sJson?.settings) {
-          setSocialForm({
-            facebookUrl: sJson.settings.facebookUrl ?? "",
-            instagramUrl: sJson.settings.instagramUrl ?? "",
-            twitterUrl: sJson.settings.twitterUrl ?? "",
-            linkedinUrl: sJson.settings.linkedinUrl ?? "",
-            youtubeUrl: sJson.settings.youtubeUrl ?? "",
-          });
-        }
+      if (json.socialSettings) {
+        setSocialForm({
+          facebookUrl: json.socialSettings.facebookUrl ?? "",
+          instagramUrl: json.socialSettings.instagramUrl ?? "",
+          twitterUrl: json.socialSettings.twitterUrl ?? "",
+          linkedinUrl: json.socialSettings.linkedinUrl ?? "",
+          youtubeUrl: json.socialSettings.youtubeUrl ?? "",
+        });
       }
-      if (catRes.ok) {
-        const cJson = await catRes.json();
-        if (Array.isArray(cJson?.categories)) {
-          setCategories(cJson.categories);
-        }
+      if (Array.isArray(json.categories)) {
+        setCategories(json.categories);
       }
-    } catch {
-      setError("Could not load admin panel data.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load admin panel data.");
     } finally {
       setLoading(false);
     }
@@ -552,8 +554,21 @@ export function AdminClient({
               Sign in as Admin
             </button>
           </div>
-        ) : loading || !data ? (
+        ) : loading ? (
           <div className="h-64 animate-pulse rounded-[10px] bg-[var(--jd-bg-shimmer-highlight)]" />
+        ) : !data ? (
+          <div className="mx-auto max-w-lg rounded-[12px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-6 text-center">
+            <p className="text-[15px] font-semibold text-[var(--color-error)]">
+              {error ?? "Could not load admin panel data."}
+            </p>
+            <button
+              type="button"
+              onClick={() => void loadAdmin()}
+              className="mt-4 rounded-[8px] bg-[var(--uc-color-3)] px-5 py-2 text-[13px] font-semibold text-[var(--uc-color-8)]"
+            >
+              Retry loading Admin Panel
+            </button>
+          </div>
         ) : (
           <>
             {error && (

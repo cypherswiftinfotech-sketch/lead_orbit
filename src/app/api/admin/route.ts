@@ -1,33 +1,23 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { ensureSeeded } from "@/lib/seed";
+import { getAllCategories } from "@/lib/categories";
 
 export async function GET() {
-  await ensureSeeded();
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  }
-  if (!user.isAdmin) {
-    return NextResponse.json(
-      { error: "Admin access required." },
-      { status: 403 }
-    );
-  }
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    }
+    if (!user.isAdmin) {
+      return NextResponse.json(
+        { error: "Admin access required." },
+        { status: 403 }
+      );
+    }
 
-  const [
-    users,
-    listings,
-    enquiries,
-    events,
-    registrations,
-    resales,
-    resaleEnquiries,
-    referrals,
-    notifications,
-  ] = await Promise.all([
-    prisma.user.findMany({
+    // Run sequentially so we never exhaust Supabase session pooler connections
+    const users = await prisma.user.findMany({
       select: {
         id: true,
         name: true,
@@ -51,15 +41,17 @@ export async function GET() {
         },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.serviceListing.findMany({
+    });
+
+    const listings = await prisma.serviceListing.findMany({
       include: {
         owner: { select: { id: true, name: true, email: true, companyName: true } },
         _count: { select: { enquiries: true } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.enquiry.findMany({
+    });
+
+    const enquiries = await prisma.enquiry.findMany({
       include: {
         listing: {
           select: {
@@ -73,15 +65,17 @@ export async function GET() {
         sender: { select: { id: true, name: true, email: true } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.event.findMany({
+    });
+
+    const events = await prisma.event.findMany({
       include: {
         organizer: { select: { id: true, name: true, email: true, companyName: true } },
         _count: { select: { registrations: true } },
       },
       orderBy: { startAt: "asc" },
-    }),
-    prisma.eventRegistration.findMany({
+    });
+
+    const registrations = await prisma.eventRegistration.findMany({
       include: {
         event: {
           select: {
@@ -96,15 +90,17 @@ export async function GET() {
         user: { select: { id: true, name: true, email: true } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.resaleOffer.findMany({
+    });
+
+    const resales = await prisma.resaleOffer.findMany({
       include: {
         reseller: { select: { id: true, name: true, email: true, companyName: true } },
         _count: { select: { enquiries: true } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.resaleEnquiry.findMany({
+    });
+
+    const resaleEnquiries = await prisma.resaleEnquiry.findMany({
       include: {
         offer: {
           select: { id: true, title: true, makerName: true, priceLabel: true },
@@ -112,32 +108,48 @@ export async function GET() {
         buyer: { select: { id: true, name: true, email: true } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.referral.findMany({
+    });
+
+    const referrals = await prisma.referral.findMany({
       include: {
         creator: { select: { id: true, name: true, email: true } },
         assignee: { select: { id: true, name: true, email: true } },
         hops: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.notificationLog.findMany({
+    });
+
+    const notifications = await prisma.notificationLog.findMany({
       orderBy: { createdAt: "desc" },
       take: 100,
-    }),
-  ]);
+    });
 
-  return NextResponse.json({
-    users,
-    listings,
-    enquiries,
-    events,
-    registrations,
-    resales,
-    resaleEnquiries,
-    referrals,
-    notifications,
-  });
+    const socialSettings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+    });
+
+    const categories = await getAllCategories();
+
+    return NextResponse.json({
+      users,
+      listings,
+      enquiries,
+      events,
+      registrations,
+      resales,
+      resaleEnquiries,
+      referrals,
+      notifications,
+      socialSettings,
+      categories,
+    });
+  } catch (err) {
+    console.error("Admin GET error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load admin data." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(req: Request) {
