@@ -185,41 +185,49 @@ export function EventsDiscoveryClient({
   return (
     <div className="font-bms min-h-screen bg-[var(--bms-bg)] text-[var(--bms-text-primary)]">
       {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-[var(--bms-white)]">
+      <header className="sticky top-0 z-30 border-b border-black/10 bg-[var(--bms-white)] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href={user ? "/explore" : "/"}
-              className="flex items-center gap-2 text-[20px] font-bold text-[var(--bms-text-primary)]"
+              className="flex items-center gap-2.5 text-[20px] font-bold tracking-tight text-[var(--bms-text-primary)]"
             >
-              <img
-                src="/lead-orbit-logo.jpg"
-                alt="Lead Orbit logo"
-                className="h-8 w-8 rounded-[8px] object-contain"
-              />
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-[8px] border border-black/10 bg-[var(--bms-white)] p-0.5 shadow-xs">
+                <img
+                  src="/lead-orbit-logo.jpg"
+                  alt="Lead Orbit logo"
+                  className="h-8 w-8 scale-125 object-contain"
+                />
+              </span>
               <span>Lead Orbit Events</span>
             </Link>
+            <span className="hidden rounded-[20px] bg-[#FFF0F2] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--bms-accent)] sm:inline-block">
+              Live &amp; Networking
+            </span>
           </div>
 
-          <nav aria-label="Events navigation" className="flex flex-wrap items-center gap-3">
-            <select
-              aria-label="Filter events by country"
-              value={market}
-              onChange={(e) => setMarket(e.target.value)}
-              className="rounded-[8px] border border-black/15 bg-[var(--bms-bg)] px-3 py-1.5 text-[14px] font-medium text-[var(--bms-text-primary)]"
-            >
-              <option value="ALL">All countries</option>
-              {COUNTRIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          <nav aria-label="Events navigation" className="flex flex-wrap items-center gap-2.5">
+            <div className="relative flex items-center rounded-[8px] border border-black/10 bg-[var(--bms-bg)] px-2.5">
+              <MapPin className="h-4 w-4 shrink-0 text-[var(--bms-accent)]" />
+              <select
+                aria-label="Filter events by country"
+                value={market}
+                onChange={(e) => setMarket(e.target.value)}
+                className="bg-transparent py-1.5 pl-1.5 pr-2 text-[13px] font-semibold text-[var(--bms-text-primary)] focus:outline-none"
+              >
+                <option value="ALL">All countries</option>
+                {COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {user && (
               <Link
                 href="/dashboard"
-                className="rounded-[8px] border border-black/15 bg-[var(--bms-white)] px-3 py-1.5 text-[14px] font-medium text-[var(--bms-text-primary)] transition-colors hover:bg-[var(--bms-bg)]"
+                className="rounded-[8px] border border-black/10 bg-[var(--bms-white)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--bms-text-primary)] transition-colors hover:bg-[var(--bms-bg)]"
               >
                 {user.role === "SEEKER" ? "My Tickets" : "Provider Dashboard"}
               </Link>
@@ -229,7 +237,7 @@ export function EventsDiscoveryClient({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-[8px] border border-black/15 px-3 py-1.5 text-[14px] font-medium text-[var(--bms-text-body)] hover:bg-[var(--bms-bg)]"
+                className="rounded-[8px] border border-black/10 px-3.5 py-1.5 text-[13px] font-semibold text-[var(--bms-text-body)] transition-colors hover:bg-[var(--bms-bg)]"
               >
                 Sign out
               </button>
@@ -237,7 +245,7 @@ export function EventsDiscoveryClient({
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="rounded-[8px] bg-[var(--bms-accent)] px-4 py-1.5 text-[14px] font-bold text-[var(--bms-white)] transition-opacity hover:opacity-90"
+                className="rounded-[8px] bg-[var(--bms-accent)] px-4 py-1.5 text-[14px] font-bold text-[var(--bms-white)] shadow-xs transition-all hover:opacity-95 active:scale-[0.98]"
               >
                 Sign in
               </button>
@@ -246,27 +254,49 @@ export function EventsDiscoveryClient({
         </div>
       </header>
 
-      {/* Hero Search */}
-      <section className="border-b border-black/5 bg-[var(--bms-white)] py-8">
+      {/* Hero Section — BookMyShow Conversion Banner */}
+      <section className="border-b border-black/5 bg-gradient-to-r from-[#FFF5F6] via-[var(--bms-white)] to-[var(--bms-bg)] py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mb-4">
+          <div className="mb-5">
             <Link
               href={lockedCategory ? "/events" : "/explore"}
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-black/10 bg-[var(--bms-bg)] px-3 py-1 text-[14px] font-medium text-[var(--bms-text-body)] hover:text-[var(--bms-text-primary)]"
+              className="inline-flex items-center gap-1.5 rounded-[20px] border border-black/10 bg-[var(--bms-white)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--bms-text-body)] shadow-xs transition-colors hover:border-[var(--bms-accent)] hover:text-[var(--bms-accent)]"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               <span>{lockedCategory ? "All event categories" : "All sections & sectors"}</span>
             </Link>
           </div>
 
-          <h1 className="text-[24px] font-bold leading-[32px] text-[var(--bms-text-primary)] sm:text-[32px] sm:leading-[38px]">
-            {lockedCategory ? lockedCategory : "Networking Events & Summits"}
-          </h1>
-          <p className="mt-1 text-[16px] leading-[24px] text-[var(--bms-text-body)]">
-            {lockedCategory
-              ? `Browse and register for all listed ${lockedCategory} events.`
-              : "Choose an event category below to explore upcoming online, offline, and hybrid events."}
-          </p>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-[20px] bg-[#FFF0F2] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--bms-accent)]">
+                <Calendar className="h-3.5 w-3.5" />
+                Online · Offline · Hybrid Summits
+              </span>
+              <h1 className="mt-3 text-[28px] font-bold leading-[34px] tracking-tight text-[var(--bms-text-primary)] sm:text-[34px] sm:leading-[42px]">
+                {lockedCategory ? lockedCategory : "Networking Events & Summits"}
+              </h1>
+              <p className="mt-2 text-[15px] leading-[22px] text-[var(--bms-text-body)] sm:text-[16px]">
+                {lockedCategory
+                  ? `Browse and register for all listed ${lockedCategory} events with instant ticket codes.`
+                  : "Choose an event category below to explore upcoming online, offline, and hybrid business events."}
+              </p>
+            </div>
+
+            <div className="hidden shrink-0 items-center gap-3 rounded-[10px] border border-black/10 bg-[var(--bms-white)] px-5 py-4 shadow-xs md:flex">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFF0F2] text-[var(--bms-accent)]">
+                <Users className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-[20px] font-bold leading-[24px] text-[var(--bms-text-primary)]">
+                  {filteredEvents.length} Live {filteredEvents.length === 1 ? "Event" : "Events"}
+                </p>
+                <p className="text-[12px] font-medium text-[var(--bms-text-secondary)]">
+                  Instant in-platform ticket code
+                </p>
+              </div>
+            </div>
+          </div>
 
           {lockedCategory && (
           <form
