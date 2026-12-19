@@ -537,33 +537,134 @@ export function DiscoveryApp({
             </div>
           )}
 
-          <div className="max-w-3xl">
-            <h1 className="text-[28px] font-bold leading-[36px] text-[var(--jd-text-timer-countdown)] sm:text-[32px] sm:leading-[40px]">
-              {lockedSector
-                ? `${lockedSector.name} — Services & Referrals`
-                : lockedPart === "LEAD_GEN"
-                ? "Service Providers & Lead Generation"
-                : lockedPart === "NETWORKING"
-                ? "Networking Events & Summits"
-                : lockedPart === "RESELLING"
-                ? "Software & Services Reselling"
-                : lockedPart === "REFER"
-                ? "Tracked Referrals & Requirement Passing"
-                : "Find the right business, event, software reseller, or referral partner"}
-            </h1>
-            <p className="mt-2 text-[16px] leading-[24px] text-[var(--jd-color-414e5a)]">
-              {lockedSector
-                ? lockedSector.tagline
-                : lockedPart === "LEAD_GEN"
-                ? "Verified B2B & B2C providers. Browse freely; sign in only to book an appointment, call, or connect."
-                : lockedPart === "NETWORKING"
-                ? "Online, offline, and hybrid events across India and the US with instant in-platform ticket registration."
-                : lockedPart === "RESELLING"
-                ? "Authorized software and service resale offers with transparent maker attribution and partner margins."
-                : lockedPart === "REFER"
-                ? "Pass requirements onward to someone who can deliver, with tracked hops and reward attribution."
-                : "Browse businesses and services freely—sign in only when you want to book an appointment, call, or list your own business."}
-            </p>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-[200px] border border-[var(--uc-color-5)]/60 bg-[var(--uc-color-8)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--jd-text-timer-countdown)] shadow-xs">
+                <BadgeCheck className="h-3.5 w-3.5 text-[var(--jd-bg-green)]" />
+                {lockedSector
+                  ? `${lockedSector.audience} · Verified Sector`
+                  : lockedPart
+                    ? "Verified Platform Section"
+                    : "Global B2B & B2C Marketplace"}
+              </span>
+              <h1 className="mt-3 text-[28px] font-bold leading-[36px] tracking-tight text-[var(--jd-text-timer-countdown)] sm:text-[34px] sm:leading-[42px]">
+                {lockedSector
+                  ? `${lockedSector.name} — Services & Referrals`
+                  : lockedPart === "LEAD_GEN"
+                  ? "Service Providers & Lead Generation"
+                  : lockedPart === "NETWORKING"
+                  ? "Networking Events & Summits"
+                  : lockedPart === "RESELLING"
+                  ? "Software & Services Reselling"
+                  : lockedPart === "REFER"
+                  ? "Tracked Referrals & Requirement Passing"
+                  : "Find the right business, event, software reseller, or referral partner"}
+              </h1>
+              <p className="mt-2 text-[15px] leading-[23px] text-[var(--jd-color-414e5a)] sm:text-[16px]">
+                {lockedSector
+                  ? lockedSector.tagline
+                  : lockedPart === "LEAD_GEN"
+                  ? "Verified B2B & B2C providers. Browse freely; sign in only to book an appointment, call, or connect."
+                  : lockedPart === "NETWORKING"
+                  ? "Online, offline, and hybrid events across global markets with instant in-platform ticket registration."
+                  : lockedPart === "RESELLING"
+                  ? "Authorized software and service resale offers with transparent maker attribution and partner margins."
+                  : lockedPart === "REFER"
+                  ? "Pass requirements onward to someone who can deliver, with tracked hops and reward attribution."
+                  : "Browse businesses and services freely—sign in only when you want to book an appointment, call, or list your own business."}
+              </p>
+
+              {!shouldShowListings && (
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAllOnHome(true);
+                      void runSearch();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)] shadow-xs transition-all hover:bg-[var(--jd-bg-dc-primary-hover)] active:scale-[0.98]"
+                  >
+                    <span>Browse Popular Listings</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleProviderEntry}
+                    className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-3)] bg-[var(--uc-color-8)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-3)] transition-colors hover:bg-[var(--jd-bg-blog-card-3)]"
+                  >
+                    <Briefcase className="h-4 w-4" />
+                    <span>{user ? "Provider Dashboard" : "List Your Business"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {!shouldShowListings ? (
+              <div className="hidden shrink-0 grid-cols-2 gap-2.5 md:grid">
+                <Link
+                  href="/services/lead-generation"
+                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--uc-color-3)]"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                    <Briefcase className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Lead Gen</p>
+                    <p className="text-[11px] text-[var(--uc-color-4)]">Verified providers</p>
+                  </div>
+                </Link>
+                <Link
+                  href="/services/networking-events"
+                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--jd-bg-dc-primary)]"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary)]">
+                    <Calendar className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Networking</p>
+                    <p className="text-[11px] text-[var(--uc-color-4)]">Live &amp; summits</p>
+                  </div>
+                </Link>
+                <Link
+                  href="/services/reselling"
+                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--jdh-accent-burnt)]"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--jd-bg-avatar-odd)] text-[var(--jdh-accent-burnt)]">
+                    <Package className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Reselling</p>
+                    <p className="text-[11px] text-[var(--uc-color-4)]">Partner margins</p>
+                  </div>
+                </Link>
+                <Link
+                  href="/services/referrals"
+                  className="flex items-center gap-2.5 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3.5 py-3 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--jd-bg-green)]"
+                >
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#ECFDF3] text-[var(--jd-bg-green)]">
+                    <GitBranch className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-[13px] font-bold text-[var(--uc-color-1)]">Referrals</p>
+                    <p className="text-[11px] text-[var(--uc-color-4)]">Tracked rewards</p>
+                  </div>
+                </Link>
+              </div>
+            ) : (
+              <div className="hidden shrink-0 items-center gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-4 py-3 shadow-xs md:flex">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary-hover)]">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-[18px] font-bold leading-[22px] text-[var(--jd-text-timer-countdown)]">
+                    {results.counts.total} Active {results.counts.total === 1 ? "Listing" : "Listings"}
+                  </p>
+                  <p className="text-[12px] text-[var(--uc-color-4)]">
+                    Verified booking reviews
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {shouldShowListings && (
