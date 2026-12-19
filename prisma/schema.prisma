@@ -193,3 +193,13 @@ model NotificationLog {
   error     String?
   createdAt DateTime @default(now())
 }
+
+model SiteSettings {
+  id           String   @id @default("default")
+  facebookUrl  String?
+  instagramUrl String?
+  twitterUrl   String?
+  linkedinUrl  String?
+  youtubeUrl   String?
+  updatedAt    DateTime @updatedAt
+}

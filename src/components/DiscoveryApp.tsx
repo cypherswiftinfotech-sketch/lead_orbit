@@ -31,6 +31,7 @@ import { SECTORS, type SectorMeta } from "@/lib/sectors";
 import { COUNTRIES } from "@/lib/countries";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
+import { SiteFooter } from "./SiteFooter";
 
 export type PartTab = "ALL" | "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
 type MarketFilter = string;
@@ -178,9 +179,11 @@ export function DiscoveryApp({
         <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2 text-[20px] font-bold text-[var(--jd-text-timer-countdown)]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-[5px] bg-[var(--jd-bg-dc-primary)] text-[14px] font-extrabold text-[var(--uc-color-8)]">
-                LO
-              </span>
+              <img
+                src="/lead-orbit-logo.jpg"
+                alt="Lead Orbit logo"
+                className="h-8 w-8 rounded-[5px] object-contain"
+              />
               <span>Lead Orbit</span>
             </div>
             <div className="flex items-center gap-3">
@@ -275,9 +278,7 @@ export function DiscoveryApp({
           </div>
         </main>
 
-        <footer className="font-jd border-t border-[var(--uc-color-7)] bg-[var(--uc-color-8)] py-4 text-center text-[12px] text-[var(--jd-color-667281)]">
-          Lead Orbit — Lead Generation · Networking · Reselling · Referrals
-        </footer>
+        <SiteFooter />
 
         <AuthModal
           open={authOpen}
@@ -320,9 +321,11 @@ export function DiscoveryApp({
               href={user ? "/explore" : "/"}
               className="flex items-center gap-2 text-[20px] font-bold tracking-tight text-[var(--jd-text-timer-countdown)]"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-[5px] bg-[var(--jd-bg-dc-primary)] text-[14px] font-extrabold text-[var(--uc-color-8)]">
-                LO
-              </span>
+              <img
+                src="/lead-orbit-logo.jpg"
+                alt="Lead Orbit logo"
+                className="h-8 w-8 rounded-[5px] object-contain"
+              />
               <span>Lead Orbit</span>
             </Link>
             <span className="hidden rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[12px] font-medium text-[var(--jd-color-414e5a)] sm:inline-block">
@@ -1000,23 +1003,7 @@ export function DiscoveryApp({
       </main>
       </div>
 
-      <footer className="font-jd mt-12 border-t border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] py-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-[13px] text-[var(--jd-color-667281)] sm:px-6">
-          <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4" />
-            <span>
-              Lead Orbit — One platform for Lead Generation, Networking, Reselling
-              & Referrals globally.
-            </span>
-          </div>
-          <Link
-            href="/dashboard"
-            className="font-semibold text-[var(--jd-bg-dc-primary-hover)] hover:underline"
-          >
-            Open Dashboard & Create Listing
-          </Link>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <AuthModal
         open={authOpen}

@@ -184,7 +184,8 @@ type AdminTab =
   | "TRANSACTIONS"
   | "RESELLING"
   | "REFERRALS"
-  | "EMAILS";
+  | "EMAILS"
+  | "SOCIAL";
 
 type InspectedItem =
   | { kind: "USER"; item: AdminUserRow }
@@ -207,12 +208,24 @@ export function AdminClient({
   const [error, setError] = useState<string | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [inspected, setInspected] = useState<InspectedItem>(null);
+  const [socialForm, setSocialForm] = useState({
+    facebookUrl: "",
+    instagramUrl: "",
+    twitterUrl: "",
+    linkedinUrl: "",
+    youtubeUrl: "",
+  });
+  const [socialSaving, setSocialSaving] = useState(false);
+  const [socialSavedMsg, setSocialSavedMsg] = useState<string | null>(null);
 
   const loadAdmin = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin");
+      const [res, socialRes] = await Promise.all([
+        fetch("/api/admin"),
+        fetch("/api/settings/social"),
+      ]);
       if (res.status === 401 || res.status === 403) {
         const json = await res.json();
         setError(json.error ?? "Admin access required.");
@@ -222,12 +235,46 @@ export function AdminClient({
       if (!res.ok) throw new Error("Failed to load admin data.");
       const json = (await res.json()) as AdminPayload;
       setData(json);
+      if (socialRes.ok) {
+        const sJson = await socialRes.json();
+        if (sJson?.settings) {
+          setSocialForm({
+            facebookUrl: sJson.settings.facebookUrl ?? "",
+            instagramUrl: sJson.settings.instagramUrl ?? "",
+            twitterUrl: sJson.settings.twitterUrl ?? "",
+            linkedinUrl: sJson.settings.linkedinUrl ?? "",
+            youtubeUrl: sJson.settings.youtubeUrl ?? "",
+          });
+        }
+      }
     } catch {
       setError("Could not load admin panel data.");
     } finally {
       setLoading(false);
     }
   }, []);
+
+  async function saveSocialLinks(e: React.FormEvent) {
+    e.preventDefault();
+    setSocialSaving(true);
+    setSocialSavedMsg(null);
+    setError(null);
+    try {
+      const res = await fetch("/api/settings/social", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(socialForm),
+      });
+      if (!res.ok) {
+        const j = await res.json();
+        setError(j.error ?? "Failed to save social links.");
+        return;
+      }
+      setSocialSavedMsg("Footer social media links saved and live across the site.");
+    } finally {
+      setSocialSaving(false);
+    }
+  }
 
   useEffect(() => {
     if (user?.isAdmin) {
@@ -409,6 +456,7 @@ export function AdminClient({
                     { id: "RESELLING", label: `Reselling (${data.resales.length})` },
                     { id: "REFERRALS", label: `Referrals (${data.referrals.length})` },
                     { id: "EMAILS", label: `Email Logs (${data.notifications?.length ?? 0})` },
+                    { id: "SOCIAL", label: "Footer & Social Links" },
                   ] as { id: AdminTab; label: string }[]
                 ).map((t) => (
                   <button
@@ -968,6 +1016,56 @@ export function AdminClient({
                       ))}
                   </tbody>
                 </table>
+              )}
+
+              {tab === "SOCIAL" && (
+                <form onSubmit={saveSocialLinks} className="max-w-xl space-y-4 p-6">
+                  <div>
+                    <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                      Footer Social Media Links
+                    </h2>
+                    <p className="mt-1 text-[13px] text-[var(--uc-color-4)]">
+                      Add or update social media URLs displayed in the global site footer. Leave any field blank to hide that icon.
+                    </p>
+                  </div>
+
+                  {[
+                    { key: "facebookUrl", label: "Facebook URL", placeholder: "https://facebook.com/yourpage" },
+                    { key: "instagramUrl", label: "Instagram URL", placeholder: "https://instagram.com/yourhandle" },
+                    { key: "twitterUrl", label: "Twitter / X URL", placeholder: "https://x.com/yourhandle" },
+                    { key: "linkedinUrl", label: "LinkedIn URL", placeholder: "https://linkedin.com/company/yourcompany" },
+                    { key: "youtubeUrl", label: "YouTube URL", placeholder: "https://youtube.com/@yourchannel" },
+                  ].map((field) => (
+                    <div key={field.key}>
+                      <label className="block text-[13px] font-semibold text-[var(--uc-color-1)]">
+                        {field.label}
+                      </label>
+                      <input
+                        type="url"
+                        value={socialForm[field.key as keyof typeof socialForm]}
+                        onChange={(e) =>
+                          setSocialForm({ ...socialForm, [field.key]: e.target.value })
+                        }
+                        placeholder={field.placeholder}
+                        className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                      />
+                    </div>
+                  ))}
+
+                  {socialSavedMsg && (
+                    <div className="rounded-[4px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] px-3 py-2 text-[13px] font-semibold text-[var(--jd-bg-green)]">
+                      {socialSavedMsg}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={socialSaving}
+                    className="rounded-[8px] bg-[var(--uc-color-3)] px-5 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)] disabled:opacity-50"
+                  >
+                    {socialSaving ? "Saving..." : "Save Footer Social Links"}
+                  </button>
+                </form>
               )}
             </div>
           </>

@@ -15,6 +15,7 @@ import type { EventItem, UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
+import { SiteFooter } from "./SiteFooter";
 
 interface EventCategoryConfig {
   name: string;
@@ -191,9 +192,11 @@ export function EventsDiscoveryClient({
               href={user ? "/explore" : "/"}
               className="flex items-center gap-2 text-[20px] font-bold text-[var(--bms-text-primary)]"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[var(--bms-accent)] text-[14px] font-bold text-[var(--bms-white)]">
-                LO
-              </span>
+              <img
+                src="/lead-orbit-logo.jpg"
+                alt="Lead Orbit logo"
+                className="h-8 w-8 rounded-[8px] object-contain"
+              />
               <span>Lead Orbit Events</span>
             </Link>
           </div>
@@ -491,6 +494,7 @@ export function EventsDiscoveryClient({
           void refreshEvents();
         }}
       />
+      <SiteFooter />
     </div>
   );
 }
