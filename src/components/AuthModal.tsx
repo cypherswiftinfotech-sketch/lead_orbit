@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, ShieldCheck, X } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
 
@@ -29,6 +29,7 @@ export function AuthModal({
   const [city, setCity] = useState("");
   const [role, setRole] = useState<"PROVIDER" | "SEEKER">(defaultRole);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -90,66 +91,81 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[3px] transition-opacity duration-200"
     >
-      <div className="font-uc w-full max-w-md rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-6 shadow-lg">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2
-              id="auth-modal-title"
-              className="text-[20px] font-bold leading-[28px] text-[var(--uc-color-1)]"
-            >
-              {mode === "login" ? "Sign in to Lead Orbit" : "Create your account"}
-            </h2>
-            <p className="mt-1 text-[14px] leading-[20px] text-[var(--uc-color-4)]">
-              {subtitle ??
-                (mode === "login"
-                  ? "Send enquiries, book appointments, register for events, or list your business."
-                  : "One account for India & US across all four platform capabilities.")}
-            </p>
+      <div className="font-uc w-full max-w-md overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-2xl transition-all duration-200">
+        {/* Soft Brand Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] px-6 py-5">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-0.5 shadow-sm">
+              <img
+                src="/lead-orbit-logo.jpg"
+                alt="Lead Orbit"
+                className="h-9 w-9 scale-125 object-contain"
+              />
+            </div>
+            <div>
+              <h2
+                id="auth-modal-title"
+                className="text-[19px] font-bold leading-[24px] text-[var(--jd-text-timer-countdown)]"
+              >
+                {mode === "login" ? "Sign in to Lead Orbit" : "Create your account"}
+              </h2>
+              <p className="mt-1 text-[13px] leading-[18px] text-[var(--jd-color-414e5a)]">
+                {subtitle ??
+                  (mode === "login"
+                    ? "Send enquiries, book appointments, or list your business."
+                    : "One global account across all four platform sections.")}
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sign in dialog"
-            className="rounded-[4px] p-1 text-[var(--uc-color-4)] transition-colors hover:bg-[var(--jd-bg-hover)] hover:text-[var(--uc-color-1)]"
+            className="rounded-full border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-1.5 text-[var(--uc-color-4)] transition-colors hover:border-[var(--uc-color-3)] hover:text-[var(--uc-color-1)]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-4 flex gap-2 border-b border-[var(--uc-color-7)] pb-3">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setError(null);
-            }}
-            className={`rounded-[4px] px-3 py-1.5 text-[14px] font-semibold transition-colors ${
-              mode === "login"
-                ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
-                : "bg-[var(--jd-bg-light-blues)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
-            }`}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("register");
-              setError(null);
-            }}
-            className={`rounded-[4px] px-3 py-1.5 text-[14px] font-semibold transition-colors ${
-              mode === "register"
-                ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
-                : "bg-[var(--jd-bg-light-blues)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
-            }`}
-          >
-            Create account
-          </button>
-        </div>
+        <div className="p-6">
+          {/* Segmented Pill Toggle */}
+          <div className="grid grid-cols-2 rounded-[200px] bg-[var(--uc-color-7)] p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+              }}
+              className={`rounded-[200px] py-2 text-[13px] font-semibold transition-all duration-200 ${
+                mode === "login"
+                  ? "bg-[var(--uc-color-8)] text-[var(--uc-color-3)] shadow-sm"
+                  : "text-[var(--uc-color-2)] hover:text-[var(--uc-color-1)]"
+              }`}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("register");
+                setError(null);
+              }}
+              className={`rounded-[200px] py-2 text-[13px] font-semibold transition-all duration-200 ${
+                mode === "register"
+                  ? "bg-[var(--uc-color-8)] text-[var(--uc-color-3)] shadow-sm"
+                  : "text-[var(--uc-color-2)] hover:text-[var(--uc-color-1)]"
+              }`}
+            >
+              Create account
+            </button>
+          </div>
 
-        <form onSubmit={handleSubmit} autoComplete="off" className="mt-4 space-y-3">
+          <form onSubmit={handleSubmit} autoComplete="off" className="mt-5 space-y-3.5">
           {mode === "register" && (
             <>
               <div>
@@ -252,58 +268,78 @@ export function AuthModal({
             </>
           )}
 
-          <div>
-            <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
-              Email address
-            </label>
-            <input
-              type="email"
-              required
-              autoComplete="off"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
-              className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
-            />
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-[4px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3 py-2 text-[13px] font-medium text-[var(--color-error)]"
-            >
-              {error}
+            <div>
+              <label className="block text-[13px] font-semibold text-[var(--uc-color-1)]">
+                Email address
+              </label>
+              <div className="relative mt-1">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--uc-color-4)]" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="off"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="w-full rounded-[8px] border border-[var(--uc-color-6)] py-2.5 pl-9 pr-3 text-[14px] text-[var(--uc-color-1)] transition-colors focus:border-[var(--uc-color-3)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-color-5)]/40"
+                />
+              </div>
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-8)] transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {loading
-              ? "Please wait..."
-              : mode === "login"
-              ? "Sign in"
-              : "Create account"}
-          </button>
-        </form>
+            <div>
+              <label className="block text-[13px] font-semibold text-[var(--uc-color-1)]">
+                Password
+              </label>
+              <div className="relative mt-1">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--uc-color-4)]" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
+                  className="w-full rounded-[8px] border border-[var(--uc-color-6)] py-2.5 pl-9 pr-10 text-[14px] text-[var(--uc-color-1)] transition-colors focus:border-[var(--uc-color-3)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-color-5)]/40"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-[4px] p-1 text-[var(--uc-color-4)] hover:text-[var(--uc-color-1)]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3 py-2 text-[13px] font-medium text-[var(--color-error)]"
+              >
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-3 text-[15px] font-semibold text-[var(--uc-color-8)] shadow-sm transition-all duration-200 hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loading
+                ? "Please wait..."
+                : mode === "login"
+                ? "Sign in"
+                : "Create account"}
+            </button>
+
+            <p className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-[var(--uc-color-4)]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--jd-bg-green)]" />
+              <span>Secure authentication · Email notifications enabled</span>
+            </p>
+          </form>
+        </div>
       </div>
     </div>
   );
