@@ -301,10 +301,12 @@ export function AdminClient({
   async function handleCategoryImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setCatMsg("Uploading image to Cloudinary...");
+    setError(null);
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
-      img.onload = () => {
+      img.onload = async () => {
         const size = 256;
         const canvas = document.createElement("canvas");
         canvas.width = size;
@@ -317,7 +319,24 @@ export function AdminClient({
         ctx.clearRect(0, 0, size, size);
         ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
         const dataUrl = canvas.toDataURL("image/png");
-        setCatForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+        try {
+          const upRes = await fetch("/api/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dataUrl, folder: "lead-orbit/categories" }),
+          });
+          const upJson = await upRes.json();
+          if (upRes.ok && upJson?.url) {
+            setCatForm((prev) => ({ ...prev, imageUrl: upJson.url }));
+            setCatMsg("Image uploaded to Cloudinary! Click Save/Update to apply.");
+          } else {
+            setError(upJson?.error ?? "Cloudinary upload failed.");
+            setCatMsg(null);
+          }
+        } catch {
+          setError("Failed to upload image.");
+          setCatMsg(null);
+        }
       };
       img.src = String(reader.result);
     };

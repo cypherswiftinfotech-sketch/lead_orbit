@@ -243,11 +243,33 @@ export function DashboardClient({
     });
   }
 
+  async function uploadToCloudinary(dataUrl: string): Promise<string | null> {
+    const upRes = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dataUrl, folder: "lead-orbit/services" }),
+    });
+    const upJson = await upRes.json();
+    if (!upRes.ok || !upJson?.url) {
+      setError(upJson?.error ?? "Cloudinary image upload failed.");
+      return null;
+    }
+    return upJson.url as string;
+  }
+
   async function handleNewListingImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setError(null);
+    setFeedback("Uploading service image to Cloudinary...");
     const dataUrl = await resizeListingImage(file);
-    setListingForm((prev) => ({ ...prev, imageUrl: dataUrl }));
+    const uploadedUrl = await uploadToCloudinary(dataUrl);
+    if (uploadedUrl) {
+      setListingForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
+      setFeedback("Service cover image uploaded to Cloudinary!");
+    } else {
+      setFeedback(null);
+    }
   }
 
   async function handleExistingListingImage(
@@ -257,19 +279,25 @@ export function DashboardClient({
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
-    setFeedback(null);
+    setFeedback("Uploading service image to Cloudinary...");
     const dataUrl = await resizeListingImage(file);
+    const uploadedUrl = await uploadToCloudinary(dataUrl);
+    if (!uploadedUrl) {
+      setFeedback(null);
+      return;
+    }
     const res = await fetch("/api/listings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: listingId, imageUrl: dataUrl }),
+      body: JSON.stringify({ id: listingId, imageUrl: uploadedUrl }),
     });
     const json = await res.json();
     if (!res.ok) {
       setError(json.error ?? "Failed to update service image.");
+      setFeedback(null);
       return;
     }
-    setFeedback("Service cover image updated!");
+    setFeedback("Service cover image uploaded to Cloudinary and saved!");
     void loadDashboard();
   }
 
