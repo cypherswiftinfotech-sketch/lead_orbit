@@ -88,29 +88,34 @@ export function SiteFooter() {
   );
 
   return (
-    <footer className="font-jdh bg-[var(--jdh-text-primary)] text-[var(--jdh-bg-card)]">
+    <footer className="font-jd border-t border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] text-[var(--jd-color-414e5a)]">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="flex flex-col items-center justify-between gap-6 border-b border-white/15 pb-6 md:flex-row">
-          {/* Lead Orbit Real Logo Pill */}
+        <div className="flex flex-col items-center justify-between gap-6 border-b border-[var(--uc-color-6)] pb-6 md:flex-row">
+          {/* Lead Orbit Brand Logo */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2.5 rounded-[8px] bg-[var(--jdh-bg-card)] px-3.5 py-2">
-              <img
-                src="/lead-orbit-logo.jpg"
-                alt="Lead Orbit logo"
-                className="h-8 w-8 rounded-[4px] object-contain"
-              />
-              <span className="text-[16px] font-bold text-[var(--jdh-text-primary)]">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 shadow-[var(--jd-shadow-sm)] transition-colors hover:border-[var(--jd-bg-dc-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-bg-dc-primary)]"
+            >
+              <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--uc-color-8)]">
+                <img
+                  src="/lead-orbit-logo.jpg"
+                  alt="Lead Orbit logo"
+                  className="h-10 w-10 scale-125 object-contain"
+                />
+              </span>
+              <span className="text-[17px] font-bold tracking-tight text-[var(--jd-text-timer-countdown)]">
                 Lead Orbit
               </span>
-            </div>
-            <span className="hidden text-[13px] text-white/75 sm:inline">
+            </Link>
+            <span className="hidden text-[13px] font-medium text-[var(--jd-color-667281)] sm:inline">
               Lead Generation · Networking · Reselling · Referrals
             </span>
           </div>
 
           {/* Dynamic Social Media Links (managed from Admin Panel) */}
           {links.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {links.map((item) => (
                 <a
                   key={item.label}
@@ -119,7 +124,7 @@ export function SiteFooter() {
                   rel="noopener noreferrer"
                   aria-label={item.label}
                   title={item.label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--jdh-bg-card)] text-[var(--jdh-text-primary)] transition-transform hover:scale-105"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--jd-text-timer-countdown)] shadow-[var(--jd-shadow-sm)] transition-all hover:border-[var(--jd-bg-dc-primary)] hover:bg-[var(--jd-bg-dc-primary)] hover:text-[var(--uc-color-8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--jd-bg-dc-primary)]"
                 >
                   <SocialSvg name={item.icon} />
                 </a>
@@ -128,30 +133,30 @@ export function SiteFooter() {
           )}
         </div>
 
-        <div className="mt-5 flex flex-col items-center justify-between gap-3 text-[13px] text-white/80 sm:flex-row">
+        <div className="mt-5 flex flex-col items-center justify-between gap-3 text-[13px] text-[var(--jd-color-667281)] sm:flex-row">
           <p>
             © {new Date().getFullYear()} Lead Orbit. Developed by{" "}
             <a
               href="https://www.cypherswift.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white"
+              className="font-semibold text-[var(--jd-bg-dc-primary-hover)] underline decoration-[var(--jd-bg-dc-primary)]/40 underline-offset-4 transition-colors hover:text-[var(--uc-color-3)] hover:decoration-[var(--uc-color-3)]"
             >
               Cypher Swift InfoTech
             </a>
             . All Rights Reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-4 text-[12px] text-white/75">
-            <Link href="/services" className="hover:text-white">
+          <div className="flex flex-wrap items-center gap-4 text-[12px] font-medium text-[var(--jd-color-414e5a)]">
+            <Link href="/services" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Lead Generation
             </Link>
-            <Link href="/events" className="hover:text-white">
+            <Link href="/events" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Networking
             </Link>
-            <Link href="/resale" className="hover:text-white">
+            <Link href="/resale" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Reselling
             </Link>
-            <Link href="/refer" className="hover:text-white">
+            <Link href="/refer" className="transition-colors hover:text-[var(--jd-bg-dc-primary-hover)]">
               Referrals
             </Link>
           </div>
