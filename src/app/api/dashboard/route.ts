@@ -18,6 +18,7 @@ export async function GET() {
     myResaleEnquiries,
     createdReferrals,
     assignedReferrals,
+    myReviews,
   ] = await Promise.all([
     prisma.serviceListing.findMany({
       where: { ownerId: user.id },
@@ -89,6 +90,10 @@ export async function GET() {
       },
       orderBy: { createdAt: "desc" },
     }),
+    prisma.review.findMany({
+      where: { userId: user.id },
+      select: { listingId: true, rating: true, comment: true },
+    }),
   ]);
 
   return NextResponse.json({
@@ -102,5 +107,6 @@ export async function GET() {
     myResaleEnquiries,
     createdReferrals,
     assignedReferrals,
+    myReviews,
   });
 }

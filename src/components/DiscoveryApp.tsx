@@ -734,7 +734,11 @@ export function DiscoveryApp({
                             </span>
                             <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--jdh-accent-green)] px-2 py-0.5 text-[12px] font-bold text-[var(--jdh-bg-card)] shadow-sm">
                               {item.isVerified && <BadgeCheck className="h-3.5 w-3.5" />}
-                              {item.rating.toFixed(1)} ({item.reviewCount})
+                              {item.reviewCount > 0
+                                ? `${item.rating.toFixed(1)} (${item.reviewCount})`
+                                : item.isVerified
+                                  ? "Verified · New"
+                                  : "New"}
                             </span>
                           </div>
                           <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[12px] font-semibold text-white">

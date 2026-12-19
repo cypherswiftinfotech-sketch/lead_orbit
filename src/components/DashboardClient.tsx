@@ -137,6 +137,11 @@ interface DashboardData {
       note: string | null;
     }>;
   }>;
+  myReviews?: Array<{
+    listingId: string;
+    rating: number;
+    comment: string;
+  }>;
 }
 
 type DashTab = "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
@@ -153,6 +158,39 @@ export function DashboardClient({
   const [authOpen, setAuthOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reviewingListingId, setReviewingListingId] = useState<string | null>(null);
+  const [reviewRating, setReviewRating] = useState<number>(5);
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewSaving, setReviewSaving] = useState(false);
+
+  async function submitReview(listingId: string) {
+    setReviewSaving(true);
+    setError(null);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          listingId,
+          rating: reviewRating,
+          comment: reviewComment,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error ?? "Failed to submit review.");
+        return;
+      }
+      setFeedback("Thank you! Your verified booking review has been counted.");
+      setReviewingListingId(null);
+      setReviewComment("");
+      setReviewRating(5);
+      void loadDashboard();
+    } finally {
+      setReviewSaving(false);
+    }
+  }
 
   // Create form states
   const [listingForm, setListingForm] = useState({
@@ -497,24 +535,97 @@ export function DashboardClient({
                     </p>
                   ) : (
                     <div className="mt-3 space-y-3">
-                      {data.outgoingEnquiries.map((oe) => (
-                        <div
-                          key={oe.id}
-                          className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] p-4"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
-                              {oe.listing.companyName} — {oe.listing.title}
+                      {data.outgoingEnquiries.map((oe) => {
+                        const existingReview = data.myReviews?.find(
+                          (r) => r.listingId === oe.listing.id
+                        );
+                        const isReviewing = reviewingListingId === oe.listing.id;
+                        return (
+                          <div
+                            key={oe.id}
+                            className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] p-4"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                                {oe.listing.companyName} — {oe.listing.title}
+                              </p>
+                              <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                                {oe.status}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[13px] text-[var(--uc-color-2)]">
+                              {oe.requirement}
                             </p>
-                            <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
-                              {oe.status}
-                            </span>
+
+                            <div className="mt-3 border-t border-[var(--uc-color-7)] pt-2.5">
+                              {existingReview ? (
+                                <p className="text-[12px] font-semibold text-[var(--jd-bg-green)]">
+                                  Verified review submitted: {existingReview.rating}/5 ★
+                                  {existingReview.comment ? ` — "${existingReview.comment}"` : ""}
+                                </p>
+                              ) : isReviewing ? (
+                                <div className="space-y-2">
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-[12px] font-semibold text-[var(--uc-color-1)]">
+                                      Rating:
+                                    </span>
+                                    {[1, 2, 3, 4, 5].map((star) => (
+                                      <button
+                                        key={star}
+                                        type="button"
+                                        onClick={() => setReviewRating(star)}
+                                        className={`rounded-[4px] px-2.5 py-1 text-[12px] font-bold ${
+                                          reviewRating >= star
+                                            ? "bg-[var(--jd-bg-green)] text-white"
+                                            : "border border-[var(--uc-color-6)] text-[var(--uc-color-2)]"
+                                        }`}
+                                      >
+                                        {star} ★
+                                      </button>
+                                    ))}
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={reviewComment}
+                                    onChange={(e) => setReviewComment(e.target.value)}
+                                    placeholder="Share your experience with this service..."
+                                    className="w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] text-[var(--uc-color-1)]"
+                                  />
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      disabled={reviewSaving}
+                                      onClick={() => submitReview(oe.listing.id)}
+                                      className="rounded-[4px] bg-[var(--uc-color-3)] px-3 py-1.5 text-[12px] font-semibold text-white disabled:opacity-50"
+                                    >
+                                      {reviewSaving ? "Submitting..." : "Submit Review"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setReviewingListingId(null)}
+                                      className="text-[12px] font-semibold text-[var(--uc-color-4)] hover:underline"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReviewingListingId(oe.listing.id);
+                                    setReviewRating(5);
+                                    setReviewComment("");
+                                  }}
+                                  className="rounded-[4px] border border-[var(--uc-color-3)] bg-[var(--uc-color-8)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-light-blues)]"
+                                >
+                                  Rate & Review Service
+                                </button>
+                              )}
+                            </div>
                           </div>
-                          <p className="mt-1 text-[13px] text-[var(--uc-color-2)]">
-                            {oe.requirement}
-                          </p>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </section>
