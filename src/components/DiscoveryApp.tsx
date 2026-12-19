@@ -610,7 +610,7 @@ export function DiscoveryApp({
         {!shouldShowListings ? null : (
         <>
 
-        <div className="flex flex-col justify-between gap-4 border-b border-[var(--uc-color-7)] pb-4 md:flex-row md:items-center">
+        <div className="flex flex-col justify-between gap-4 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-4 py-3 shadow-[var(--jd-shadow-sm)] md:flex-row md:items-center">
           {/* Four equal parts + All (hidden when locked to one part) */}
           {!lockedPart ? (
             <div role="tablist" aria-label="Platform capabilities" className="flex flex-wrap gap-2">
@@ -629,9 +629,9 @@ export function DiscoveryApp({
                   aria-selected={part === t.id}
                   type="button"
                   onClick={() => setPart(t.id)}
-                  className={`rounded-[200px] px-4 py-1.5 text-[14px] font-semibold transition-colors ${
+                  className={`rounded-[200px] px-4 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
                     part === t.id
-                      ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
+                      ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-sm"
                       : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
                   }`}
                 >
@@ -640,29 +640,36 @@ export function DiscoveryApp({
               ))}
             </div>
           ) : (
-            <p className="text-[15px] font-semibold text-[var(--uc-color-1)]">
-              Showing {results.counts.total} result(s)
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="rounded-[200px] bg-[var(--jd-bg-light-blues)] px-3.5 py-1 text-[13px] font-bold text-[var(--jd-text-timer-countdown)]">
+                {results.counts.total} {results.counts.total === 1 ? "result" : "results"}
+              </span>
+              <span className="text-[13px] text-[var(--uc-color-4)]">
+                Ranked by relevance, proximity &amp; verified reviews
+              </span>
+            </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <span className="text-[13px] font-medium text-[var(--uc-color-4)]">
-              Audience:
+          <div className="flex items-center gap-2.5">
+            <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--uc-color-4)]">
+              Audience
             </span>
-            {(["ALL", "B2B", "B2C"] as AudienceFilter[]).map((aud) => (
-              <button
-                key={aud}
-                type="button"
-                onClick={() => setAudience(aud)}
-                className={`rounded-[4px] px-2.5 py-1 text-[12px] font-semibold transition-colors ${
-                  audience === aud
-                    ? "bg-[var(--jd-bg-dc-primary)] text-[var(--uc-color-8)]"
-                    : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
-                }`}
-              >
-                {aud === "ALL" ? "All" : aud}
-              </button>
-            ))}
+            <div className="inline-flex rounded-[200px] bg-[var(--uc-color-7)] p-1">
+              {(["ALL", "B2B", "B2C"] as AudienceFilter[]).map((aud) => (
+                <button
+                  key={aud}
+                  type="button"
+                  onClick={() => setAudience(aud)}
+                  className={`rounded-[200px] px-3.5 py-1 text-[12px] font-semibold transition-all duration-200 ${
+                    audience === aud
+                      ? "bg-[var(--uc-color-8)] text-[var(--jd-bg-dc-primary-hover)] shadow-sm"
+                      : "text-[var(--uc-color-2)] hover:text-[var(--uc-color-1)]"
+                  }`}
+                >
+                  {aud === "ALL" ? "All" : aud}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
