@@ -1003,20 +1003,9 @@ export function AdminClient({
                             </p>
                           </td>
                           <td className="px-4 py-3">
-                            <select
-                              aria-label={`Status for ${e.senderName}`}
-                              value={e.status}
-                              onChange={(ev) =>
-                                void updateStatus("ENQUIRY_STATUS", e.id, ev.target.value)
-                              }
-                              className="rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2 py-1 text-[12px] font-semibold"
-                            >
-                              <option value="NEW">NEW</option>
-                              <option value="CONTACTED">CONTACTED</option>
-                              <option value="QUALIFIED">QUALIFIED</option>
-                              <option value="CLOSED_WON">CLOSED WON</option>
-                              <option value="CLOSED_LOST">CLOSED LOST</option>
-                            </select>
+                            <span className="inline-block rounded-[200px] bg-[var(--jd-bg-light-blues)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--jd-text-timer-countdown)]">
+                              {e.status.replace("_", " ")}
+                            </span>
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
@@ -1232,20 +1221,9 @@ export function AdminClient({
                             {r.hops.length} hop(s)
                           </td>
                           <td className="px-4 py-3">
-                            <select
-                              aria-label={`Referral status for ${r.title}`}
-                              value={r.status}
-                              onChange={(ev) =>
-                                void updateStatus("REFERRAL_STATUS", r.id, ev.target.value)
-                              }
-                              className="rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2 py-1 text-[12px] font-semibold"
-                            >
-                              <option value="OPEN">OPEN</option>
-                              <option value="PASSED_ON">PASSED ON</option>
-                              <option value="ACCEPTED">ACCEPTED</option>
-                              <option value="WORKED_OUT">WORKED OUT</option>
-                              <option value="REWARDED">REWARDED</option>
-                            </select>
+                            <span className="inline-block rounded-[200px] bg-[var(--jd-bg-blog-card-3)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--uc-color-3)]">
+                              {r.status.replace("_", " ")}
+                            </span>
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
