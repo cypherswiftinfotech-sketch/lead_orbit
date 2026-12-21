@@ -3,50 +3,44 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
-  }
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    }
 
-  const [
-    myListings,
-    incomingEnquiries,
-    outgoingEnquiries,
-    organizedEvents,
-    myRegistrations,
-    myResaleOffers,
-    myResaleEnquiries,
-    createdReferrals,
-    assignedReferrals,
-    myReviews,
-  ] = await Promise.all([
-    prisma.serviceListing.findMany({
+    // Run sequentially so we never exhaust Supabase session pooler connections
+    const myListings = await prisma.serviceListing.findMany({
       where: { ownerId: user.id },
       include: { _count: { select: { enquiries: true } } },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.enquiry.findMany({
+    });
+
+    const incomingEnquiries = await prisma.enquiry.findMany({
       where: { listing: { ownerId: user.id } },
       include: {
         listing: { select: { id: true, title: true } },
         updates: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.enquiry.findMany({
+    });
+
+    const outgoingEnquiries = await prisma.enquiry.findMany({
       where: { senderId: user.id },
       include: {
         listing: { select: { id: true, title: true, companyName: true, city: true } },
         updates: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.event.findMany({
+    });
+
+    const organizedEvents = await prisma.event.findMany({
       where: { organizerId: user.id },
       include: { _count: { select: { registrations: true } } },
       orderBy: { startAt: "asc" },
-    }),
-    prisma.eventRegistration.findMany({
+    });
+
+    const myRegistrations = await prisma.eventRegistration.findMany({
       where: { userId: user.id },
       include: {
         event: {
@@ -63,54 +57,65 @@ export async function GET() {
         },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.resaleOffer.findMany({
+    });
+
+    const myResaleOffers = await prisma.resaleOffer.findMany({
       where: { resellerId: user.id },
       include: {
         enquiries: { orderBy: { createdAt: "desc" } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.resaleEnquiry.findMany({
+    });
+
+    const myResaleEnquiries = await prisma.resaleEnquiry.findMany({
       where: { buyerId: user.id },
       include: {
         offer: { select: { id: true, title: true, makerName: true, priceLabel: true } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.referral.findMany({
+    });
+
+    const createdReferrals = await prisma.referral.findMany({
       where: { creatorId: user.id },
       include: {
         assignee: { select: { id: true, name: true, email: true } },
         hops: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.referral.findMany({
+    });
+
+    const assignedReferrals = await prisma.referral.findMany({
       where: { assigneeId: user.id },
       include: {
         creator: { select: { id: true, name: true, email: true } },
         hops: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
-    }),
-    prisma.review.findMany({
+    });
+
+    const myReviews = await prisma.review.findMany({
       where: { userId: user.id },
       select: { listingId: true, rating: true, comment: true },
-    }),
-  ]);
+    });
 
-  return NextResponse.json({
-    user,
-    myListings,
-    incomingEnquiries,
-    outgoingEnquiries,
-    organizedEvents,
-    myRegistrations,
-    myResaleOffers,
-    myResaleEnquiries,
-    createdReferrals,
-    assignedReferrals,
-    myReviews,
-  });
+    return NextResponse.json({
+      user,
+      myListings,
+      incomingEnquiries,
+      outgoingEnquiries,
+      organizedEvents,
+      myRegistrations,
+      myResaleOffers,
+      myResaleEnquiries,
+      createdReferrals,
+      assignedReferrals,
+      myReviews,
+    });
+  } catch (err) {
+    console.error("Dashboard GET error:", err);
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Could not load dashboard data." },
+      { status: 500 }
+    );
+  }
 }

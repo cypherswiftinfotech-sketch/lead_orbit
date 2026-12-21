@@ -586,8 +586,21 @@ export function DashboardClient({
             </button>
           </div>
         ) : isSeeker ? (
-          loading || !data ? (
+          loading ? (
             <div className="mt-6 h-48 animate-pulse rounded-[8px] bg-[var(--jd-bg-shimmer-highlight)]" />
+          ) : !data ? (
+            <div className="mt-6 rounded-[10px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-6 text-center">
+              <p className="text-[14px] font-semibold text-[var(--color-error)]">
+                {error ?? "Could not load dashboard data."}
+              </p>
+              <button
+                type="button"
+                onClick={() => void loadDashboard()}
+                className="mt-3 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-8)]"
+              >
+                Retry
+              </button>
+            </div>
           ) : (
             <div className="space-y-6">
               {/* Seeker Profile Card */}
@@ -905,8 +918,21 @@ export function DashboardClient({
               </div>
             )}
 
-            {loading || !data ? (
+            {loading ? (
               <div className="mt-6 h-48 animate-pulse rounded-[10px] bg-[var(--jdh-surface-muted)]" />
+            ) : !data ? (
+              <div className="mt-6 rounded-[10px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-6 text-center">
+                <p className="text-[14px] font-semibold text-[var(--color-error)]">
+                  {error ?? "Could not load dashboard data."}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void loadDashboard()}
+                  className="mt-3 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-8)]"
+                >
+                  Retry
+                </button>
+              </div>
             ) : (
               <>
                 {/* Module-specific KPI Summary Strip */}
