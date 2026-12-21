@@ -222,14 +222,9 @@ export function DiscoveryApp({
     setUser(null);
   }
 
-  const hasActiveSearch =
-    Boolean(query.trim()) ||
-    Boolean(location.trim()) ||
-    market !== "ALL" ||
-    audience !== "ALL" ||
-    showAllOnHome;
-
-  const shouldShowListings = Boolean(lockedPart || lockedSector || hasActiveSearch);
+  const shouldShowListings = Boolean(
+    lockedPart || lockedSector || showAllOnHome || query.trim()
+  );
 
   function renderSectorIcon(slug: string) {
     return (
