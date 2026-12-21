@@ -835,7 +835,7 @@ export function AdminClient({
             {/* Tab Tables */}
             <div className="mt-5 overflow-x-auto rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[var(--jd-shadow-sm)]">
               {tab === "USERS" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Name & Email</th>
@@ -923,7 +923,7 @@ export function AdminClient({
               )}
 
               {tab === "LISTINGS" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Business & Service</th>
@@ -1005,7 +1005,7 @@ export function AdminClient({
               )}
 
               {tab === "BOOKINGS" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Type & Preferred Date</th>
@@ -1086,7 +1086,7 @@ export function AdminClient({
               )}
 
               {tab === "TRANSACTIONS" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Ticket Code</th>
@@ -1165,7 +1165,7 @@ export function AdminClient({
               )}
 
               {tab === "RESELLING" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Offer & Maker</th>
@@ -1234,7 +1234,7 @@ export function AdminClient({
               )}
 
               {tab === "REFERRALS" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Requirement</th>
@@ -1304,7 +1304,7 @@ export function AdminClient({
               )}
 
               {tab === "EMAILS" && (
-                <table className="w-full text-left text-[13px]">
+                <table className="min-w-[680px] w-full text-left text-[13px]">
                   <thead className="bg-[var(--jd-bg-light-blues)] text-[12px] font-semibold text-[var(--uc-color-2)]">
                     <tr>
                       <th className="px-4 py-3">Recipient</th>
@@ -1694,7 +1694,7 @@ export function AdminClient({
           aria-label="Record details inspector"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
         >
-          <div className="font-uc w-full max-w-lg rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-6 shadow-lg">
+          <div className="font-uc max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 shadow-lg sm:p-6">
             <div className="flex items-start justify-between gap-4 border-b border-[var(--uc-color-7)] pb-3">
               <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
                 {inspected.kind === "USER" && `User: ${inspected.item.name}`}

@@ -869,7 +869,7 @@ export function DashboardClient({
                       setFeedback(null);
                       setError(null);
                     }}
-                    className={`flex items-center gap-2 rounded-[7px] px-4 py-2 text-[14px] font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[12px] font-semibold transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-[14px] ${
                       active
                         ? t.activeClass
                         : "text-[var(--jdh-text-body)] hover:bg-[var(--jdh-surface-muted)] hover:text-[var(--jdh-text-primary)]"
@@ -1512,7 +1512,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             required
                             placeholder="Segment (e.g. Real Estate)"
@@ -1534,7 +1534,7 @@ export function DashboardClient({
                             <option value="B2C">B2C only</option>
                           </select>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <select
                             aria-label="Country"
                             value={listingForm.market}
@@ -1577,7 +1577,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             placeholder="Contact phone (e.g. +91 98...)"
                             value={listingForm.contactPhone}
@@ -1624,7 +1624,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             placeholder="State / Region"
                             value={listingForm.state}
@@ -1658,7 +1658,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             placeholder="Business hours (e.g. Mon–Sat 9–7)"
                             value={listingForm.businessHours}
@@ -1729,7 +1729,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <select
                             value={eventForm.mode}
                             onChange={(e) =>
@@ -1756,7 +1756,7 @@ export function DashboardClient({
                             ))}
                           </select>
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             required
                             placeholder="City"
@@ -1794,7 +1794,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             required
                             type="number"
@@ -1896,7 +1896,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <select
                             value={resaleForm.offerType}
                             onChange={(e) =>
@@ -2020,7 +2020,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             required
                             placeholder="Segment"
@@ -2054,7 +2054,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <select
                             value={referralForm.rewardType}
                             onChange={(e) =>
@@ -2104,7 +2104,7 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
                             placeholder="Initial recipient name (optional)"
                             value={referralForm.recipientName}

@@ -56,6 +56,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
 import { SiteFooter } from "./SiteFooter";
+import { MobileBottomNav } from "./MobileBottomNav";
 
 export type PartTab = "ALL" | "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
 type MarketFilter = string;
@@ -459,7 +460,7 @@ export function DiscoveryApp({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--uc-color-8)]">
+    <div className="min-h-screen bg-[var(--uc-color-8)] pb-16 sm:pb-0">
       {/* Header — Justdial discovery navigation */}
       <header className="font-jd sticky top-0 z-30 border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -480,12 +481,12 @@ export function DiscoveryApp({
             </span>
           </div>
 
-          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-2 sm:gap-3">
             <select
               aria-label="Filter by country"
               value={market}
               onChange={(e) => setMarket(e.target.value)}
-              className="rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-2.5 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)]"
+              className="max-w-[135px] truncate rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-2.5 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] sm:max-w-none"
             >
               <option value="ALL">All countries</option>
               {COUNTRIES.map((c) => (
@@ -807,11 +808,11 @@ export function DiscoveryApp({
       <div className="bg-[var(--jdh-bg-page)]">
       <main className="font-jdh mx-auto max-w-7xl px-4 py-8 sm:px-6">
         {!lockedPart && !lockedSector && (
-          <div className="mb-8 rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-6 sm:p-8">
+          <div className="mb-8 rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4 sm:p-8">
             <h2 className="text-[18px] font-bold text-[var(--jdh-text-primary)]">
               Explore categories & sections
             </h2>
-            <div className="mt-6 grid grid-cols-3 gap-x-4 gap-y-7 sm:grid-cols-5 lg:grid-cols-10">
+            <div className="mt-5 grid grid-cols-3 gap-x-3 gap-y-5 sm:mt-6 sm:grid-cols-5 sm:gap-x-4 sm:gap-y-7 lg:grid-cols-10">
               {categoryTiles.map((cat) => (
                 <Link
                   key={cat.id}
@@ -1409,6 +1410,8 @@ export function DiscoveryApp({
           </Link>
         ))}
       </nav>
+
+      <MobileBottomNav activePart={lockedPart ?? "LEAD_GEN"} />
     </div>
   );
 }

@@ -160,7 +160,7 @@ export function ActionModal({
       aria-labelledby="action-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
     >
-      <div className="font-uc w-full max-w-lg rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-6 shadow-lg">
+      <div className="font-uc max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 shadow-lg sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2

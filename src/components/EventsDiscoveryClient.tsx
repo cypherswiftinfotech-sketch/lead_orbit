@@ -18,6 +18,7 @@ import { detectLiveLocation } from "@/lib/geolocation";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
 import { SiteFooter } from "./SiteFooter";
+import { MobileBottomNav } from "./MobileBottomNav";
 
 interface EventCategoryConfig {
   name: string;
@@ -186,7 +187,7 @@ export function EventsDiscoveryClient({
   }
 
   return (
-    <div className="font-bms min-h-screen bg-[var(--bms-bg)] text-[var(--bms-text-primary)]">
+    <div className="font-bms min-h-screen bg-[var(--bms-bg)] pb-16 text-[var(--bms-text-primary)] sm:pb-0">
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-black/10 bg-[var(--bms-white)] shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -216,7 +217,7 @@ export function EventsDiscoveryClient({
                 aria-label="Filter events by country"
                 value={market}
                 onChange={(e) => setMarket(e.target.value)}
-                className="bg-transparent py-1.5 pl-1.5 pr-2 text-[13px] font-semibold text-[var(--bms-text-primary)] focus:outline-none"
+                className="max-w-[125px] truncate bg-transparent py-1.5 pl-1.5 pr-2 text-[13px] font-semibold text-[var(--bms-text-primary)] focus:outline-none sm:max-w-none"
               >
                 <option value="ALL">All countries</option>
                 {COUNTRIES.map((c) => (
@@ -394,11 +395,11 @@ export function EventsDiscoveryClient({
                     className="absolute inset-0"
                     style={{ background: cat.gradient }}
                   />
-                  <div className="absolute inset-x-0 top-0 p-4 text-[var(--bms-white)]">
-                    <p className="text-[20px] font-bold uppercase leading-[24px] tracking-tight drop-shadow-sm">
+                  <div className="absolute inset-x-0 top-0 p-3 text-[var(--bms-white)] sm:p-4">
+                    <p className="text-[15px] font-bold uppercase leading-[19px] tracking-tight drop-shadow-sm sm:text-[20px] sm:leading-[24px]">
                       {cat.name}
                     </p>
-                    <p className="mt-1 text-[14px] font-medium opacity-95">
+                    <p className="mt-1 text-[12px] font-medium opacity-95 sm:text-[14px]">
                       {cat.count} {cat.count === 1 ? "Event" : "Events"}
                     </p>
                   </div>
@@ -567,6 +568,7 @@ export function EventsDiscoveryClient({
         }}
       />
       <SiteFooter />
+      <MobileBottomNav activePart="NETWORKING" />
     </div>
   );
 }

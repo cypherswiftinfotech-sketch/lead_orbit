@@ -98,7 +98,7 @@ export function AuthModal({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[3px] transition-opacity duration-200"
     >
-      <div className="font-uc w-full max-w-md overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-2xl transition-all duration-200">
+      <div className="font-uc max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-2xl transition-all duration-200">
         {/* Soft Brand Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] px-6 py-5">
           <div className="flex items-start gap-3">
