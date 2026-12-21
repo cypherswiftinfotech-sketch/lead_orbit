@@ -854,10 +854,14 @@ export function DiscoveryApp({
         {!shouldShowListings ? null : (
         <>
 
-        <div className="flex flex-col justify-between gap-4 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-4 py-3 shadow-[var(--jd-shadow-sm)] md:flex-row md:items-center">
+        <div className="space-y-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-4 py-3.5 shadow-[var(--jd-shadow-sm)]">
           {/* Four equal parts + All (hidden when locked to one part) */}
-          {!lockedPart ? (
-            <div role="tablist" aria-label="Platform capabilities" className="flex flex-wrap gap-2">
+          {!lockedPart && (
+            <div
+              role="tablist"
+              aria-label="Platform capabilities"
+              className="flex flex-wrap gap-2 border-b border-[var(--uc-color-7)] pb-3"
+            >
               {(
                 [
                   { id: "ALL", label: `All (${results.counts.total})` },
@@ -873,7 +877,7 @@ export function DiscoveryApp({
                   aria-selected={part === t.id}
                   type="button"
                   onClick={() => setPart(t.id)}
-                  className={`rounded-[200px] px-4 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
+                  className={`rounded-[200px] px-3.5 py-1.5 text-[13px] font-semibold transition-all duration-200 ${
                     part === t.id
                       ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-sm"
                       : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
@@ -883,7 +887,9 @@ export function DiscoveryApp({
                 </button>
               ))}
             </div>
-          ) : (
+          )}
+
+          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="rounded-[200px] bg-[var(--jd-bg-light-blues)] px-3.5 py-1 text-[13px] font-bold text-[var(--jd-text-timer-countdown)]">
                 {results.counts.total} {results.counts.total === 1 ? "result" : "results"}
@@ -892,49 +898,49 @@ export function DiscoveryApp({
                 Ranked by relevance, proximity &amp; verified reviews
               </span>
             </div>
-          )}
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--uc-color-4)]">
-                Rank by
-              </span>
-              <select
-                aria-label="Rank results by requirement priority"
-                value={priority}
-                onChange={(e) => {
-                  const next = e.target.value as "BALANCED" | "NEAR_ME" | "TOP_RATED" | "FASTEST";
-                  setPriority(next);
-                  void runSearch({ pr: next });
-                }}
-                className="rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-3 py-1 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)] focus:border-[var(--uc-color-3)] focus:outline-none"
-              >
-                <option value="BALANCED">Best Match (GMB Balanced)</option>
-                <option value="NEAR_ME">Closest Location</option>
-                <option value="TOP_RATED">Top Rated &amp; Verified</option>
-                <option value="FASTEST">Fastest Response</option>
-              </select>
-            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+                  Rank by
+                </span>
+                <select
+                  aria-label="Rank results by requirement priority"
+                  value={priority}
+                  onChange={(e) => {
+                    const next = e.target.value as "BALANCED" | "NEAR_ME" | "TOP_RATED" | "FASTEST";
+                    setPriority(next);
+                    void runSearch({ pr: next });
+                  }}
+                  className="rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-3 py-1.5 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)] focus:border-[var(--uc-color-3)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-color-5)]/40"
+                >
+                  <option value="BALANCED">Best Match (GMB Balanced)</option>
+                  <option value="NEAR_ME">Closest Location</option>
+                  <option value="TOP_RATED">Top Rated &amp; Verified</option>
+                  <option value="FASTEST">Fastest Response</option>
+                </select>
+              </div>
 
-            <div className="flex items-center gap-2.5">
-              <span className="text-[12px] font-semibold uppercase tracking-wide text-[var(--uc-color-4)]">
-                Audience
-              </span>
-              <div className="inline-flex rounded-[200px] bg-[var(--uc-color-7)] p-1">
-                {(["ALL", "B2B", "B2C"] as AudienceFilter[]).map((aud) => (
-                  <button
-                    key={aud}
-                    type="button"
-                    onClick={() => setAudience(aud)}
-                    className={`rounded-[200px] px-3.5 py-1 text-[12px] font-semibold transition-all duration-200 ${
-                      audience === aud
-                        ? "bg-[var(--uc-color-8)] text-[var(--jd-bg-dc-primary-hover)] shadow-sm"
-                        : "text-[var(--uc-color-2)] hover:text-[var(--uc-color-1)]"
-                    }`}
-                  >
-                    {aud === "ALL" ? "All" : aud}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+                  Audience
+                </span>
+                <div className="inline-flex rounded-[200px] bg-[var(--uc-color-7)] p-1">
+                  {(["ALL", "B2B", "B2C"] as AudienceFilter[]).map((aud) => (
+                    <button
+                      key={aud}
+                      type="button"
+                      onClick={() => setAudience(aud)}
+                      className={`rounded-[200px] px-3 py-1 text-[12px] font-semibold transition-all duration-200 ${
+                        audience === aud
+                          ? "bg-[var(--uc-color-8)] text-[var(--jd-bg-dc-primary-hover)] shadow-sm"
+                          : "text-[var(--uc-color-2)] hover:text-[var(--uc-color-1)]"
+                      }`}
+                    >
+                      {aud === "ALL" ? "All" : aud}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
