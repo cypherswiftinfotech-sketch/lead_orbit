@@ -37,6 +37,10 @@ export async function POST(request: Request) {
     typeof body?.imageUrl === "string" && body.imageUrl.trim().length > 0
       ? body.imageUrl.trim()
       : "/categories/lead-generation.jpg";
+  const heroImageUrl =
+    typeof body?.heroImageUrl === "string" && body.heroImageUrl.trim().length > 0
+      ? body.heroImageUrl.trim()
+      : null;
   const sortOrder = Number.isFinite(Number(body?.sortOrder)) ? Number(body.sortOrder) : 10;
 
   if (!name || !slug) {
@@ -60,6 +64,7 @@ export async function POST(request: Request) {
       audience,
       href,
       imageUrl,
+      heroImageUrl,
       kind,
       sortOrder,
     },
@@ -106,6 +111,10 @@ export async function PUT(request: Request) {
     typeof body?.imageUrl === "string" && body.imageUrl.trim().length > 0
       ? body.imageUrl.trim()
       : existing.imageUrl;
+  const heroImageUrl =
+    typeof body?.heroImageUrl === "string"
+      ? body.heroImageUrl.trim() || null
+      : existing.heroImageUrl;
   const sortOrder = Number.isFinite(Number(body?.sortOrder))
     ? Number(body.sortOrder)
     : existing.sortOrder;
@@ -120,6 +129,7 @@ export async function PUT(request: Request) {
       kind,
       href,
       imageUrl,
+      heroImageUrl,
       sortOrder,
     },
   });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -81,6 +81,25 @@ export function EventsDiscoveryClient({
   const [market, setMarket] = useState(initialUser?.market || "ALL");
   const selectedCategory = lockedCategory ?? null;
   const [loading, setLoading] = useState(false);
+  const [eventsHeroUrl, setEventsHeroUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/categories")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!active || !Array.isArray(json?.categories)) return;
+        const match = json.categories.find(
+          (c: { slug?: string; heroImageUrl?: string | null }) =>
+            c.slug === "networking-events"
+        );
+        if (match?.heroImageUrl) setEventsHeroUrl(match.heroImageUrl);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<ActiveAction>(null);
@@ -293,7 +312,9 @@ export function EventsDiscoveryClient({
                   src={
                     EVENT_CATEGORIES.find(
                       (c) => c.name.toLowerCase() === (lockedCategory ?? "").toLowerCase()
-                    )?.image ?? "/events/tech-summit.jpg"
+                    )?.image ??
+                    eventsHeroUrl ??
+                    "/events/tech-summit.jpg"
                   }
                   alt={lockedCategory ?? "Networking Events & Summits"}
                   className="h-full w-full object-cover"

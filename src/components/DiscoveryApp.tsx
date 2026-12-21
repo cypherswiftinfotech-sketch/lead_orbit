@@ -37,6 +37,7 @@ interface DynamicCategoryTile {
   name: string;
   href: string;
   imageUrl: string;
+  heroImageUrl?: string | null;
 }
 
 const INITIAL_CATEGORY_TILES: DynamicCategoryTile[] = [
@@ -723,15 +724,32 @@ export function DiscoveryApp({
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
                     src={
-                      lockedSector
-                        ? getListingCardImage(lockedSector.name)
-                        : lockedPart === "RESELLING"
-                          ? "/cards/reselling.jpg"
-                          : lockedPart === "REFER"
-                            ? "/cards/referrals.jpg"
+                      (() => {
+                        const activeHeroSlug = lockedSector
+                          ? lockedSector.slug
+                          : lockedPart === "LEAD_GEN"
+                            ? "lead-generation"
                             : lockedPart === "NETWORKING"
-                              ? "/events/tech-summit.jpg"
-                              : "/cards/it-software.jpg"
+                              ? "networking-events"
+                              : lockedPart === "RESELLING"
+                                ? "reselling"
+                                : lockedPart === "REFER"
+                                  ? "referrals"
+                                  : null;
+                        const customHero = activeHeroSlug
+                          ? categoryTiles.find((c) => c.slug === activeHeroSlug)?.heroImageUrl
+                          : null;
+                        if (customHero) return customHero;
+                        return lockedSector
+                          ? getListingCardImage(lockedSector.name)
+                          : lockedPart === "RESELLING"
+                            ? "/cards/reselling.jpg"
+                            : lockedPart === "REFER"
+                              ? "/cards/referrals.jpg"
+                              : lockedPart === "NETWORKING"
+                                ? "/events/tech-summit.jpg"
+                                : "/cards/it-software.jpg";
+                      })()
                     }
                     alt={lockedSector?.name ?? lockedPart ?? "Lead Orbit Marketplace"}
                     className="h-full w-full object-cover"

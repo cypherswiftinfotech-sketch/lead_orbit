@@ -9,6 +9,7 @@ export interface CategoryDTO {
   audience: string;
   href: string;
   imageUrl: string;
+  heroImageUrl?: string | null;
   kind: string;
   sortOrder: number;
 }
@@ -132,6 +133,7 @@ export async function getAllCategories(): Promise<CategoryDTO[]> {
       audience: true,
       href: true,
       imageUrl: true,
+      heroImageUrl: true,
       kind: true,
       sortOrder: true,
     },

@@ -13,8 +13,8 @@ export async function POST(req: Request) {
     const dataUrl = typeof body?.dataUrl === "string" ? body.dataUrl.trim() : "";
     const rawFolder = typeof body?.folder === "string" ? body.folder.trim() : "lead-orbit/services";
     const folder =
-      rawFolder === "lead-orbit/categories" && user.isAdmin
-        ? "lead-orbit/categories"
+      (rawFolder === "lead-orbit/categories" || rawFolder === "lead-orbit/heroes") && user.isAdmin
+        ? rawFolder
         : rawFolder === "lead-orbit/kyc"
           ? "lead-orbit/kyc"
           : "lead-orbit/services";

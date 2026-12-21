@@ -209,6 +209,7 @@ interface AdminCategoryRow {
   audience: string;
   href: string;
   imageUrl: string;
+  heroImageUrl?: string | null;
   kind: string;
   sortOrder: number;
 }
@@ -259,6 +260,7 @@ export function AdminClient({
     kind: "SECTION" | "SECTOR";
     href: string;
     imageUrl: string;
+    heroImageUrl: string;
     sortOrder: number;
   }>({
     id: null,
@@ -270,6 +272,7 @@ export function AdminClient({
     kind: "SECTOR",
     href: "",
     imageUrl: "",
+    heroImageUrl: "",
     sortOrder: 10,
   });
 
@@ -363,6 +366,51 @@ export function AdminClient({
     reader.readAsDataURL(file);
   }
 
+  async function handleHeroImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCatMsg("Uploading hero image to Cloudinary...");
+    setError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const targetW = 800;
+        const targetH = 450;
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const scale = Math.max(targetW / img.width, targetH / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (targetW - w) / 2, (targetH - h) / 2, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        try {
+          const upRes = await fetch("/api/upload", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dataUrl, folder: "lead-orbit/heroes" }),
+          });
+          const upJson = await upRes.json();
+          if (upRes.ok && upJson?.url) {
+            setCatForm((prev) => ({ ...prev, heroImageUrl: upJson.url }));
+            setCatMsg("Hero image uploaded to Cloudinary! Click Save/Update to apply.");
+          } else {
+            setError(upJson?.error ?? "Cloudinary hero upload failed.");
+            setCatMsg(null);
+          }
+        } catch {
+          setError("Failed to upload hero image.");
+          setCatMsg(null);
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
   function resetCatForm() {
     setCatForm({
       id: null,
@@ -374,6 +422,7 @@ export function AdminClient({
       kind: "SECTOR",
       href: "",
       imageUrl: "",
+      heroImageUrl: "",
       sortOrder: categories.length + 1,
     });
   }
@@ -1532,6 +1581,40 @@ export function AdminClient({
                       </div>
                     </div>
 
+                    <div>
+                      <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                        Hero Section Image (16:9 banner for module/sector page)
+                      </label>
+                      <div className="mt-1 flex items-center gap-3">
+                        <div className="flex h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)]">
+                          {catForm.heroImageUrl ? (
+                            <img
+                              src={catForm.heroImageUrl}
+                              alt="Hero preview"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-[11px] text-[var(--uc-color-4)]">Default</span>
+                          )}
+                        </div>
+                        <div className="flex-1 space-y-1.5">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleHeroImageUpload}
+                            className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--uc-color-8)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                          />
+                          <input
+                            type="text"
+                            value={catForm.heroImageUrl}
+                            onChange={(e) => setCatForm({ ...catForm, heroImageUrl: e.target.value })}
+                            placeholder="/cards/...jpg or https://... (leave blank for default)"
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px] text-[var(--uc-color-1)]"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
                     {catMsg && (
                       <div className="rounded-[4px] border border-[var(--uc-color-5)] bg-[var(--uc-color-8)] px-3 py-2 text-[13px] font-semibold text-[var(--jd-bg-green)]">
                         {catMsg}
@@ -1610,6 +1693,7 @@ export function AdminClient({
                                   kind: cat.kind === "SECTION" ? "SECTION" : "SECTOR",
                                   href: cat.href,
                                   imageUrl: cat.imageUrl,
+                                  heroImageUrl: cat.heroImageUrl ?? "",
                                   sortOrder: cat.sortOrder,
                                 });
                               }}
