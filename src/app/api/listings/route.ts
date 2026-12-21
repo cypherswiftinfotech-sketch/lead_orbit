@@ -7,6 +7,10 @@ import { computeProfileCompleteness } from "@/lib/gmb-ranking";
 export async function GET() {
   await ensureSeeded();
   const listings = await prisma.serviceListing.findMany({
+    where: {
+      isVerified: true,
+      owner: { verificationStatus: "VERIFIED" },
+    },
     include: {
       owner: { select: { id: true, name: true, companyName: true } },
       _count: { select: { enquiries: true } },
@@ -28,6 +32,15 @@ export async function POST(req: Request) {
     if (user.role === "SEEKER") {
       return NextResponse.json(
         { error: "Only Service Provider accounts can publish business listings." },
+        { status: 403 }
+      );
+    }
+    if (user.verificationStatus !== "VERIFIED" && !user.isAdmin) {
+      return NextResponse.json(
+        {
+          error:
+            "Your account must be verified by an administrator before you can publish a service listing. Please complete your Profile & Verification details first.",
+        },
         { status: 403 }
       );
     }

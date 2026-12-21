@@ -87,7 +87,12 @@ export async function GET(req: Request) {
     const rawListings =
       part === "ALL" || part === "LEAD_GEN"
         ? await prisma.serviceListing.findMany({
-            where: { ...marketFilter, ...audienceFilter },
+            where: {
+              ...marketFilter,
+              ...audienceFilter,
+              isVerified: true,
+              owner: { verificationStatus: "VERIFIED" },
+            },
             include: {
               owner: { select: { id: true, name: true, companyName: true } },
               _count: { select: { enquiries: true } },

@@ -8,37 +8,47 @@ export async function loadInitialDiscoveryData(opts?: {
   const part = opts?.part;
   const sectorName = opts?.sectorName;
 
-  const [listings, events, resales, referrals] = await Promise.all([
+  const listings =
     !part || part === "LEAD_GEN"
-      ? prisma.serviceListing.findMany({
-          where: sectorName ? { segment: sectorName } : undefined,
+      ? await prisma.serviceListing.findMany({
+          where: {
+            isVerified: true,
+            owner: { verificationStatus: "VERIFIED" },
+            ...(sectorName ? { segment: sectorName } : {}),
+          },
           include: {
             owner: { select: { id: true, name: true, companyName: true } },
             _count: { select: { enquiries: true } },
           },
           orderBy: { createdAt: "desc" },
         })
-      : Promise.resolve([]),
+      : [];
+
+  const events =
     !part || (part === "NETWORKING" && !sectorName)
-      ? prisma.event.findMany({
+      ? await prisma.event.findMany({
           include: {
             organizer: { select: { id: true, name: true, companyName: true } },
             _count: { select: { registrations: true } },
           },
           orderBy: { startAt: "asc" },
         })
-      : Promise.resolve([]),
+      : [];
+
+  const resales =
     !part || (part === "RESELLING" && !sectorName)
-      ? prisma.resaleOffer.findMany({
+      ? await prisma.resaleOffer.findMany({
           include: {
             reseller: { select: { id: true, name: true, companyName: true } },
             _count: { select: { enquiries: true } },
           },
           orderBy: { createdAt: "desc" },
         })
-      : Promise.resolve([]),
+      : [];
+
+  const referrals =
     !part || part === "REFER"
-      ? prisma.referral.findMany({
+      ? await prisma.referral.findMany({
           where: sectorName ? { segment: sectorName } : undefined,
           include: {
             creator: { select: { id: true, name: true, companyName: true } },
@@ -47,8 +57,7 @@ export async function loadInitialDiscoveryData(opts?: {
           },
           orderBy: { createdAt: "desc" },
         })
-      : Promise.resolve([]),
-  ]);
+      : [];
 
   return {
     listings: JSON.parse(JSON.stringify(listings)),

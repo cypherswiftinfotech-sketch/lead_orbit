@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Briefcase,
   Calendar,
   CheckCircle2,
@@ -1458,7 +1459,29 @@ export function DashboardClient({
                     </div>
                     <div className="p-5">
 
-                    {tab === "LEAD_GEN" && (() => {
+                    {tab === "LEAD_GEN" && user.verificationStatus !== "VERIFIED" && !user.isAdmin && (
+                      <div className="rounded-[10px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] p-5 text-center">
+                        <p className="text-[15px] font-bold text-[var(--jd-text-timer-countdown)]">
+                          Admin Account Verification Required
+                        </p>
+                        <p className="mt-1.5 text-[13px] leading-[20px] text-[var(--jd-color-414e5a)]">
+                          Before publishing services or appearing to customers, your account and background verification document must be approved by an administrator.
+                          {user.verificationStatus === "PENDING"
+                            ? " Your submission is currently under Admin review."
+                            : " Please complete your Profile & Verification details first."}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setTab("PROFILE")}
+                          className="mt-4 inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[13px] font-bold text-[var(--uc-color-8)] hover:opacity-95"
+                        >
+                          <span>Go to Profile &amp; Verification</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+
+                    {tab === "LEAD_GEN" && (user.verificationStatus === "VERIFIED" || user.isAdmin) && (() => {
                       const liveRank = computeProfileCompleteness({
                         ...listingForm,
                         yearsInBusiness: listingForm.yearsInBusiness
