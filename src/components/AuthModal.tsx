@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, X } from "lucide-react";
+import { Eye, EyeOff, LocateFixed, Lock, Mail, ShieldCheck, X } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
+import { detectLiveLocation } from "@/lib/geolocation";
 
 interface AuthModalProps {
   open: boolean;
@@ -29,6 +30,7 @@ export function AuthModal({
   const [city, setCity] = useState("");
   const [role, setRole] = useState<"PROVIDER" | "SEEKER">(defaultRole);
   const [loading, setLoading] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -252,9 +254,36 @@ export function AuthModal({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
-                    Primary city
-                  </label>
+                  <div className="flex items-center justify-between">
+                    <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
+                      Primary city
+                    </label>
+                    <button
+                      type="button"
+                      disabled={locating}
+                      onClick={async () => {
+                        setLocating(true);
+                        setError(null);
+                        try {
+                          const detected = await detectLiveLocation();
+                          setCity(detected.city);
+                          if (detected.countryCode) setMarket(detected.countryCode);
+                        } catch (err) {
+                          setError(
+                            err instanceof Error
+                              ? err.message
+                              : "Could not detect live location."
+                          );
+                        } finally {
+                          setLocating(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--uc-color-3)] hover:underline disabled:opacity-50"
+                    >
+                      <LocateFixed className="h-3 w-3" />
+                      <span>{locating ? "Detecting..." : "Use live location"}</span>
+                    </button>
+                  </div>
                   <input
                     type="text"
                     required

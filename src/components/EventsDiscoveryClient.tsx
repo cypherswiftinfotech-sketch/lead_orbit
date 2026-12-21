@@ -7,12 +7,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Calendar,
+  LocateFixed,
   MapPin,
   Search,
   Users,
 } from "lucide-react";
 import type { EventItem, UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
+import { detectLiveLocation } from "@/lib/geolocation";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
 import { SiteFooter } from "./SiteFooter";
@@ -73,7 +75,8 @@ export function EventsDiscoveryClient({
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [events, setEvents] = useState<EventItem[]>(initialEvents);
   const [query, setQuery] = useState("");
-  const [location, setLocation] = useState("");
+  const [location, setLocation] = useState(initialUser?.city || "");
+  const [locating, setLocating] = useState(false);
   const [market, setMarket] = useState(initialUser?.market || "ALL");
   const selectedCategory = lockedCategory ?? null;
   const [loading, setLoading] = useState(false);
@@ -318,7 +321,7 @@ export function EventsDiscoveryClient({
               />
             </div>
 
-            <div className="flex items-center gap-2 rounded-[8px] bg-[var(--bms-white)] px-3 py-2 md:w-64">
+            <div className="flex items-center gap-2 rounded-[8px] bg-[var(--bms-white)] px-3 py-2 md:w-72">
               <MapPin className="h-5 w-5 shrink-0 text-[var(--bms-text-secondary)]" />
               <input
                 type="text"
@@ -328,6 +331,27 @@ export function EventsDiscoveryClient({
                 placeholder="City (e.g. Bengaluru, Austin)"
                 className="w-full bg-transparent text-[16px] text-[var(--bms-text-primary)] placeholder:text-[var(--bms-text-secondary)] focus:outline-none"
               />
+              <button
+                type="button"
+                onClick={async () => {
+                  setLocating(true);
+                  try {
+                    const detected = await detectLiveLocation();
+                    setLocation(detected.city);
+                    if (detected.countryCode) setMarket(detected.countryCode);
+                  } catch {
+                    // ignore permission denied silently
+                  } finally {
+                    setLocating(false);
+                  }
+                }}
+                disabled={locating}
+                title="Use my live location"
+                className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-black/10 bg-[var(--bms-bg)] px-2 py-1 text-[11px] font-semibold text-[var(--bms-accent)] hover:border-[var(--bms-accent)] disabled:opacity-50"
+              >
+                <LocateFixed className="h-3.5 w-3.5" />
+                <span>{locating ? "..." : "Live"}</span>
+              </button>
             </div>
 
             <button
@@ -525,6 +549,7 @@ export function EventsDiscoveryClient({
         onSuccess={(loggedInUser) => {
           setUser(loggedInUser);
           setMarket(loggedInUser.market || "ALL");
+          setLocation(loggedInUser.city || "");
           if (pendingAction) {
             setActiveAction(pendingAction);
             setPendingAction(null);

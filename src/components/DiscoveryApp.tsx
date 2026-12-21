@@ -15,6 +15,7 @@ import {
   Globe,
   Home,
   LayoutGrid,
+  LocateFixed,
   MapPin,
   Megaphone,
   Package,
@@ -28,6 +29,7 @@ import type {
   UserProfile,
 } from "@/types/domain";
 import { SECTORS, type SectorMeta } from "@/lib/sectors";
+import { detectLiveLocation } from "@/lib/geolocation";
 
 interface DynamicCategoryTile {
   id: string;
@@ -78,7 +80,8 @@ export function DiscoveryApp({
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [results, setResults] = useState<SearchResponse>(initialResults);
   const [query, setQuery] = useState("");
-  const [location, setLocation] = useState("");
+  const [location, setLocation] = useState(initialUser?.city || "");
+  const [locating, setLocating] = useState(false);
   const [part, setPart] = useState<PartTab>(lockedPart ?? "ALL");
   const [market, setMarket] = useState<MarketFilter>(initialUser?.market || "ALL");
   const [audience, setAudience] = useState<AudienceFilter>("ALL");
@@ -88,10 +91,13 @@ export function DiscoveryApp({
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (initialUser?.market && (lockedPart || lockedSector)) {
-      void runSearch({ m: initialUser.market });
+    if ((initialUser?.market || initialUser?.city) && (lockedPart || lockedSector)) {
+      void runSearch({
+        m: initialUser.market || "ALL",
+        loc: initialUser.city || "",
+      });
     }
-    // Only apply initial profile market filter once on mount
+    // Only apply initial profile market/city filter once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -165,6 +171,26 @@ export function DiscoveryApp({
     }
     void runSearch();
   }, [part, market, audience]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function handleUseLiveLocation() {
+    setLocating(true);
+    setError(null);
+    try {
+      const detected = await detectLiveLocation();
+      setLocation(detected.city);
+      const nextMarket = detected.countryCode || market;
+      if (detected.countryCode) setMarket(detected.countryCode);
+      void runSearch({ loc: detected.city, m: nextMarket });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Location permission denied. Please enter your city manually."
+      );
+    } finally {
+      setLocating(false);
+    }
+  }
 
   function handleActionClick(action: ActiveAction) {
     if (!user) {
@@ -731,7 +757,7 @@ export function DiscoveryApp({
                 />
               </div>
 
-              <div className="flex items-center gap-2 md:w-64">
+              <div className="flex items-center gap-2 md:w-80">
                 <MapPin className="h-5 w-5 shrink-0 text-[var(--jd-color-667281)]" />
                 <input
                   type="text"
@@ -741,6 +767,29 @@ export function DiscoveryApp({
                   placeholder="City (e.g. Pune, Mumbai, Austin)"
                   className="w-full bg-transparent text-[15px] text-[var(--uc-color-1)] placeholder:text-[var(--jd-color-dadce0)] focus:outline-none"
                 />
+                {location && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLocation("");
+                      void runSearch({ loc: "" });
+                    }}
+                    title="Clear city"
+                    className="shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-bold text-[var(--uc-color-4)] hover:bg-[var(--jd-bg-hover)] hover:text-[var(--uc-color-1)]"
+                  >
+                    ✕
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleUseLiveLocation()}
+                  disabled={locating}
+                  title="Use my live location"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-2 py-1 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)] transition-colors hover:border-[var(--jd-bg-dc-primary)] disabled:opacity-50"
+                >
+                  <LocateFixed className="h-3.5 w-3.5 text-[var(--jd-bg-dc-primary)]" />
+                  <span>{locating ? "..." : "Live"}</span>
+                </button>
               </div>
 
               <button
@@ -1290,14 +1339,16 @@ export function DiscoveryApp({
         onSuccess={(loggedInUser) => {
           setUser(loggedInUser);
           const profileMarket = loggedInUser.market || "ALL";
+          const profileCity = loggedInUser.city || "";
           setMarket(profileMarket);
+          setLocation(profileCity);
           if (authIntent === "PROVIDER_FLOW") {
             setAuthIntent("DEFAULT");
             router.push("/dashboard");
             return;
           }
           if (shouldShowListings) {
-            void runSearch({ m: profileMarket });
+            void runSearch({ m: profileMarket, loc: profileCity });
           }
           if (pendingAction) {
             setActiveAction(pendingAction);
