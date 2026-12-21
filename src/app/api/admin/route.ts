@@ -224,6 +224,18 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ listing: updated });
     }
 
+    if (kind === "TOGGLE_FEATURED") {
+      const listing = await prisma.serviceListing.findUnique({ where: { id } });
+      if (!listing) {
+        return NextResponse.json({ error: "Listing not found." }, { status: 404 });
+      }
+      const updated = await prisma.serviceListing.update({
+        where: { id },
+        data: { isFeatured: !listing.isFeatured },
+      });
+      return NextResponse.json({ listing: updated });
+    }
+
     if (kind === "ENQUIRY_STATUS") {
       const updated = await prisma.enquiry.update({
         where: { id },

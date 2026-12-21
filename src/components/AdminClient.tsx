@@ -70,6 +70,8 @@ interface AdminListingRow {
   contactEmail: string | null;
   website: string | null;
   isVerified: boolean;
+  isFeatured?: boolean;
+  viewCount?: number;
   rating: number;
   reviewCount: number;
   owner: { id: string; name: string; email: string; companyName: string | null };
@@ -498,6 +500,15 @@ export function AdminClient({
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ kind: "TOGGLE_VERIFIED", id }),
+    });
+    if (res.ok) void loadAdmin();
+  }
+
+  async function toggleFeatured(id: string) {
+    const res = await fetch("/api/admin", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "TOGGLE_FEATURED", id }),
     });
     if (res.ok) void loadAdmin();
   }
@@ -979,7 +990,7 @@ export function AdminClient({
                       <th className="px-4 py-3">Segment / Audience</th>
                       <th className="px-4 py-3">Location</th>
                       <th className="px-4 py-3">Contact</th>
-                      <th className="px-4 py-3">Verified</th>
+                      <th className="px-4 py-3">Verified &amp; Spotlight</th>
                       <th className="px-4 py-3">Actions</th>
                     </tr>
                   </thead>
@@ -998,7 +1009,7 @@ export function AdminClient({
                           <td className="px-4 py-3">
                             <p className="font-bold text-[var(--uc-color-1)]">{l.title}</p>
                             <p className="text-[12px] text-[var(--uc-color-4)]">
-                              {l.companyName} · {l._count.enquiries} enquiries
+                              {l.companyName} · {l._count.enquiries} enquiries · {l.viewCount ?? 0} views
                             </p>
                           </td>
                           <td className="px-4 py-3 text-[var(--uc-color-2)]">
@@ -1012,18 +1023,31 @@ export function AdminClient({
                             <p>{l.contactEmail ?? l.owner.email}</p>
                           </td>
                           <td className="px-4 py-3">
-                            <button
-                              type="button"
-                              onClick={() => void toggleVerified(l.id)}
-                              className={`inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold ${
-                                l.isVerified
-                                  ? "bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-green)]"
-                                  : "bg-[var(--jd-bg-hover)] text-[var(--uc-color-4)]"
-                              }`}
-                            >
-                              <BadgeCheck className="h-3.5 w-3.5" />
-                              {l.isVerified ? "Verified" : "Unverified"}
-                            </button>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => void toggleVerified(l.id)}
+                                className={`inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold ${
+                                  l.isVerified
+                                    ? "bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-green)]"
+                                    : "bg-[var(--jd-bg-hover)] text-[var(--uc-color-4)]"
+                                }`}
+                              >
+                                <BadgeCheck className="h-3.5 w-3.5" />
+                                {l.isVerified ? "Verified" : "Unverified"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void toggleFeatured(l.id)}
+                                className={`inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[11px] font-semibold ${
+                                  l.isFeatured
+                                    ? "bg-[#FFF4EF] text-[var(--jdh-accent-orange)]"
+                                    : "bg-[var(--jd-bg-hover)] text-[var(--uc-color-4)]"
+                                }`}
+                              >
+                                {l.isFeatured ? "★ Featured" : "☆ Feature"}
+                              </button>
+                            </div>
                           </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">

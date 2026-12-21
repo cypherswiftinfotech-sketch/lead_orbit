@@ -35,6 +35,8 @@ interface DashboardData {
     city: string;
     priceRange: string;
     imageUrl?: string | null;
+    isFeatured?: boolean;
+    viewCount?: number;
     _count: { enquiries: number };
   }>;
   incomingEnquiries: Array<{
@@ -1197,15 +1199,31 @@ export function DashboardClient({
                                   )}
                                 </div>
                                 <div className="min-w-0">
-                                  <span className="block truncate font-semibold text-[var(--uc-color-1)]">
-                                    {l.title}
-                                  </span>
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="block truncate font-semibold text-[var(--uc-color-1)]">
+                                      {l.title}
+                                    </span>
+                                    {l.isFeatured && (
+                                      <span className="rounded-[200px] bg-[var(--jdh-accent-orange)] px-2 py-0.5 text-[10px] font-bold text-white">
+                                        Featured
+                                      </span>
+                                    )}
+                                  </div>
                                   <span className="block truncate text-[12px] text-[var(--uc-color-4)]">
-                                    {l.city} ({l.market}) · {l.segment}
+                                    {l.city} ({l.market}) · {l.segment} ·{" "}
+                                    <strong className="text-[var(--jdh-accent-blue-dark)]">
+                                      {l.viewCount ?? 0} views
+                                    </strong>
                                   </span>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2.5">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                  href={`/business/${l.id}`}
+                                  className="rounded-[4px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)]/50 px-2.5 py-1 text-[11px] font-semibold text-[var(--jdh-accent-blue-dark)] hover:bg-[var(--jdh-surface-blue)]"
+                                >
+                                  Public page →
+                                </Link>
                                 <label className="cursor-pointer rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1 text-[11px] font-semibold text-[var(--uc-color-1)] hover:border-[var(--uc-color-3)]">
                                   {l.imageUrl ? "Change photo" : "Upload photo"}
                                   <input

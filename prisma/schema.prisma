@@ -65,6 +65,8 @@ model ServiceListing {
   website      String?
   imageUrl     String?
   isVerified   Boolean  @default(true)
+  isFeatured   Boolean  @default(false)
+  viewCount    Int      @default(0)
   rating       Float    @default(0)
   reviewCount  Int      @default(0)
   createdAt    DateTime @default(now())

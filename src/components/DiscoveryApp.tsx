@@ -84,6 +84,7 @@ export function DiscoveryApp({
   const [results, setResults] = useState<SearchResponse>(initialResults);
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState(initialUser?.city || "");
+  const [area, setArea] = useState("");
   const [locating, setLocating] = useState(false);
   const [part, setPart] = useState<PartTab>(lockedPart ?? "ALL");
   const [market, setMarket] = useState<MarketFilter>(initialUser?.market || "ALL");
@@ -129,6 +130,7 @@ export function DiscoveryApp({
     async (opts?: {
       q?: string;
       loc?: string;
+      ar?: string;
       p?: PartTab;
       m?: MarketFilter;
       a?: AudienceFilter;
@@ -136,6 +138,7 @@ export function DiscoveryApp({
     }) => {
       const qVal = opts?.q ?? query;
       const locVal = opts?.loc ?? location;
+      const arVal = opts?.ar ?? area;
       const pVal = opts?.p ?? part;
       const mVal = opts?.m ?? market;
       const aVal = opts?.a ?? audience;
@@ -147,6 +150,7 @@ export function DiscoveryApp({
         const params = new URLSearchParams();
         if (qVal.trim()) params.set("q", qVal.trim());
         if (locVal.trim()) params.set("location", locVal.trim());
+        if (arVal.trim()) params.set("area", arVal.trim());
         params.set("part", lockedPart ?? pVal);
         params.set("market", mVal);
         params.set("audience", aVal);
@@ -163,8 +167,21 @@ export function DiscoveryApp({
         setLoading(false);
       }
     },
-    [query, location, part, market, audience, priority, lockedPart, lockedSector]
+    [query, location, area, part, market, audience, priority, lockedPart, lockedSector]
   );
+
+  const availableAreas = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const l of results.listings) {
+      if (l.serviceAreas) {
+        for (const a of l.serviceAreas.split(",")) {
+          const trimmed = a.trim();
+          if (trimmed) set.add(trimmed);
+        }
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [results.listings]);
 
   const didMount = React.useRef(false);
   useEffect(() => {
@@ -949,6 +966,31 @@ export function DiscoveryApp({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              {(availableAreas.length > 0 || area) && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+                    Area
+                  </span>
+                  <select
+                    aria-label="Filter by neighborhood or area"
+                    value={area}
+                    onChange={(e) => {
+                      const nextArea = e.target.value;
+                      setArea(nextArea);
+                      void runSearch({ ar: nextArea });
+                    }}
+                    className="rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-3 py-1.5 text-[12px] font-semibold text-[var(--jd-text-timer-countdown)] focus:border-[var(--uc-color-3)] focus:outline-none focus:ring-2 focus:ring-[var(--uc-color-5)]/40"
+                  >
+                    <option value="">All areas in {location || "city"}</option>
+                    {availableAreas.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
                   Rank by
@@ -1029,7 +1071,8 @@ export function DiscoveryApp({
                 setPart("ALL");
                 setMarket("ALL");
                 setAudience("ALL");
-                void runSearch({ q: "", loc: "", p: "ALL", m: "ALL", a: "ALL" });
+                setArea("");
+                void runSearch({ q: "", loc: "", ar: "", p: "ALL", m: "ALL", a: "ALL" });
               }}
               className="mt-4 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)]"
             >
@@ -1038,6 +1081,64 @@ export function DiscoveryApp({
           </div>
         ) : (
           <div className="font-jdh mt-6 space-y-10">
+            {/* Featured Spotlight (Display Classified) */}
+            {results.listings.some((l) => l.isFeatured) && (
+              <section
+                aria-labelledby="section-featured-spotlight"
+                className="rounded-[12px] border border-[var(--jdh-accent-orange)]/35 bg-gradient-to-r from-[#FFF7F3] via-[var(--jdh-bg-card)] to-[#F4F8FF] p-5 shadow-xs"
+              >
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-[200px] bg-[var(--jdh-accent-orange)] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      <Sparkles className="h-3 w-3" />
+                      Display Classified
+                    </span>
+                    <h2
+                      id="section-featured-spotlight"
+                      className="text-[17px] font-bold text-[var(--jdh-text-primary)]"
+                    >
+                      Featured Partners &amp; Spotlight Businesses
+                    </h2>
+                  </div>
+                  <span className="text-[12px] font-medium text-[var(--jdh-text-secondary)]">
+                    Admin-verified spotlight listings
+                  </span>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {results.listings
+                    .filter((l) => l.isFeatured)
+                    .slice(0, 3)
+                    .map((item) => (
+                      <Link
+                        key={`featured-${item.id}`}
+                        href={`/business/${item.id}`}
+                        className="group flex items-center gap-3.5 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-3.5 transition-all hover:border-[var(--jdh-accent-orange)] hover:shadow-sm"
+                      >
+                        <img
+                          src={getListingCardImage(item.segment, item.imageUrl)}
+                          alt={item.companyName}
+                          className="h-16 w-20 shrink-0 rounded-[8px] object-cover"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate text-[14px] font-bold text-[var(--jdh-text-primary)] group-hover:text-[var(--jdh-accent-blue-dark)]">
+                              {item.companyName}
+                            </span>
+                            <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[var(--jdh-accent-green)]" />
+                          </div>
+                          <p className="truncate text-[12px] font-medium text-[var(--jdh-text-body)]">
+                            {item.title}
+                          </p>
+                          <p className="mt-1 text-[11px] font-semibold text-[var(--jdh-accent-orange)]">
+                            {item.city} · {item.priceRange} →
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                </div>
+              </section>
+            )}
+
             {/* 1. Lead Generation — Justdial E-Commerce Trust-First Card */}
             {results.listings.length > 0 && (
               <section aria-labelledby="section-lead-gen">
@@ -1066,9 +1167,17 @@ export function DiscoveryApp({
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
                           <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                            <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)] shadow-sm">
-                              {item.segment} · {item.audience}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-[4px] bg-[var(--jdh-bg-card)]/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)] shadow-sm">
+                                {item.segment} · {item.audience}
+                              </span>
+                              {item.isFeatured && (
+                                <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--jdh-accent-orange)] px-2 py-1 text-[11px] font-bold text-white shadow-sm">
+                                  <Sparkles className="h-3 w-3" />
+                                  Featured
+                                </span>
+                              )}
+                            </div>
                             <span className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--jdh-accent-green)] px-2 py-0.5 text-[12px] font-bold text-[var(--jdh-bg-card)] shadow-sm">
                               {item.isVerified && <BadgeCheck className="h-3.5 w-3.5" />}
                               {item.reviewCount > 0
@@ -1090,9 +1199,11 @@ export function DiscoveryApp({
                         </div>
 
                         <div className="p-5">
-                          <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)]">
-                            {item.title}
-                          </h3>
+                          <Link href={`/business/${item.id}`} className="group/title block">
+                            <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)] group-hover/title:text-[var(--jdh-accent-blue-dark)] group-hover/title:underline">
+                              {item.title}
+                            </h3>
+                          </Link>
                           <p className="mt-0.5 text-[14px] font-semibold text-[var(--jdh-accent-blue-dark)]">
                             {item.companyName}
                           </p>
@@ -1118,16 +1229,24 @@ export function DiscoveryApp({
                         <p className="text-[15px] font-bold text-[var(--jdh-text-primary)]">
                           {item.priceRange}
                         </p>
-                        <button
-                          type="button"
-                          onClick={() => handleActionClick({ type: "ENQUIRY", item })}
-                          className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
-                        >
-                          <span>
-                            {user ? "Book appointment / Connect" : "Sign in to book or call"}
-                          </span>
-                          <ArrowRight className="h-4 w-4" />
-                        </button>
+                        <div className="mt-3 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleActionClick({ type: "ENQUIRY", item })}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-3.5 py-2.5 text-[13px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
+                          >
+                            <span>
+                              {user ? "Book / Connect" : "Sign in to book"}
+                            </span>
+                            <ArrowRight className="h-4 w-4" />
+                          </button>
+                          <Link
+                            href={`/business/${item.id}`}
+                            className="shrink-0 rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] px-3 py-2.5 text-[13px] font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-muted)]"
+                          >
+                            View page
+                          </Link>
+                        </div>
                       </div>
                     </article>
                   ))}

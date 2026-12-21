@@ -41,6 +41,8 @@ export interface ServiceListingItem {
   website: string | null;
   imageUrl?: string | null;
   isVerified: boolean;
+  isFeatured?: boolean;
+  viewCount?: number;
   rating: number;
   reviewCount: number;
   _rankBreakdown?: {

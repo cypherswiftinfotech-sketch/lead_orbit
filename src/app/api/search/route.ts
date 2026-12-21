@@ -61,6 +61,7 @@ export async function GET(req: Request) {
     await ensureSeeded();
     const q = (searchParams.get("q") ?? "").trim().toLowerCase();
     const location = (searchParams.get("location") ?? "").trim().toLowerCase();
+    const area = (searchParams.get("area") ?? "").trim().toLowerCase();
     const market = (searchParams.get("market") ?? "ALL").toUpperCase();
     const part = (searchParams.get("part") ?? "ALL").toUpperCase();
     const audience = (searchParams.get("audience") ?? "ALL").toUpperCase();
@@ -152,12 +153,21 @@ export async function GET(req: Request) {
           _rankBreakdown: rank ?? undefined,
         };
       })
-      .filter(
-        (item) =>
-          item._score >= 0 &&
-          (!sector || item.segment.toLowerCase() === sector)
-      )
-      .sort((a, b) => b._score - a._score);
+      .filter((item) => {
+        if (item._score < 0) return false;
+        if (sector && item.segment.toLowerCase() !== sector) return false;
+        if (area) {
+          const areaHaystack = `${item.serviceAreas ?? ""} ${item.address ?? ""} ${item.postalCode ?? ""} ${item.city}`.toLowerCase();
+          if (!areaHaystack.includes(area)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (Boolean(b.isFeatured) !== Boolean(a.isFeatured)) {
+          return b.isFeatured ? 1 : -1;
+        }
+        return b._score - a._score;
+      });
 
     const events = rawEvents
       .map((item) => ({

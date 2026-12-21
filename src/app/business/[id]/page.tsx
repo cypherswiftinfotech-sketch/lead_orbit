@@ -1,0 +1,96 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { BusinessProfileClient } from "@/components/BusinessProfileClient";
+
+async function BusinessProfileLoader({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await connection();
+  const { id } = await params;
+
+  const [user, existing] = await Promise.all([
+    getCurrentUser(),
+    prisma.serviceListing.findUnique({
+      where: { id },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            companyName: true,
+            verificationStatus: true,
+          },
+        },
+        _count: { select: { enquiries: true } },
+        reviews: {
+          include: { user: { select: { name: true } } },
+          orderBy: { createdAt: "desc" },
+          take: 25,
+        },
+      },
+    }),
+  ]);
+
+  if (!existing) {
+    notFound();
+  }
+
+  const isPubliclyVisible =
+    existing.isVerified && existing.owner.verificationStatus === "VERIFIED";
+  const canPreview =
+    isPubliclyVisible || user?.id === existing.ownerId || Boolean(user?.isAdmin);
+
+  if (!canPreview) {
+    notFound();
+  }
+
+  // Increment profile view counter when visited
+  const updated = await prisma.serviceListing.update({
+    where: { id },
+    data: { viewCount: { increment: 1 } },
+    select: { viewCount: true },
+  });
+
+  const serializedListing = JSON.parse(
+    JSON.stringify({
+      ...existing,
+      viewCount: updated.viewCount,
+    })
+  );
+  const serializedReviews = JSON.parse(JSON.stringify(existing.reviews));
+  const serializedUser = user ? JSON.parse(JSON.stringify(user)) : null;
+
+  return (
+    <BusinessProfileClient
+      listing={serializedListing}
+      reviews={serializedReviews}
+      initialUser={serializedUser}
+    />
+  );
+}
+
+export default function BusinessProfilePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[var(--jdh-bg-page)] p-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <div className="h-72 animate-pulse rounded-[12px] bg-[var(--jdh-surface-muted)]" />
+            <div className="h-48 animate-pulse rounded-[10px] bg-[var(--jdh-surface-muted)]" />
+          </div>
+        </div>
+      }
+    >
+      <BusinessProfileLoader params={params} />
+    </Suspense>
+  );
+}

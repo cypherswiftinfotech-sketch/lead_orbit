@@ -20,7 +20,7 @@ export async function loadInitialDiscoveryData(opts?: {
             owner: { select: { id: true, name: true, companyName: true } },
             _count: { select: { enquiries: true } },
           },
-          orderBy: { createdAt: "desc" },
+          orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
         })
       : [];
 
