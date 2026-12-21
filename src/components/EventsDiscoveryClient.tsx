@@ -287,17 +287,32 @@ export function EventsDiscoveryClient({
               </p>
             </div>
 
-            <div className="hidden shrink-0 items-center gap-3 rounded-[10px] border border-black/10 bg-[var(--bms-white)] px-5 py-4 shadow-xs md:flex">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFF0F2] text-[var(--bms-accent)]">
-                <Users className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-[20px] font-bold leading-[24px] text-[var(--bms-text-primary)]">
-                  {filteredEvents.length} Live {filteredEvents.length === 1 ? "Event" : "Events"}
-                </p>
-                <p className="text-[12px] font-medium text-[var(--bms-text-secondary)]">
-                  Instant in-platform ticket code
-                </p>
+            <div className="hidden w-80 shrink-0 overflow-hidden rounded-[12px] border border-black/10 bg-[var(--bms-white)] shadow-md md:block lg:w-96">
+              <div className="relative h-44 w-full overflow-hidden">
+                <img
+                  src={
+                    EVENT_CATEGORIES.find(
+                      (c) => c.name.toLowerCase() === (lockedCategory ?? "").toLowerCase()
+                    )?.image ?? "/events/tech-summit.jpg"
+                  }
+                  alt={lockedCategory ?? "Networking Events & Summits"}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                <div className="absolute left-3 top-3">
+                  <span className="inline-flex items-center gap-1 rounded-[20px] bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[var(--bms-accent)] shadow-xs">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {lockedCategory ?? "All Event Categories"}
+                  </span>
+                </div>
+                <div className="absolute inset-x-3 bottom-3 text-white">
+                  <p className="text-[20px] font-bold leading-[24px]">
+                    {filteredEvents.length} Live {filteredEvents.length === 1 ? "Event" : "Events"}
+                  </p>
+                  <p className="text-[12px] text-white/85">
+                    Instant in-platform ticket code
+                  </p>
+                </div>
               </div>
             </div>
           </div>

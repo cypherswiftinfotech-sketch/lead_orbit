@@ -721,17 +721,50 @@ export function DiscoveryApp({
                 </div>
               </div>
             ) : (
-              <div className="hidden shrink-0 items-center gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-4 py-3 shadow-xs md:flex">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary-hover)]">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-[18px] font-bold leading-[22px] text-[var(--jd-text-timer-countdown)]">
-                    {results.counts.total} Active {results.counts.total === 1 ? "Listing" : "Listings"}
-                  </p>
-                  <p className="text-[12px] text-[var(--uc-color-4)]">
-                    Verified booking reviews
-                  </p>
+              <div className="hidden w-80 shrink-0 overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-md md:block lg:w-96">
+                <div className="relative h-44 w-full overflow-hidden">
+                  <img
+                    src={
+                      lockedSector
+                        ? getListingCardImage(lockedSector.name)
+                        : lockedPart === "RESELLING"
+                          ? "/cards/reselling.jpg"
+                          : lockedPart === "REFER"
+                            ? "/cards/referrals.jpg"
+                            : lockedPart === "NETWORKING"
+                              ? "/events/tech-summit.jpg"
+                              : "/cards/it-software.jpg"
+                    }
+                    alt={lockedSector?.name ?? lockedPart ?? "Lead Orbit Marketplace"}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                  <div className="absolute left-3 top-3">
+                    <span className="inline-flex items-center gap-1 rounded-[200px] bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[var(--jd-text-timer-countdown)] shadow-xs">
+                      <BadgeCheck className="h-3.5 w-3.5 text-[var(--jd-bg-green)]" />
+                      {lockedSector
+                        ? lockedSector.name
+                        : lockedPart === "RESELLING"
+                          ? "Partner Reselling"
+                          : lockedPart === "REFER"
+                            ? "Multi-Hop Referrals"
+                            : "Verified Providers"}
+                    </span>
+                  </div>
+                  <div className="absolute inset-x-3 bottom-3 flex items-end justify-between text-white">
+                    <div>
+                      <p className="text-[20px] font-bold leading-[24px]">
+                        {results.counts.total} Active {results.counts.total === 1 ? "Listing" : "Listings"}
+                      </p>
+                      <p className="text-[12px] text-white/85">
+                        {lockedPart === "RESELLING"
+                          ? "Maker-attributed partner deals"
+                          : lockedPart === "REFER"
+                            ? "Tracked rewards & hop chains"
+                            : "GMB-ranked · Verified booking reviews"}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
