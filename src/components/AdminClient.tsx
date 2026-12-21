@@ -7,8 +7,13 @@ import {
   BadgeCheck,
   Briefcase,
   Calendar,
+  ChevronDown,
   Eye,
   GitBranch,
+  Globe,
+  LayoutGrid,
+  Mail,
+  Menu,
   Package,
   Receipt,
   Search,
@@ -217,6 +222,7 @@ export function AdminClient({
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [data, setData] = useState<AdminPayload | null>(null);
   const [tab, setTab] = useState<AdminTab>("USERS");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("");
   const [loading, setLoading] = useState(Boolean(initialUser?.isAdmin));
   const [error, setError] = useState<string | null>(null);
@@ -658,55 +664,138 @@ export function AdminClient({
               })}
             </div>
 
-            {/* Tabs + Search Filter Toolbar */}
-            <div className="mt-6 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-4 shadow-[var(--jd-shadow-sm)]">
-              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-                <div role="tablist" className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      { id: "USERS", label: `Users (${data.users.length})` },
-                      { id: "LISTINGS", label: `Businesses & Services (${data.listings.length})` },
-                      { id: "BOOKINGS", label: `Bookings & Leads (${data.enquiries.length})` },
-                      {
-                        id: "TRANSACTIONS",
-                        label: `Events & Tickets (${data.registrations.length})`,
-                      },
-                      { id: "RESELLING", label: `Reselling (${data.resales.length})` },
-                      { id: "REFERRALS", label: `Referrals (${data.referrals.length})` },
-                      { id: "EMAILS", label: `Email Logs (${data.notifications?.length ?? 0})` },
-                      { id: "CATEGORIES", label: `Categories (${categories.length})` },
-                      { id: "SOCIAL", label: "Footer & Social Links" },
-                    ] as { id: AdminTab; label: string }[]
-                  ).map((t) => (
-                    <button
-                      key={t.id}
-                      role="tab"
-                      aria-selected={tab === t.id}
-                      type="button"
-                      onClick={() => setTab(t.id)}
-                      className={`rounded-[200px] px-3.5 py-1.5 text-[12px] font-semibold transition-all duration-150 ${
-                        tab === t.id
-                          ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)] shadow-xs"
-                          : "border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] text-[var(--uc-color-2)] hover:border-[var(--uc-color-3)]/50 hover:bg-[var(--jd-bg-light-blues)]"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
+            {/* Menu + Active Section + Search Filter Toolbar */}
+            {(() => {
+              const menuGroups: Array<{
+                heading: string;
+                items: Array<{ id: AdminTab; label: string; count?: number; icon: React.ComponentType<{ className?: string }> }>;
+              }> = [
+                {
+                  heading: "Data & Operations",
+                  items: [
+                    { id: "USERS", label: "Users", count: data.users.length, icon: Users },
+                    { id: "LISTINGS", label: "Businesses & Services", count: data.listings.length, icon: Briefcase },
+                    { id: "BOOKINGS", label: "Bookings & Leads", count: data.enquiries.length, icon: Calendar },
+                    { id: "TRANSACTIONS", label: "Events & Tickets", count: data.registrations.length, icon: Receipt },
+                    { id: "RESELLING", label: "Reselling", count: data.resales.length, icon: Package },
+                    { id: "REFERRALS", label: "Referrals", count: data.referrals.length, icon: GitBranch },
+                    { id: "EMAILS", label: "Email Logs", count: data.notifications?.length ?? 0, icon: Mail },
+                  ],
+                },
+                {
+                  heading: "Platform Configuration",
+                  items: [
+                    { id: "CATEGORIES", label: "Categories & Subcategories", count: categories.length, icon: LayoutGrid },
+                    { id: "SOCIAL", label: "Footer & Social Links", icon: Globe },
+                  ],
+                },
+              ];
+              const allItems = menuGroups.flatMap((g) => g.items);
+              const activeItem = allItems.find((i) => i.id === tab) ?? allItems[0];
+              const ActiveIcon = activeItem.icon;
 
-                <div className="flex shrink-0 items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)]/60 px-3 py-2 focus-within:border-[var(--uc-color-3)] focus-within:bg-[var(--uc-color-8)] md:w-64">
-                  <Search className="h-4 w-4 text-[var(--uc-color-4)]" />
-                  <input
-                    type="text"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                    placeholder="Filter records..."
-                    className="w-full bg-transparent text-[13px] text-[var(--uc-color-1)] placeholder:text-[var(--uc-color-4)] focus:outline-none"
-                  />
+              return (
+                <div className="relative mt-6 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-4 shadow-[var(--jd-shadow-sm)]">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                    <div className="relative flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        aria-expanded={menuOpen}
+                        aria-haspopup="menu"
+                        onClick={() => setMenuOpen((prev) => !prev)}
+                        className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-8)] shadow-xs transition-all hover:opacity-95 active:scale-[0.99]"
+                      >
+                        <Menu className="h-4 w-4" />
+                        <span>Menu</span>
+                        <ChevronDown className={`h-4 w-4 transition-transform duration-150 ${menuOpen ? "rotate-180" : ""}`} />
+                      </button>
+
+                      <div className="flex items-center gap-2 rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] px-3.5 py-1.5">
+                        <ActiveIcon className="h-4 w-4 text-[var(--uc-color-3)]" />
+                        <span className="text-[13px] font-bold text-[var(--jd-text-timer-countdown)]">
+                          {activeItem.label}
+                        </span>
+                        {typeof activeItem.count === "number" && (
+                          <span className="rounded-[200px] bg-[var(--uc-color-8)] px-2 py-0.5 text-[11px] font-bold text-[var(--uc-color-3)]">
+                            {activeItem.count}
+                          </span>
+                        )}
+                      </div>
+
+                      {menuOpen && (
+                        <>
+                          <div
+                            className="fixed inset-0 z-30"
+                            onClick={() => setMenuOpen(false)}
+                            aria-hidden="true"
+                          />
+                          <div
+                            role="menu"
+                            aria-label="Admin sections menu"
+                            className="absolute left-0 top-12 z-40 w-72 overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-2 shadow-xl"
+                          >
+                            {menuGroups.map((group, gIdx) => (
+                              <div key={group.heading} className={gIdx > 0 ? "mt-2 border-t border-[var(--uc-color-7)] pt-2" : ""}>
+                                <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+                                  {group.heading}
+                                </p>
+                                <div className="space-y-0.5">
+                                  {group.items.map((item) => {
+                                    const ItemIcon = item.icon;
+                                    const isSelected = tab === item.id;
+                                    return (
+                                      <button
+                                        key={item.id}
+                                        role="menuitem"
+                                        type="button"
+                                        onClick={() => {
+                                          setTab(item.id);
+                                          setMenuOpen(false);
+                                        }}
+                                        className={`flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-[13px] font-semibold transition-colors ${
+                                          isSelected
+                                            ? "bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]"
+                                            : "text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+                                        }`}
+                                      >
+                                        <span className="flex items-center gap-2.5">
+                                          <ItemIcon className={`h-4 w-4 ${isSelected ? "text-[var(--uc-color-3)]" : "text-[var(--uc-color-4)]"}`} />
+                                          <span>{item.label}</span>
+                                        </span>
+                                        {typeof item.count === "number" && (
+                                          <span className={`rounded-[200px] px-2 py-0.5 text-[11px] font-bold ${
+                                            isSelected
+                                              ? "bg-[var(--uc-color-3)] text-[var(--uc-color-8)]"
+                                              : "bg-[var(--uc-color-7)] text-[var(--uc-color-2)]"
+                                          }`}>
+                                            {item.count}
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)]/60 px-3 py-2 focus-within:border-[var(--uc-color-3)] focus-within:bg-[var(--uc-color-8)] sm:w-64">
+                      <Search className="h-4 w-4 text-[var(--uc-color-4)]" />
+                      <input
+                        type="text"
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        placeholder="Filter records..."
+                        className="w-full bg-transparent text-[13px] text-[var(--uc-color-1)] placeholder:text-[var(--uc-color-4)] focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
 
             {/* Tab Tables */}
             <div className="mt-5 overflow-x-auto rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[var(--jd-shadow-sm)]">
