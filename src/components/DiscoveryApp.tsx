@@ -57,6 +57,7 @@ import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
 import { SiteFooter } from "./SiteFooter";
 import { MobileBottomNav } from "./MobileBottomNav";
+import { ExploreShowcaseSections } from "./ExploreShowcaseSections";
 
 export type PartTab = "ALL" | "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
 type MarketFilter = string;
@@ -421,7 +422,9 @@ export function DiscoveryApp({
           </div>
         </main>
 
-        <SiteFooter />
+        {!lockedPart && !lockedSector && <ExploreShowcaseSections />}
+
+      <SiteFooter />
 
         <AuthModal
           open={authOpen}
@@ -1355,6 +1358,8 @@ export function DiscoveryApp({
         )}
       </main>
       </div>
+
+      {!lockedPart && !lockedSector && <ExploreShowcaseSections />}
 
       <SiteFooter />
 
