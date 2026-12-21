@@ -7,6 +7,13 @@ export interface UserProfile {
   isAdmin?: boolean;
   market: string;
   city: string;
+  phone?: string | null;
+  address?: string | null;
+  bio?: string | null;
+  verificationDocType?: string | null;
+  verificationDocUrl?: string | null;
+  verificationStatus?: string;
+  verificationNote?: string | null;
 }
 
 export interface ServiceListingItem {

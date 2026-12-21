@@ -15,9 +15,16 @@ model User {
   companyName  String?
   role         String   @default("BOTH") // SEEKER | PROVIDER | BOTH
   isAdmin      Boolean  @default(false)
-  market       String   @default("IN")   // IN | US
-  city         String   @default("Mumbai")
-  createdAt    DateTime @default(now())
+  market              String   @default("IN")   // IN | US
+  city                String   @default("Mumbai")
+  phone               String?
+  address             String?
+  bio                 String?
+  verificationDocType String?
+  verificationDocUrl  String?
+  verificationStatus  String   @default("UNVERIFIED") // UNVERIFIED | PENDING | VERIFIED | REJECTED
+  verificationNote    String?
+  createdAt           DateTime @default(now())
 
   listings           ServiceListing[]
   sentEnquiries      Enquiry[]           @relation("EnquirySender")

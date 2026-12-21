@@ -15,7 +15,9 @@ export async function POST(req: Request) {
     const folder =
       rawFolder === "lead-orbit/categories" && user.isAdmin
         ? "lead-orbit/categories"
-        : "lead-orbit/services";
+        : rawFolder === "lead-orbit/kyc"
+          ? "lead-orbit/kyc"
+          : "lead-orbit/services";
 
     if (!dataUrl || !dataUrl.startsWith("data:image/")) {
       return NextResponse.json({ error: "Valid image data is required." }, { status: 400 });

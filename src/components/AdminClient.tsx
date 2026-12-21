@@ -34,6 +34,13 @@ interface AdminUserRow {
   isAdmin: boolean;
   market: string;
   city: string;
+  phone?: string | null;
+  address?: string | null;
+  bio?: string | null;
+  verificationDocType?: string | null;
+  verificationDocUrl?: string | null;
+  verificationStatus?: string;
+  verificationNote?: string | null;
   createdAt: string;
   _count: {
     listings: number;
@@ -228,6 +235,8 @@ export function AdminClient({
   const [error, setError] = useState<string | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [inspected, setInspected] = useState<InspectedItem>(null);
+  const [verifyNote, setVerifyNote] = useState("");
+  const [verifying, setVerifying] = useState(false);
   const [socialForm, setSocialForm] = useState({
     facebookUrl: "",
     instagramUrl: "",
@@ -442,6 +451,32 @@ export function AdminClient({
       body: JSON.stringify({ kind: "TOGGLE_VERIFIED", id }),
     });
     if (res.ok) void loadAdmin();
+  }
+
+  async function verifyUserAccount(
+    id: string,
+    verificationStatus: "VERIFIED" | "REJECTED"
+  ) {
+    setVerifying(true);
+    try {
+      const res = await fetch("/api/admin", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: "VERIFY_USER",
+          id,
+          verificationStatus,
+          verificationNote: verifyNote,
+        }),
+      });
+      if (res.ok) {
+        setVerifyNote("");
+        setInspected(null);
+        void loadAdmin();
+      }
+    } finally {
+      setVerifying(false);
+    }
   }
 
   async function updateStatus(kind: "ENQUIRY_STATUS" | "REFERRAL_STATUS", id: string, status: string) {
@@ -833,9 +868,24 @@ export function AdminClient({
                             {u.companyName ?? "—"}
                           </td>
                           <td className="px-4 py-3">
-                            <span className="rounded-[4px] bg-[var(--jd-bg-progress-track)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
-                              {u.role}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="rounded-[4px] bg-[var(--jd-bg-progress-track)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                                {u.role}
+                              </span>
+                              <span
+                                className={`rounded-[200px] px-2 py-0.5 text-[10px] font-bold ${
+                                  u.verificationStatus === "VERIFIED"
+                                    ? "bg-[#ECFDF3] text-[var(--jd-bg-green)]"
+                                    : u.verificationStatus === "PENDING"
+                                      ? "bg-[var(--jd-bg-light-blues)] text-[var(--jd-bg-dc-primary-hover)]"
+                                      : u.verificationStatus === "REJECTED"
+                                        ? "bg-[var(--color-error-bg)] text-[var(--color-error)]"
+                                        : "bg-[var(--uc-color-7)] text-[var(--uc-color-4)]"
+                                }`}
+                              >
+                                {u.verificationStatus ?? "UNVERIFIED"}
+                              </span>
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-[var(--uc-color-2)]">
                             {u.city} ({u.market})
@@ -1665,17 +1715,81 @@ export function AdminClient({
 
             <div className="mt-4 space-y-2 text-[14px] text-[var(--uc-color-2)]">
               {inspected.kind === "USER" && (
-                <>
-                  <p><strong>Email:</strong> {inspected.item.email}</p>
-                  <p><strong>Company:</strong> {inspected.item.companyName ?? "—"}</p>
-                  <p><strong>Role:</strong> {inspected.item.role} {inspected.item.isAdmin ? "(Admin)" : ""}</p>
-                  <p><strong>Market & City:</strong> {inspected.item.city} ({inspected.item.market})</p>
-                  <p><strong>Listings:</strong> {inspected.item._count.listings}</p>
-                  <p><strong>Enquiries sent:</strong> {inspected.item._count.sentEnquiries}</p>
-                  <p><strong>Events organized / tickets:</strong> {inspected.item._count.organizedEvents} / {inspected.item._count.eventRegistrations}</p>
-                  <p><strong>Resale offers:</strong> {inspected.item._count.resaleOffers}</p>
-                  <p><strong>Referrals created / assigned:</strong> {inspected.item._count.createdReferrals} / {inspected.item._count.assignedReferrals}</p>
-                </>
+                <div className="space-y-2.5">
+                  <div className="grid grid-cols-2 gap-2 text-[13px]">
+                    <p><strong>Email:</strong> {inspected.item.email}</p>
+                    <p><strong>Phone:</strong> {inspected.item.phone ?? "—"}</p>
+                    <p><strong>Company:</strong> {inspected.item.companyName ?? "—"}</p>
+                    <p><strong>Role:</strong> {inspected.item.role} {inspected.item.isAdmin ? "(Admin)" : ""}</p>
+                    <p><strong>Location:</strong> {inspected.item.city} ({inspected.item.market})</p>
+                    <p><strong>Verification:</strong> {inspected.item.verificationStatus ?? "UNVERIFIED"}</p>
+                  </div>
+                  {inspected.item.address && (
+                    <p className="text-[13px]"><strong>Address:</strong> {inspected.item.address}</p>
+                  )}
+                  {inspected.item.bio && (
+                    <p className="text-[13px]"><strong>Bio:</strong> {inspected.item.bio}</p>
+                  )}
+
+                  {/* Uploaded Verification Document Review */}
+                  <div className="mt-3 rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)] p-3.5">
+                    <p className="text-[12px] font-bold uppercase tracking-wide text-[var(--jd-text-timer-countdown)]">
+                      Background Verification Review
+                    </p>
+                    <p className="mt-1 text-[12px] text-[var(--uc-color-2)]">
+                      Document Type: <strong>{inspected.item.verificationDocType ?? "Not uploaded"}</strong>
+                    </p>
+                    {inspected.item.verificationDocUrl ? (
+                      <div className="mt-2 space-y-1.5">
+                        <img
+                          src={inspected.item.verificationDocUrl}
+                          alt="User verification document"
+                          className="max-h-40 rounded-[6px] border border-[var(--uc-color-6)] bg-white object-contain"
+                        />
+                        <a
+                          href={inspected.item.verificationDocUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-[12px] font-semibold text-[var(--uc-color-3)] underline"
+                        >
+                          Open full document in new tab
+                        </a>
+                      </div>
+                    ) : (
+                      <p className="mt-1 text-[12px] text-[var(--uc-color-4)]">
+                        No verification document uploaded yet.
+                      </p>
+                    )}
+
+                    <input
+                      type="text"
+                      value={verifyNote}
+                      onChange={(e) => setVerifyNote(e.target.value)}
+                      placeholder="Optional admin verification / rejection note..."
+                      className="mt-3 w-full rounded-[6px] border border-[var(--uc-color-6)] bg-white px-3 py-1.5 text-[12px] text-[var(--uc-color-1)]"
+                    />
+
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={verifying}
+                        onClick={() => void verifyUserAccount(inspected.item.id, "VERIFIED")}
+                        className="inline-flex items-center gap-1 rounded-[6px] bg-[var(--jd-bg-green)] px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-95 disabled:opacity-50"
+                      >
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        <span>{verifying ? "Saving..." : "Approve & Verify Account"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={verifying}
+                        onClick={() => void verifyUserAccount(inspected.item.id, "REJECTED")}
+                        className="rounded-[6px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3 py-1.5 text-[12px] font-bold text-[var(--color-error)] hover:opacity-90 disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
+                </div>
               )}
 
               {inspected.kind === "LISTING" && (

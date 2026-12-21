@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { getAllCategories } from "@/lib/categories";
+import { sendNotificationEmail } from "@/lib/mailer";
 
 export async function GET() {
   try {
@@ -27,6 +28,13 @@ export async function GET() {
         isAdmin: true,
         market: true,
         city: true,
+        phone: true,
+        address: true,
+        bio: true,
+        verificationDocType: true,
+        verificationDocUrl: true,
+        verificationStatus: true,
+        verificationNote: true,
         createdAt: true,
         _count: {
           select: {
@@ -165,6 +173,44 @@ export async function PATCH(req: Request) {
     const body = await req.json();
     const kind = String(body.kind ?? "");
     const id = String(body.id ?? "");
+
+    if (kind === "VERIFY_USER") {
+      const verificationStatus = String(body.verificationStatus ?? "VERIFIED").toUpperCase();
+      const verificationNote =
+        typeof body.verificationNote === "string" ? body.verificationNote.trim() || null : null;
+      if (!["VERIFIED", "REJECTED", "PENDING", "UNVERIFIED"].includes(verificationStatus)) {
+        return NextResponse.json({ error: "Invalid verification status." }, { status: 400 });
+      }
+      const targetUser = await prisma.user.findUnique({ where: { id } });
+      if (!targetUser) {
+        return NextResponse.json({ error: "User not found." }, { status: 404 });
+      }
+      const updatedUser = await prisma.user.update({
+        where: { id },
+        data: { verificationStatus, verificationNote },
+      });
+      if (verificationStatus === "VERIFIED" || verificationStatus === "REJECTED") {
+        await prisma.serviceListing.updateMany({
+          where: { ownerId: id },
+          data: { isVerified: verificationStatus === "VERIFIED" },
+        });
+        await sendNotificationEmail({
+          to: targetUser.email,
+          eventType: `ACCOUNT_${verificationStatus}`,
+          subject:
+            verificationStatus === "VERIFIED"
+              ? "Lead Orbit: Your account is now Verified ✓"
+              : "Lead Orbit: Action needed on your verification",
+          text:
+            verificationStatus === "VERIFIED"
+              ? `Hi ${targetUser.name},\n\nGreat news! Your Lead Orbit account and background verification have been approved by our admin team. Your account and listings now carry the Verified badge.`
+              : `Hi ${targetUser.name},\n\nYour verification submission could not be approved.${
+                  verificationNote ? `\nAdmin Note: ${verificationNote}` : ""
+                }\n\nPlease update your details or upload a clearer document from your Profile in the Dashboard.`,
+        });
+      }
+      return NextResponse.json({ user: updatedUser });
+    }
 
     if (kind === "TOGGLE_VERIFIED") {
       const listing = await prisma.serviceListing.findUnique({ where: { id } });

@@ -20,6 +20,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { computeProfileCompleteness } from "@/lib/gmb-ranking";
 import { AuthModal } from "./AuthModal";
 import { ServiceProgressTracker, type EnquiryUpdateItem } from "./ServiceProgressTracker";
+import { AccountProfileCard } from "./AccountProfileCard";
 
 interface DashboardData {
   user: UserProfile;
@@ -148,7 +149,7 @@ interface DashboardData {
   }>;
 }
 
-type DashTab = "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
+type DashTab = "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER" | "PROFILE";
 
 export function DashboardClient({
   initialUser,
@@ -603,28 +604,11 @@ export function DashboardClient({
             </div>
           ) : (
             <div className="space-y-6">
-              {/* Seeker Profile Card */}
-              <section className="rounded-[8px] border border-[var(--jd-bg-stillhavequestion)] bg-[var(--jd-bg-light-blues)] p-5">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[12px] font-semibold text-[var(--jd-bg-dc-primary-hover)]">
-                      Personal Seeker Account
-                    </p>
-                    <h2 className="text-[20px] font-bold text-[var(--uc-color-1)]">
-                      {user.name}
-                    </h2>
-                    <p className="text-[14px] text-[var(--uc-color-2)]">
-                      {user.email} · {user.city} ({user.market})
-                    </p>
-                  </div>
-                  <Link
-                    href="/explore"
-                    className="rounded-[8px] bg-[var(--jd-bg-dc-primary)] px-4 py-2 text-[14px] font-semibold text-[var(--uc-color-8)] hover:bg-[var(--jd-bg-dc-primary-hover)]"
-                  >
-                    Browse services & events
-                  </Link>
-                </div>
-              </section>
+              {/* Seeker Account Details & KYC Verification */}
+              <AccountProfileCard
+                user={user}
+                onUpdated={(updated) => setUser(updated)}
+              />
 
               <div className="grid gap-6 lg:grid-cols-2">
                 {/* Outgoing Appointments, Calls & Enquiries */}
@@ -863,6 +847,13 @@ export function DashboardClient({
                     count: data ? data.createdReferrals.length + data.assignedReferrals.length : null,
                     activeClass: "bg-[var(--jdh-accent-green)] text-[var(--jdh-bg-card)] shadow-sm",
                   },
+                  {
+                    id: "PROFILE",
+                    label: "Profile & Verification",
+                    icon: CheckCircle2,
+                    count: null,
+                    activeClass: "bg-[var(--jd-text-timer-countdown)] text-[var(--uc-color-8)] shadow-sm",
+                  },
                 ] as const
               ).map((t) => {
                 const Icon = t.icon;
@@ -932,6 +923,13 @@ export function DashboardClient({
                 >
                   Retry
                 </button>
+              </div>
+            ) : tab === "PROFILE" ? (
+              <div className="mt-6">
+                <AccountProfileCard
+                  user={user}
+                  onUpdated={(updated) => setUser(updated)}
+                />
               </div>
             ) : (
               <>

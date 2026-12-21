@@ -98,6 +98,13 @@ export async function getCurrentUser() {
       isAdmin: true,
       market: true,
       city: true,
+      phone: true,
+      address: true,
+      bio: true,
+      verificationDocType: true,
+      verificationDocUrl: true,
+      verificationStatus: true,
+      verificationNote: true,
       createdAt: true,
     },
   });
