@@ -152,6 +152,22 @@ export async function PATCH(req: Request) {
       data: { status, ...(notes !== undefined ? { notes } : {}) },
     });
 
+    if (status !== existing.status || (notes && notes !== existing.notes)) {
+      await prisma.enquiryUpdate.create({
+        data: {
+          enquiryId: id,
+          authorId: user.id,
+          authorName: existing.listing.companyName,
+          authorRole: "PROVIDER",
+          statusAfter: status !== existing.status ? status : null,
+          message:
+            notes && notes.length > 0
+              ? notes
+              : `Moved service stage to ${status.replace("_", " ")}`,
+        },
+      });
+    }
+
     await sendNotificationEmail({
       to: existing.senderEmail,
       eventType: "BOOKING_STATUS_UPDATED",

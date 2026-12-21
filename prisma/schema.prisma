@@ -82,6 +82,20 @@ model Enquiry {
   status      String         @default("NEW") // NEW | CONTACTED | QUALIFIED | CLOSED_WON | CLOSED_LOST
   notes       String?
   createdAt   DateTime       @default(now())
+
+  updates     EnquiryUpdate[]
+}
+
+model EnquiryUpdate {
+  id          String   @id @default(cuid())
+  enquiryId   String
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  authorId    String
+  authorName  String
+  authorRole  String   // PROVIDER | SEEKER
+  statusAfter String?
+  message     String
+  createdAt   DateTime @default(now())
 }
 
 model Event {

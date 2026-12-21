@@ -19,6 +19,7 @@ import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
 import { computeProfileCompleteness } from "@/lib/gmb-ranking";
 import { AuthModal } from "./AuthModal";
+import { ServiceProgressTracker, type EnquiryUpdateItem } from "./ServiceProgressTracker";
 
 interface DashboardData {
   user: UserProfile;
@@ -45,6 +46,7 @@ interface DashboardData {
     budget: string | null;
     status: string;
     listing: { id: string; title: string };
+    updates?: EnquiryUpdateItem[];
   }>;
   outgoingEnquiries: Array<{
     id: string;
@@ -54,6 +56,7 @@ interface DashboardData {
     budget: string | null;
     status: string;
     listing: { id: string; title: string; companyName: string; city: string };
+    updates?: EnquiryUpdateItem[];
   }>;
   organizedEvents: Array<{
     id: string;
@@ -644,6 +647,14 @@ export function DashboardClient({
                               {oe.requirement}
                             </p>
 
+                            <ServiceProgressTracker
+                              enquiryId={oe.id}
+                              status={oe.status}
+                              updates={oe.updates}
+                              viewerRole="SEEKER"
+                              onUpdated={() => void loadDashboard()}
+                            />
+
                             <div className="mt-3 border-t border-[var(--uc-color-7)] pt-2.5">
                               {existingReview ? (
                                 <p className="text-[12px] font-semibold text-[var(--jd-bg-green)]">
@@ -1113,6 +1124,13 @@ export function DashboardClient({
                                 <p className="mt-2 text-[14px] text-[var(--uc-color-2)]">
                                   {enq.requirement}
                                 </p>
+                                <ServiceProgressTracker
+                                  enquiryId={enq.id}
+                                  status={enq.status}
+                                  updates={enq.updates}
+                                  viewerRole="PROVIDER"
+                                  onUpdated={() => void loadDashboard()}
+                                />
                               </div>
                             ))}
                           </div>
@@ -1181,17 +1199,26 @@ export function DashboardClient({
                           {data.outgoingEnquiries.map((oe) => (
                             <div
                               key={oe.id}
-                              className="rounded-[4px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] px-3 py-2 text-[13px]"
+                              className="rounded-[6px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] p-3 text-[13px]"
                             >
-                              <span className="font-semibold text-[var(--uc-color-1)]">
-                                Sent to {oe.listing.companyName}:
-                              </span>{" "}
-                              <span className="text-[var(--uc-color-2)]">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="font-semibold text-[var(--uc-color-1)]">
+                                  Sent to {oe.listing.companyName} ({oe.listing.title})
+                                </span>
+                                <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
+                                  {oe.status}
+                                </span>
+                              </div>
+                              <p className="mt-1 text-[var(--uc-color-2)]">
                                 {oe.requirement}
-                              </span>
-                              <span className="ml-2 rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
-                                {oe.status}
-                              </span>
+                              </p>
+                              <ServiceProgressTracker
+                                enquiryId={oe.id}
+                                status={oe.status}
+                                updates={oe.updates}
+                                viewerRole="SEEKER"
+                                onUpdated={() => void loadDashboard()}
+                              />
                             </div>
                           ))}
                         </div>

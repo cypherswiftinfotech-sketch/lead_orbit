@@ -27,13 +27,17 @@ export async function GET() {
     }),
     prisma.enquiry.findMany({
       where: { listing: { ownerId: user.id } },
-      include: { listing: { select: { id: true, title: true } } },
+      include: {
+        listing: { select: { id: true, title: true } },
+        updates: { orderBy: { createdAt: "asc" } },
+      },
       orderBy: { createdAt: "desc" },
     }),
     prisma.enquiry.findMany({
       where: { senderId: user.id },
       include: {
         listing: { select: { id: true, title: true, companyName: true, city: true } },
+        updates: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
     }),
