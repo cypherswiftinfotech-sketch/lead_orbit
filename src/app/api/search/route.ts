@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ensureSeeded } from "@/lib/seed";
-import { computeGmbRankScore } from "@/lib/gmb-ranking";
+import { computeGmbRankScore, type SearchPriority } from "@/lib/gmb-ranking";
 
 function scoreMatch(
   terms: string[],
@@ -65,6 +65,13 @@ export async function GET(req: Request) {
     const part = (searchParams.get("part") ?? "ALL").toUpperCase();
     const audience = (searchParams.get("audience") ?? "ALL").toUpperCase();
     const sector = (searchParams.get("sector") ?? "").trim().toLowerCase();
+    const rawPriority = (searchParams.get("priority") ?? "BALANCED").toUpperCase();
+    const priority: SearchPriority =
+      rawPriority === "NEAR_ME" ||
+      rawPriority === "TOP_RATED" ||
+      rawPriority === "FASTEST"
+        ? rawPriority
+        : "BALANCED";
 
     const terms = q
       .split(/\s+/)
@@ -77,9 +84,9 @@ export async function GET(req: Request) {
         ? { OR: [{ audience }, { audience: "BOTH" }] }
         : {};
 
-    const [rawListings, rawEvents, rawResales, rawReferrals] = await Promise.all([
+    const rawListings =
       part === "ALL" || part === "LEAD_GEN"
-        ? prisma.serviceListing.findMany({
+        ? await prisma.serviceListing.findMany({
             where: { ...marketFilter, ...audienceFilter },
             include: {
               owner: { select: { id: true, name: true, companyName: true } },
@@ -87,9 +94,11 @@ export async function GET(req: Request) {
             },
             orderBy: { createdAt: "desc" },
           })
-        : Promise.resolve([]),
+        : [];
+
+    const rawEvents =
       part === "ALL" || part === "NETWORKING"
-        ? prisma.event.findMany({
+        ? await prisma.event.findMany({
             where: { ...marketFilter },
             include: {
               organizer: { select: { id: true, name: true, companyName: true } },
@@ -97,9 +106,11 @@ export async function GET(req: Request) {
             },
             orderBy: { startAt: "asc" },
           })
-        : Promise.resolve([]),
+        : [];
+
+    const rawResales =
       part === "ALL" || part === "RESELLING"
-        ? prisma.resaleOffer.findMany({
+        ? await prisma.resaleOffer.findMany({
             where: { ...marketFilter, ...audienceFilter },
             include: {
               reseller: { select: { id: true, name: true, companyName: true } },
@@ -107,9 +118,11 @@ export async function GET(req: Request) {
             },
             orderBy: { createdAt: "desc" },
           })
-        : Promise.resolve([]),
+        : [];
+
+    const rawReferrals =
       part === "ALL" || part === "REFER"
-        ? prisma.referral.findMany({
+        ? await prisma.referral.findMany({
             where: { ...marketFilter },
             include: {
               creator: { select: { id: true, name: true, companyName: true } },
@@ -118,12 +131,16 @@ export async function GET(req: Request) {
             },
             orderBy: { createdAt: "desc" },
           })
-        : Promise.resolve([]),
-    ]);
+        : [];
 
     const listings = rawListings
       .map((item) => {
-        const rank = computeGmbRankScore(terms, location, item);
+        const rank = computeGmbRankScore(
+          terms,
+          location,
+          { ...item, enquiryCount: item._count.enquiries },
+          priority
+        );
         return {
           ...item,
           _score: rank ? rank.total : -1,

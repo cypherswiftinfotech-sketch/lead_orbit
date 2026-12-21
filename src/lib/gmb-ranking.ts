@@ -1,3 +1,5 @@
+export type SearchPriority = "BALANCED" | "NEAR_ME" | "TOP_RATED" | "FASTEST";
+
 export interface GmbListingFields {
   title: string;
   companyName: string;
@@ -12,6 +14,7 @@ export interface GmbListingFields {
   contactPhone?: string | null;
   contactEmail?: string | null;
   website?: string | null;
+  imageUrl?: string | null;
   keywords: string;
   description: string;
   priceRange?: string | null;
@@ -19,12 +22,36 @@ export interface GmbListingFields {
   isVerified?: boolean;
   rating?: number;
   reviewCount?: number;
+  enquiryCount?: number;
 }
 
 export interface ProfileCompletenessResult {
   score: number;
   missingTips: string[];
 }
+
+const SYNONYM_MAP: Record<string, string[]> = {
+  interior: ["fit-out", "workspace", "design", "renovation", "office"],
+  design: ["interior", "fit-out", "architecture", "ui", "ux"],
+  cleaning: ["sanitization", "maintenance", "deep", "facility"],
+  cloud: ["aws", "azure", "finops", "kubernetes", "devops", "migration"],
+  software: ["saas", "engineering", "app", "portal", "next.js", "development"],
+  marketing: ["seo", "revops", "growth", "hubspot", "crm", "leads"],
+  seo: ["search", "marketing", "organic", "ranking", "growth"],
+  insurance: ["coverage", "liability", "policy", "health", "cyber", "risk"],
+  property: ["real estate", "leasing", "office", "commercial", "residential"],
+  office: ["commercial", "workspace", "leasing", "fit-out"],
+};
+
+const PRIORITY_WEIGHTS: Record<
+  SearchPriority,
+  { rel: number; dist: number; prom: number }
+> = {
+  BALANCED: { rel: 0.45, dist: 0.25, prom: 0.30 },
+  NEAR_ME: { rel: 0.25, dist: 0.55, prom: 0.20 },
+  TOP_RATED: { rel: 0.25, dist: 0.15, prom: 0.60 },
+  FASTEST: { rel: 0.30, dist: 0.20, prom: 0.50 },
+};
 
 export function computeProfileCompleteness(
   listing: GmbListingFields
@@ -88,100 +115,150 @@ export interface GmbRankBreakdown {
   distance: number;
   prominence: number;
   completeness: number;
+  priority?: SearchPriority;
 }
 
 /**
- * Google My Business-style local ranking score (0–100):
- * - Relevance (up to 45): query terms matched in title, segment, keywords, description
- * - Distance / Proximity (up to 25): city, serviceAreas, postalCode, state, address
- * - Prominence (up to 30): rating, review volume, verification, response speed, completeness
- * Returns null if the listing does not match an explicitly supplied query or location.
+ * Google My Business-style weighted ranking score (0–100):
+ * - Relevance (normalized 0–100): exact phrase, token coverage, semantic synonyms across title, segment, keywords, description, priceRange
+ * - Distance / Proximity (normalized 0–100): exact city, serviceAreas, PIN/ZIP, state, address
+ * - Prominence (normalized 0–100): verified booking rating, review volume, enquiry engagement, verification, response speed, years in business, cover photo, completeness
+ * Weights adapt dynamically based on the user's selected requirement priority (BALANCED | NEAR_ME | TOP_RATED | FASTEST).
  */
 export function computeGmbRankScore(
   terms: string[],
   locationTerm: string,
-  listing: GmbListingFields
+  listing: GmbListingFields,
+  priority: SearchPriority = "BALANCED"
 ): GmbRankBreakdown | null {
   const titleLower = listing.title.toLowerCase();
   const companyLower = listing.companyName.toLowerCase();
   const segmentLower = listing.segment.toLowerCase();
   const keywordsLower = listing.keywords.toLowerCase();
   const descLower = listing.description.toLowerCase();
+  const priceLower = (listing.priceRange ?? "").toLowerCase();
   const cityLower = listing.city.toLowerCase();
   const stateLower = (listing.state ?? "").toLowerCase();
   const addrLower = (listing.address ?? "").toLowerCase();
   const pinLower = (listing.postalCode ?? "").toLowerCase();
   const areasLower = (listing.serviceAreas ?? "").toLowerCase();
 
-  // 1. Distance / Proximity (0–25)
-  let distance = 0;
+  // 1. Distance / Proximity (0–100 raw scale)
+  let rawDistance = 0;
   if (locationTerm) {
-    if (cityLower.includes(locationTerm)) distance += 18;
-    if (areasLower.includes(locationTerm)) distance += 12;
-    if (pinLower && pinLower.includes(locationTerm)) distance += 12;
+    if (cityLower === locationTerm) rawDistance += 65;
+    else if (cityLower.includes(locationTerm)) rawDistance += 50;
+    if (areasLower.includes(locationTerm)) rawDistance += 30;
+    if (pinLower && pinLower.includes(locationTerm)) rawDistance += 30;
     if (addrLower.includes(locationTerm) || stateLower.includes(locationTerm)) {
-      distance += 8;
+      rawDistance += 20;
     }
     if (
-      distance === 0 &&
+      rawDistance === 0 &&
       (keywordsLower.includes(locationTerm) || descLower.includes(locationTerm))
     ) {
-      distance = 6;
+      rawDistance = 20;
     }
-    if (distance === 0) return null; // Location specified but not served
-    distance = Math.min(25, distance);
+    if (rawDistance === 0) return null; // Location specified but not served
+    rawDistance = Math.min(100, rawDistance);
   } else {
-    // Baseline proximity credit when user hasn't narrowed by city
-    distance = listing.serviceAreas?.trim() ? 12 : 8;
+    rawDistance = listing.serviceAreas?.trim() ? 55 : 35;
+    if (listing.address?.trim()) rawDistance += 10;
+    rawDistance = Math.min(100, rawDistance);
   }
 
-  // 2. Relevance (0–45)
-  let relevance = 0;
+  // 2. Relevance (0–100 raw scale with synonym & full-query coverage boost)
+  let rawRelevance = 0;
   if (terms.length > 0) {
-    let matchedAny = false;
+    let matchedTerms = 0;
+    const fullPhrase = terms.join(" ");
+    if (fullPhrase.length > 2) {
+      if (titleLower.includes(fullPhrase)) rawRelevance += 25;
+      else if (keywordsLower.includes(fullPhrase)) rawRelevance += 15;
+    }
+
     for (const term of terms) {
       let pts = 0;
-      if (titleLower.includes(term)) pts += 18;
-      if (segmentLower.includes(term) || companyLower.includes(term)) pts += 10;
-      if (keywordsLower.includes(term)) pts += 12;
-      if (descLower.includes(term)) pts += 5;
+      if (titleLower.includes(term)) pts += 32;
+      if (segmentLower.includes(term) || companyLower.includes(term)) pts += 18;
+      if (keywordsLower.includes(term)) pts += 24;
+      if (descLower.includes(term)) pts += 12;
+      if (priceLower.includes(term)) pts += 10;
+
+      // Semantic synonym matching if direct match was weak
+      if (pts === 0 && SYNONYM_MAP[term]) {
+        for (const syn of SYNONYM_MAP[term]) {
+          if (titleLower.includes(syn) || keywordsLower.includes(syn) || descLower.includes(syn)) {
+            pts += 12;
+            break;
+          }
+        }
+      }
+
       if (pts > 0) {
-        matchedAny = true;
-        relevance += pts;
+        matchedTerms += 1;
+        rawRelevance += pts;
       }
     }
-    if (!matchedAny) return null;
-    relevance = Math.min(45, relevance);
+    if (matchedTerms === 0) return null;
+    // Coverage bonus when all user requirement terms are satisfied
+    if (matchedTerms === terms.length && terms.length > 1) {
+      rawRelevance += 15;
+    }
+    rawRelevance = Math.min(100, rawRelevance);
   } else {
-    relevance = 20;
+    rawRelevance = 50;
   }
 
-  // 3. Prominence (0–30)
+  // 3. Prominence & Trust (0–100 raw scale)
   const rating = listing.rating ?? 0;
   const reviews = listing.reviewCount ?? 0;
-  const ratingScore = Math.min(8, rating * 1.6);
-  const reviewVolScore = Math.min(4, Math.log10(reviews + 1) * 2.5);
-  const verifiedScore = listing.isVerified ? 5 : 0;
+  const enquiries = listing.enquiryCount ?? 0;
+  const ratingScore = Math.min(25, rating * 5); // up to 25 pts
+  const reviewVolScore = Math.min(15, Math.log10(reviews + 1) * 9); // up to 15 pts
+  const engagementScore = Math.min(10, Math.log10(enquiries + 1) * 7); // up to 10 pts
+  const verifiedScore = listing.isVerified ? 14 : 0;
+  const photoScore = listing.imageUrl?.trim() ? 6 : 0;
+  const yearsScore = Math.min(8, (listing.yearsInBusiness ?? 0) * 1);
   const respLower = (listing.responseTime ?? "").toLowerCase();
   const speedScore =
-    respLower.includes("30 min") || respLower.includes("1 hour")
-      ? 3
+    respLower.includes("30 min") || respLower.includes("15 min")
+      ? 12
+      : respLower.includes("1 hour")
+      ? 9
       : respLower.includes("2 hour")
-      ? 2
-      : 1;
+      ? 6
+      : 3;
   const { score: completeness } = computeProfileCompleteness(listing);
   const completenessPts = Math.round((completeness / 100) * 10);
 
-  const prominence = Math.min(
-    30,
-    Math.round(ratingScore + reviewVolScore + verifiedScore + speedScore + completenessPts)
+  const rawProminence = Math.min(
+    100,
+    Math.round(
+      ratingScore +
+        reviewVolScore +
+        engagementScore +
+        verifiedScore +
+        photoScore +
+        yearsScore +
+        speedScore +
+        completenessPts
+    )
   );
 
+  // Apply dynamic weights from user's chosen requirement priority
+  const weights = PRIORITY_WEIGHTS[priority] ?? PRIORITY_WEIGHTS.BALANCED;
+  const relevance = Math.round(rawRelevance * weights.rel);
+  const distance = Math.round(rawDistance * weights.dist);
+  const prominence = Math.round(rawProminence * weights.prom);
+  const total = Math.min(100, relevance + distance + prominence);
+
   return {
-    total: Math.min(100, relevance + distance + prominence),
+    total,
     relevance,
     distance,
     prominence,
     completeness,
+    priority,
   };
 }
