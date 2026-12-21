@@ -832,14 +832,14 @@ export function DashboardClient({
                     label: "Networking events",
                     icon: Calendar,
                     count: data ? data.organizedEvents.length + data.myRegistrations.length : null,
-                    activeClass: "bg-[var(--jdh-accent-blue)] text-[var(--jdh-bg-card)] shadow-sm",
+                    activeClass: "font-bms bg-[var(--bms-accent)] text-[var(--bms-white)] shadow-sm",
                   },
                   {
                     id: "RESELLING",
                     label: "Reselling",
                     icon: Package,
                     count: data ? data.myResaleOffers.length + data.myResaleEnquiries.length : null,
-                    activeClass: "bg-[var(--jdh-accent-burnt)] text-[var(--jdh-bg-card)] shadow-sm",
+                    activeClass: "bg-[var(--jdh-accent-orange)] text-[var(--jdh-bg-card)] shadow-sm",
                   },
                   {
                     id: "REFER",
@@ -974,35 +974,35 @@ export function DashboardClient({
                   )}
                   {tab === "NETWORKING" && (
                     <>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="font-bms flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--bms-accent)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
                         <div>
-                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Events Organized</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.organizedEvents.length}</p>
-                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Online, offline & hybrid</p>
+                          <p className="text-[12px] font-medium text-[var(--bms-text-body)]">Events Organized</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--bms-text-primary)]">{data.organizedEvents.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--bms-text-secondary)]">Online, offline & hybrid</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#FFF1F3] text-[var(--bms-accent)]">
                           <Calendar className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue-dark)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="font-bms flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--bms-text-primary)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
                         <div>
-                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Total Attendees Registered</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-blue)]">
+                          <p className="text-[12px] font-medium text-[var(--bms-text-body)]">Total Attendees Registered</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--bms-accent)]">
                             {data.organizedEvents.reduce((sum, ev) => sum + ev._count.registrations, 0)}
                           </p>
-                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Across your events</p>
+                          <p className="mt-1 text-[11px] text-[var(--bms-text-secondary)]">Across your events</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--bms-bg)] text-[var(--bms-text-primary)]">
                           <Users className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="font-bms flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
                         <div>
-                          <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Event Tickets</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.myRegistrations.length}</p>
-                          <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Confirmed passes</p>
+                          <p className="text-[12px] font-medium text-[var(--bms-text-body)]">My Event Tickets</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-green)]">{data.myRegistrations.length}</p>
+                          <p className="mt-1 text-[11px] text-[var(--bms-text-secondary)]">Confirmed passes</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#EEFBF0] text-[var(--jdh-accent-green)]">
                           <Ticket className="h-5 w-5" />
                         </span>
                       </div>
@@ -1254,109 +1254,213 @@ export function DashboardClient({
 
                   {tab === "NETWORKING" && (
                     <>
-                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                          My event tickets ({data.myRegistrations.length})
-                        </h2>
-                        {data.myRegistrations.length === 0 ? (
-                          <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-                            You have not registered for any events yet.
-                          </p>
-                        ) : (
-                          <div className="mt-3 space-y-3">
-                            {data.myRegistrations.map((reg) => (
-                              <div
-                                key={reg.id}
-                                className="flex items-start justify-between gap-3 rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] p-4"
-                              >
-                                <div>
-                                  <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
-                                    {reg.event.title}
-                                  </p>
-                                  <p className="text-[13px] text-[var(--uc-color-2)]">
-                                    {reg.event.mode} · {reg.event.city} ·{" "}
-                                    {reg.event.venueOrLink}
-                                  </p>
-                                </div>
-                                <span className="flex items-center gap-1 rounded-[4px] bg-[var(--uc-color-8)] px-2.5 py-1 text-[12px] font-bold text-[var(--uc-color-3)]">
-                                  <Ticket className="h-3.5 w-3.5" />
-                                  {reg.ticketCode}
-                                </span>
-                              </div>
-                            ))}
+                      <section className="font-bms overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] shadow-[0_2px_8px_rgba(0,0,0,0.05)]">
+                        <div className="flex items-center justify-between border-b border-[var(--jdh-border-subtle)] bg-[var(--bms-bg)] px-5 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <Ticket className="h-4 w-4 text-[var(--bms-accent)]" />
+                            <h2 className="text-[16px] font-bold text-[var(--bms-text-primary)]">
+                              My event tickets
+                            </h2>
                           </div>
-                        )}
+                          <span className="rounded-[20px] bg-[#FFF1F3] px-2.5 py-0.5 text-[12px] font-bold text-[var(--bms-accent)]">
+                            {data.myRegistrations.length}
+                          </span>
+                        </div>
+                        <div className="p-5">
+                          {data.myRegistrations.length === 0 ? (
+                            <div className="flex flex-col items-center rounded-[8px] border border-dashed border-[var(--jdh-border-mid)] bg-[var(--bms-bg)]/70 px-5 py-7 text-center">
+                              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FFF1F3] text-[var(--bms-accent)]">
+                                <Ticket className="h-5 w-5" />
+                              </span>
+                              <p className="mt-3 text-[15px] font-bold text-[var(--bms-text-primary)]">
+                                No event passes yet
+                              </p>
+                              <p className="mt-1 max-w-sm text-[13px] text-[var(--bms-text-body)]">
+                                Register for summits, industry meetups, or online briefings to get instant BookMyShow-style ticket codes here.
+                              </p>
+                              <Link
+                                href="/events"
+                                className="mt-4 inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--bms-accent)] px-4 py-2 text-[13px] font-bold text-[var(--bms-white)] transition-opacity hover:opacity-95"
+                              >
+                                <span>Browse live events</span>
+                                <ArrowRight className="h-3.5 w-3.5" />
+                              </Link>
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              {data.myRegistrations.map((reg) => (
+                                <div
+                                  key={reg.id}
+                                  className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] shadow-xs"
+                                >
+                                  <div className="flex items-center justify-between bg-[var(--bms-text-primary)] px-4 py-2 text-[var(--bms-white)]">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-white/80">
+                                      {reg.event.mode} Pass
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 rounded-[20px] bg-[var(--bms-accent)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--bms-white)]">
+                                      <Ticket className="h-3 w-3" />
+                                      {reg.ticketCode}
+                                    </span>
+                                  </div>
+                                  <div className="border-t border-dashed border-[var(--jdh-border-mid)] p-4">
+                                    <p className="text-[15px] font-bold text-[var(--bms-text-primary)]">
+                                      {reg.event.title}
+                                    </p>
+                                    <p className="mt-1 text-[13px] text-[var(--bms-text-body)]">
+                                      {reg.event.city} · {reg.event.venueOrLink}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       </section>
 
-                      <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                        <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                          Events I organize ({data.organizedEvents.length})
-                        </h2>
-                        <div className="mt-3 space-y-2">
-                          {data.organizedEvents.map((ev) => (
-                            <div
-                              key={ev.id}
-                              className="flex items-center justify-between rounded-[4px] border border-[var(--uc-color-7)] px-3 py-2 text-[14px]"
-                            >
-                              <span>
-                                <strong>{ev.title}</strong> ({ev.mode}, {ev.city})
-                              </span>
-                              <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
-                                {ev._count.registrations} / {ev.capacity} seats
-                              </span>
+                      <section className="font-bms overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] shadow-[0_2px_8px_rgba(0,0,0,0.05)]">
+                        <div className="flex items-center justify-between border-b border-[var(--jdh-border-subtle)] bg-[var(--bms-bg)] px-5 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-[var(--bms-accent)]" />
+                            <h2 className="text-[16px] font-bold text-[var(--bms-text-primary)]">
+                              Events I organize
+                            </h2>
+                          </div>
+                          <span className="rounded-[20px] bg-[#FFF1F3] px-2.5 py-0.5 text-[12px] font-bold text-[var(--bms-accent)]">
+                            {data.organizedEvents.length}
+                          </span>
+                        </div>
+                        <div className="p-5">
+                          {data.organizedEvents.length === 0 ? (
+                            <p className="text-[14px] text-[var(--bms-text-body)]">
+                              No events published yet. Use the form on the right to launch your first event.
+                            </p>
+                          ) : (
+                            <div className="space-y-3">
+                              {data.organizedEvents.map((ev) => {
+                                const fillPct = ev.capacity > 0
+                                  ? Math.min(100, Math.round((ev._count.registrations / ev.capacity) * 100))
+                                  : 0;
+                                return (
+                                  <div
+                                    key={ev.id}
+                                    className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] p-4 transition-shadow hover:shadow-sm"
+                                  >
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                      <div>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="rounded-[20px] bg-[#FFF1F3] px-2.5 py-0.5 text-[11px] font-bold text-[var(--bms-accent)]">
+                                            {ev.mode}
+                                          </span>
+                                          <span className="text-[12px] font-medium text-[var(--bms-text-body)]">
+                                            {ev.city} ({ev.market})
+                                          </span>
+                                          <span className="text-[12px] text-[var(--bms-text-secondary)]">
+                                            · {new Date(ev.startAt).toLocaleDateString()}
+                                          </span>
+                                        </div>
+                                        <h3 className="mt-1.5 text-[15px] font-bold text-[var(--bms-text-primary)]">
+                                          {ev.title}
+                                        </h3>
+                                      </div>
+                                      <span className="rounded-[6px] bg-[var(--bms-bg)] px-2.5 py-1 text-[12px] font-bold text-[var(--bms-text-primary)]">
+                                        {ev.ticketPrice > 0 ? `${ev.currency} ${ev.ticketPrice}` : "Free Entry"}
+                                      </span>
+                                    </div>
+                                    <div className="mt-3">
+                                      <div className="flex items-center justify-between text-[12px]">
+                                        <span className="font-medium text-[var(--bms-text-body)]">
+                                          Seat occupancy
+                                        </span>
+                                        <span className="font-bold text-[var(--bms-accent)]">
+                                          {ev._count.registrations} / {ev.capacity} seats ({fillPct}%)
+                                        </span>
+                                      </div>
+                                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bms-bg)]">
+                                        <div
+                                          className="h-full rounded-full bg-[var(--bms-accent)] transition-all"
+                                          style={{ width: `${fillPct}%` }}
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })}
                             </div>
-                          ))}
+                          )}
                         </div>
                       </section>
                     </>
                   )}
 
                   {tab === "RESELLING" && (
-                    <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                      <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                        My resale offers ({data.myResaleOffers.length}) & requests (
-                        {data.myResaleEnquiries.length})
-                      </h2>
-                      <div className="mt-4 space-y-3">
-                        {data.myResaleOffers.map((offer) => (
-                          <div
-                            key={offer.id}
-                            className="rounded-[8px] border border-[var(--uc-color-7)] p-4"
-                          >
-                            <div className="flex items-center justify-between">
-                              <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
-                                {offer.title}
-                              </p>
-                              <span className="text-[12px] font-semibold text-[var(--uc-color-3)]">
-                                {offer.priceLabel}
-                              </span>
-                            </div>
-                            <p className="text-[13px] text-[var(--uc-color-4)]">
-                              Maker: {offer.makerName} · {offer.offerType} ·{" "}
-                              {offer.enquiries.length} buyer request(s)
-                            </p>
-                          </div>
-                        ))}
-                        {data.myResaleEnquiries.map((re) => (
-                          <div
-                            key={re.id}
-                            className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] p-3 text-[13px]"
-                          >
-                            <strong>Requested: {re.offer.title}</strong> (
-                            {re.offer.makerName}) — {re.message}
-                          </div>
-                        ))}
+                    <section className="font-jdh overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                      <div className="flex items-center justify-between border-b border-[var(--jdh-border-subtle)] bg-[#FFF4EF] px-5 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <Package className="h-4 w-4 text-[var(--jdh-accent-orange)]" />
+                          <h2 className="text-[16px] font-bold text-[var(--jdh-text-primary)]">
+                            My resale offers &amp; buyer requests
+                          </h2>
+                        </div>
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-bold text-[var(--jdh-accent-burnt)] shadow-2xs">
+                          {data.myResaleOffers.length + data.myResaleEnquiries.length}
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-3">
+                        {data.myResaleOffers.length === 0 && data.myResaleEnquiries.length === 0 ? (
+                          <p className="text-[14px] text-[var(--jdh-text-body)]">
+                            No resale offers or buyer requests yet. Publish an offer on the right to start.
+                          </p>
+                        ) : (
+                          <>
+                            {data.myResaleOffers.map((offer) => (
+                              <div
+                                key={offer.id}
+                                className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-4 transition-shadow hover:shadow-xs"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-[15px] font-bold text-[var(--jdh-text-primary)]">
+                                    {offer.title}
+                                  </p>
+                                  <span className="rounded-[4px] bg-[#FFF4EF] px-2.5 py-0.5 text-[12px] font-bold text-[var(--jdh-accent-burnt)]">
+                                    {offer.priceLabel}
+                                  </span>
+                                </div>
+                                <p className="mt-1 text-[13px] text-[var(--jdh-text-body)]">
+                                  Maker: <strong className="text-[var(--jdh-text-primary)]">{offer.makerName}</strong> · {offer.offerType} ·{" "}
+                                  <span className="font-semibold text-[var(--jdh-accent-green)]">
+                                    {offer.enquiries.length} buyer request(s)
+                                  </span>
+                                </p>
+                              </div>
+                            ))}
+                            {data.myResaleEnquiries.map((re) => (
+                              <div
+                                key={re.id}
+                                className="rounded-[8px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)]/50 p-3.5 text-[13px]"
+                              >
+                                <strong className="text-[var(--jdh-text-primary)]">Requested: {re.offer.title}</strong> ({re.offer.makerName}) — {re.message}
+                              </div>
+                            ))}
+                          </>
+                        )}
                       </div>
                     </section>
                   )}
 
                   {tab === "REFER" && (
-                    <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                      <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                        Tracked referrals ({data.createdReferrals.length} created ·{" "}
-                        {data.assignedReferrals.length} assigned to me)
-                      </h2>
-                      <div className="mt-4 space-y-4">
+                    <section className="font-jd overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                      <div className="flex items-center justify-between border-b border-[var(--jdh-border-subtle)] bg-[#EEFBF0] px-5 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <GitBranch className="h-4 w-4 text-[var(--jdh-accent-green)]" />
+                          <h2 className="text-[16px] font-bold text-[var(--jdh-text-primary)]">
+                            Tracked referrals ({data.createdReferrals.length} created · {data.assignedReferrals.length} assigned)
+                          </h2>
+                        </div>
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-bold text-[var(--jdh-accent-green)] shadow-2xs">
+                          {data.createdReferrals.length + data.assignedReferrals.length}
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-4">
                         {[...data.assignedReferrals, ...data.createdReferrals].map(
                           (ref) => (
                             <div
@@ -1432,14 +1536,14 @@ export function DashboardClient({
                 <div className="lg:col-span-5">
                   <div className="overflow-hidden rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
                     <div
-                      className={`font-jdh flex items-center gap-3 border-b border-[var(--jdh-border-subtle)] px-5 py-4 ${
+                      className={`flex items-center gap-3 border-b border-[var(--jdh-border-subtle)] px-5 py-4 ${
                         tab === "LEAD_GEN"
-                          ? "bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]"
+                          ? "font-jdh bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]"
                           : tab === "NETWORKING"
-                          ? "bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]"
+                          ? "font-bms bg-[#FFF1F3] text-[var(--bms-accent)]"
                           : tab === "RESELLING"
-                          ? "bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]"
-                          : "bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]"
+                          ? "font-jdh bg-[#FFF4EF] text-[var(--jdh-accent-burnt)]"
+                          : "font-jd bg-[#EEFBF0] text-[var(--jdh-accent-green)]"
                       }`}
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-white/80 shadow-xs">
@@ -1742,157 +1846,182 @@ export function DashboardClient({
                     })()}
 
                     {tab === "NETWORKING" && (
-                      <form onSubmit={submitEvent} className="mt-4 space-y-3">
-                        <input
-                          required
-                          placeholder="Event title"
-                          value={eventForm.title}
-                          onChange={(e) =>
-                            setEventForm({ ...eventForm, title: e.target.value })
-                          }
-                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                        />
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                          <select
-                            value={eventForm.mode}
-                            onChange={(e) =>
-                              setEventForm({ ...eventForm, mode: e.target.value })
-                            }
-                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                          >
-                            <option value="OFFLINE">Offline</option>
-                            <option value="ONLINE">Online</option>
-                            <option value="HYBRID">Hybrid</option>
-                          </select>
-                          <select
-                            aria-label="Event country"
-                            value={eventForm.market}
-                            onChange={(e) =>
-                              setEventForm({ ...eventForm, market: e.target.value })
-                            }
-                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                          >
-                            {COUNTRIES.map((c) => (
-                              <option key={c.code} value={c.code}>
-                                {c.name} ({c.currency})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                          <input
-                            required
-                            placeholder="City"
-                            value={eventForm.city}
-                            onChange={(e) =>
-                              setEventForm({ ...eventForm, city: e.target.value })
-                            }
-                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                          />
-                          <input
-                            required
-                            placeholder="Category (e.g. Tech Summit)"
-                            value={eventForm.category}
-                            onChange={(e) =>
-                              setEventForm({ ...eventForm, category: e.target.value })
-                            }
-                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                          />
-                        </div>
-                        <input
-                          required
-                          placeholder="Venue address or meeting link"
-                          value={eventForm.venueOrLink}
-                          onChange={(e) =>
-                            setEventForm({ ...eventForm, venueOrLink: e.target.value })
-                          }
-                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                        />
-                        <input
-                          required
-                          type="datetime-local"
-                          value={eventForm.startAt}
-                          onChange={(e) =>
-                            setEventForm({ ...eventForm, startAt: e.target.value })
-                          }
-                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                        />
-                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                          <input
-                            required
-                            type="number"
-                            min={1}
-                            placeholder="Capacity"
-                            value={eventForm.capacity}
-                            onChange={(e) =>
-                              setEventForm({ ...eventForm, capacity: e.target.value })
-                            }
-                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                          />
-                          <input
-                            required
-                            type="number"
-                            min={0}
-                            placeholder="Ticket price (0 = free)"
-                            value={eventForm.ticketPrice}
-                            onChange={(e) =>
-                              setEventForm({ ...eventForm, ticketPrice: e.target.value })
-                            }
-                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                          />
-                        </div>
-                        <input
-                          required
-                          placeholder="Keywords (comma-separated)"
-                          value={eventForm.keywords}
-                          onChange={(e) =>
-                            setEventForm({ ...eventForm, keywords: e.target.value })
-                          }
-                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                        />
-                        <textarea
-                          required
-                          rows={2}
-                          placeholder="Event description..."
-                          value={eventForm.description}
-                          onChange={(e) =>
-                            setEventForm({ ...eventForm, description: e.target.value })
-                          }
-                          className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
-                        />
-                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
-                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
-                            Service Cover Image (optional)
+                      <form onSubmit={submitEvent} className="font-bms mt-1 space-y-3">
+                        <div>
+                          <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                            Event title *
                           </label>
-                          <div className="mt-1.5 flex items-center gap-3">
-                            {listingForm.imageUrl && (
-                              <img
-                                src={listingForm.imageUrl}
-                                alt="Service preview"
-                                className="h-12 w-20 shrink-0 rounded-[4px] border border-[var(--uc-color-6)] object-cover"
-                              />
-                            )}
-                            <div className="flex-1 space-y-1.5">
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleNewListingImage}
-                                className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
-                              />
-                              <input
-                                placeholder="Or paste image URL (https://...)"
-                                value={listingForm.imageUrl}
-                                onChange={(e) =>
-                                  setListingForm({ ...listingForm, imageUrl: e.target.value })
-                                }
-                                className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px]"
-                              />
-                            </div>
+                          <input
+                            required
+                            placeholder="e.g. Pune SaaS & RevOps Mixer"
+                            value={eventForm.title}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, title: e.target.value })
+                            }
+                            className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                              Format
+                            </label>
+                            <select
+                              value={eventForm.mode}
+                              onChange={(e) =>
+                                setEventForm({ ...eventForm, mode: e.target.value })
+                              }
+                              className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                            >
+                              <option value="OFFLINE">Offline</option>
+                              <option value="ONLINE">Online</option>
+                              <option value="HYBRID">Hybrid</option>
+                            </select>
                           </div>
+                          <div>
+                            <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                              Country &amp; Currency
+                            </label>
+                            <select
+                              aria-label="Event country"
+                              value={eventForm.market}
+                              onChange={(e) =>
+                                setEventForm({ ...eventForm, market: e.target.value })
+                              }
+                              className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                            >
+                              {COUNTRIES.map((c) => (
+                                <option key={c.code} value={c.code}>
+                                  {c.name} ({c.currency})
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                              City *
+                            </label>
+                            <input
+                              required
+                              placeholder="e.g. Mumbai"
+                              value={eventForm.city}
+                              onChange={(e) =>
+                                setEventForm({ ...eventForm, city: e.target.value })
+                              }
+                              className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                              Event category *
+                            </label>
+                            <input
+                              required
+                              placeholder="e.g. Tech Summit"
+                              value={eventForm.category}
+                              onChange={(e) =>
+                                setEventForm({ ...eventForm, category: e.target.value })
+                              }
+                              className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                            Venue address or meeting link *
+                          </label>
+                          <input
+                            required
+                            placeholder="Hotel, convention center, or Zoom/Meet URL"
+                            value={eventForm.venueOrLink}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, venueOrLink: e.target.value })
+                            }
+                            className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                            Date &amp; start time *
+                          </label>
+                          <input
+                            required
+                            type="datetime-local"
+                            value={eventForm.startAt}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, startAt: e.target.value })
+                            }
+                            className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                              Seat capacity *
+                            </label>
+                            <input
+                              required
+                              type="number"
+                              min={1}
+                              placeholder="100"
+                              value={eventForm.capacity}
+                              onChange={(e) =>
+                                setEventForm({ ...eventForm, capacity: e.target.value })
+                              }
+                              className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                            />
+                          </div>
+                          <div>
+                            <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                              Ticket price (0 = Free)
+                            </label>
+                            <input
+                              required
+                              type="number"
+                              min={0}
+                              placeholder="0"
+                              value={eventForm.ticketPrice}
+                              onChange={(e) =>
+                                setEventForm({ ...eventForm, ticketPrice: e.target.value })
+                              }
+                              className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                            Keywords *
+                          </label>
+                          <input
+                            required
+                            placeholder="networking, b2b, summit, founders"
+                            value={eventForm.keywords}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, keywords: e.target.value })
+                            }
+                            className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-[12px] font-semibold text-[var(--bms-text-primary)]">
+                            Event description *
+                          </label>
+                          <textarea
+                            required
+                            rows={2}
+                            placeholder="Agenda, speakers, and who should attend..."
+                            value={eventForm.description}
+                            onChange={(e) =>
+                              setEventForm({ ...eventForm, description: e.target.value })
+                            }
+                            className="w-full rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--bms-white)] px-3 py-2 text-[14px] text-[var(--bms-text-primary)]"
+                          />
                         </div>
                         <button
                           type="submit"
-                          className="w-full rounded-[6px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-blue-dark)]"
+                          className="w-full rounded-[8px] bg-[var(--bms-accent)] px-4 py-2.5 text-[14px] font-bold text-[var(--bms-white)] shadow-sm transition-opacity hover:opacity-95 active:scale-[0.99]"
                         >
                           Publish event
                         </button>
@@ -1993,39 +2122,9 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
-                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
-                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
-                            Service Cover Image (optional)
-                          </label>
-                          <div className="mt-1.5 flex items-center gap-3">
-                            {listingForm.imageUrl && (
-                              <img
-                                src={listingForm.imageUrl}
-                                alt="Service preview"
-                                className="h-12 w-20 shrink-0 rounded-[4px] border border-[var(--uc-color-6)] object-cover"
-                              />
-                            )}
-                            <div className="flex-1 space-y-1.5">
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleNewListingImage}
-                                className="block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
-                              />
-                              <input
-                                placeholder="Or paste image URL (https://...)"
-                                value={listingForm.imageUrl}
-                                onChange={(e) =>
-                                  setListingForm({ ...listingForm, imageUrl: e.target.value })
-                                }
-                                className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1.5 text-[12px]"
-                              />
-                            </div>
-                          </div>
-                        </div>
                         <button
                           type="submit"
-                          className="w-full rounded-[6px] bg-[var(--jdh-accent-burnt)] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-bg-card)] transition-colors hover:bg-[var(--jdh-accent-orange)]"
+                          className="w-full rounded-[6px] bg-[var(--jdh-accent-orange)] px-4 py-2.5 text-[14px] font-bold text-[var(--jdh-bg-card)] transition-opacity hover:opacity-95"
                         >
                           Publish resale offer
                         </button>
