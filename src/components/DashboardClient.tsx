@@ -1579,7 +1579,7 @@ export function DashboardClient({
                         />
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           <input
-                            placeholder="Contact phone (e.g. +91 98...)"
+                            placeholder="Contact phone with country code"
                             value={listingForm.contactPhone}
                             onChange={(e) =>
                               setListingForm({

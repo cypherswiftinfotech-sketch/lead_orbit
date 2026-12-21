@@ -250,7 +250,7 @@ export function AccountProfileCard({
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="Enter phone number with country code"
                   className="w-full rounded-[6px] border border-[var(--uc-color-6)] py-2 pl-9 pr-3 text-[14px] text-[var(--uc-color-1)]"
                 />
               </div>

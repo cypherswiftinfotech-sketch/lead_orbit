@@ -323,7 +323,7 @@ export function ActionModal({
                       required={enquiryType === "CALL_REQUEST"}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 / +1..."
+                      placeholder="Enter phone number with country code"
                       className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
                     />
                   </div>
