@@ -34,7 +34,7 @@ export interface SeekerHubData {
     budget: string | null;
     status: string;
     createdAt?: string;
-    listing: { id: string; title: string; companyName: string; city: string };
+    listing: { id: string; slug?: string | null; title: string; companyName: string; city: string };
     updates?: EnquiryUpdateItem[];
   }>;
   myRegistrations: Array<{
@@ -45,6 +45,7 @@ export interface SeekerHubData {
     createdAt?: string;
     event: {
       id: string;
+      slug?: string | null;
       title: string;
       mode: string;
       city: string;
@@ -82,6 +83,7 @@ export interface SeekerHubData {
     id: string;
     listing: {
       id: string;
+      slug?: string | null;
       title: string;
       companyName: string;
       segment: string;
@@ -97,6 +99,7 @@ export interface SeekerHubData {
     id: string;
     provider: {
       id: string;
+      slug?: string | null;
       name: string;
       companyName: string | null;
       city: string;
@@ -175,7 +178,7 @@ export function SeekerProfileHub({
           dateLabel: oe.preferredDate || "Scheduled (awaiting slot confirmation)",
           sortTime: Number.isNaN(ts) ? Date.now() : ts,
           badge: oe.status,
-          href: `/business/${oe.listing.id}`,
+          href: `/business/${oe.listing.slug || oe.listing.id}`,
         });
       }
     }
@@ -473,7 +476,7 @@ export function SeekerProfileHub({
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <Link
-                            href={`/business/${oe.listing.id}`}
+                            href={`/business/${oe.listing.slug || oe.listing.id}`}
                             className="text-[15px] font-bold text-[var(--uc-color-1)] hover:text-[var(--uc-color-3)] hover:underline"
                           >
                             {oe.listing.companyName} — {oe.listing.title}
@@ -602,7 +605,7 @@ export function SeekerProfileHub({
                           {s.listing.segment} · {s.listing.city}
                         </span>
                         <Link
-                          href={`/business/${s.listing.id}`}
+                          href={`/business/${s.listing.slug || s.listing.id}`}
                           className="mt-2 block text-[15px] font-bold text-[var(--uc-color-1)] hover:text-[var(--uc-color-3)] hover:underline"
                         >
                           {s.listing.title}
@@ -616,7 +619,7 @@ export function SeekerProfileHub({
                       </div>
                       <div className="mt-3 flex items-center justify-between border-t border-[var(--uc-color-7)] pt-2.5">
                         <Link
-                          href={`/business/${s.listing.id}`}
+                          href={`/business/${s.listing.slug || s.listing.id}`}
                           className="text-[12px] font-bold text-[var(--uc-color-3)] hover:underline"
                         >
                           View &amp; Book →
@@ -663,7 +666,7 @@ export function SeekerProfileHub({
                       <div>
                         <div className="flex items-center gap-2">
                           <Link
-                            href={`/provider/${f.provider.id}`}
+                            href={`/provider/${f.provider.slug || f.provider.id}`}
                             className="text-[15px] font-bold text-[var(--uc-color-1)] hover:text-[var(--uc-color-3)] hover:underline"
                           >
                             {f.provider.companyName || f.provider.name}
@@ -678,7 +681,7 @@ export function SeekerProfileHub({
                       </div>
                       <div className="flex items-center gap-3">
                         <Link
-                          href={`/provider/${f.provider.id}`}
+                          href={`/provider/${f.provider.slug || f.provider.id}`}
                           className="rounded-[6px] bg-[var(--uc-color-3)] px-3 py-1.5 text-[12px] font-semibold text-white"
                         >
                           View Profile

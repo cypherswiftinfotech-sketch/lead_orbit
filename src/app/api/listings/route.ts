@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
 import { computeProfileCompleteness } from "@/lib/gmb-ranking";
+import { generateUniqueListingSlug } from "@/lib/slugs";
 
 export async function GET() {
   await ensureSeeded();
@@ -119,10 +120,12 @@ export async function POST(req: Request) {
       responseTime,
     });
 
+    const slug = await generateUniqueListingSlug(title);
     const listing = await prisma.serviceListing.create({
       data: {
         ownerId: user.id,
         title,
+        slug,
         companyName,
         segment,
         audience,

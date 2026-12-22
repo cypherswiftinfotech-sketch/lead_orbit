@@ -12,15 +12,19 @@ async function BusinessProfileLoader({
 }) {
   await connection();
   const { id } = await params;
+  const decoded = decodeURIComponent(id).trim();
 
   const [user, existing] = await Promise.all([
     getCurrentUser(),
-    prisma.serviceListing.findUnique({
-      where: { id },
+    prisma.serviceListing.findFirst({
+      where: {
+        OR: [{ slug: decoded }, { id: decoded }],
+      },
       include: {
         owner: {
           select: {
             id: true,
+            slug: true,
             name: true,
             companyName: true,
             verificationStatus: true,
@@ -51,7 +55,7 @@ async function BusinessProfileLoader({
 
   // Increment profile view counter when visited
   const updated = await prisma.serviceListing.update({
-    where: { id },
+    where: { id: existing.id },
     data: { viewCount: { increment: 1 } },
     select: { viewCount: true },
   });

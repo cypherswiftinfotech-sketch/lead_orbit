@@ -30,6 +30,7 @@ interface DashboardData {
   user: UserProfile;
   myListings: Array<{
     id: string;
+    slug?: string | null;
     title: string;
     companyName: string;
     segment: string;
@@ -67,6 +68,7 @@ interface DashboardData {
   }>;
   organizedEvents: Array<{
     id: string;
+    slug?: string | null;
     title: string;
     mode: string;
     market: string;
@@ -93,6 +95,7 @@ interface DashboardData {
   }>;
   myResaleOffers: Array<{
     id: string;
+    slug?: string | null;
     title: string;
     makerName: string;
     offerType: string;
@@ -115,6 +118,7 @@ interface DashboardData {
   }>;
   createdReferrals: Array<{
     id: string;
+    slug?: string | null;
     title: string;
     segment: string;
     market: string;
@@ -132,6 +136,7 @@ interface DashboardData {
   }>;
   assignedReferrals: Array<{
     id: string;
+    slug?: string | null;
     title: string;
     requirement: string;
     segment: string;
@@ -579,14 +584,14 @@ export function DashboardClient({
               {!isSeeker && (
                 <>
                   <Link
-                    href={`/provider/${user.id}`}
+                    href={`/provider/${user.slug || user.id}`}
                     className="rounded-[5px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] px-3 py-1.5 text-[12px] font-semibold text-[var(--uc-color-3)] hover:opacity-90"
                   >
                     Business Profile →
                   </Link>
                   <button
                     type="button"
-                    onClick={() => void copyShareUrl("header-profile", `/provider/${user.id}`)}
+                    onClick={() => void copyShareUrl("header-profile", `/provider/${user.slug || user.id}`)}
                     className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[12px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
                   >
                     {copiedShareKey === "header-profile" ? (
@@ -1072,14 +1077,14 @@ export function DashboardClient({
                               </div>
                               <div className="flex flex-wrap items-center gap-2">
                                 <Link
-                                  href={`/business/${l.id}`}
+                                  href={`/business/${l.slug || l.id}`}
                                   className="rounded-[4px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)]/50 px-2.5 py-1 text-[11px] font-semibold text-[var(--jdh-accent-blue-dark)] hover:bg-[var(--jdh-surface-blue)]"
                                 >
                                   Public page →
                                 </Link>
                                 <button
                                   type="button"
-                                  onClick={() => void copyShareUrl(`svc-${l.id}`, `/business/${l.id}`)}
+                                  onClick={() => void copyShareUrl(`svc-${l.id}`, `/business/${l.slug || l.id}`)}
                                   className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--jdh-border-light)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-muted)]"
                                 >
                                   {copiedShareKey === `svc-${l.id}` ? (

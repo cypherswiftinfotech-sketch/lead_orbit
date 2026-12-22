@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendNotificationEmail } from "@/lib/mailer";
+import { generateUniqueUserSlug } from "@/lib/slugs";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -49,10 +50,16 @@ export async function PUT(req: Request) {
         ? "PENDING"
         : user.verificationStatus;
 
+    const nextSlug =
+      !user.slug || companyName !== user.companyName || name !== user.name
+        ? await generateUniqueUserSlug(companyName || name, user.id)
+        : user.slug;
+
     const updated = await prisma.user.update({
       where: { id: user.id },
       data: {
         name,
+        slug: nextSlug,
         companyName,
         market,
         city,
@@ -66,6 +73,7 @@ export async function PUT(req: Request) {
       },
       select: {
         id: true,
+        slug: true,
         name: true,
         email: true,
         companyName: true,

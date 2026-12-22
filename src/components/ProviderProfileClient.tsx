@@ -373,7 +373,7 @@ export function ProviderProfileClient({
                     </div>
 
                     <div className="p-5">
-                      <Link href={`/business/${item.id}`} className="group/t block">
+                      <Link href={`/business/${item.slug || item.id}`} className="group/t block">
                         <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)] group-hover/t:text-[var(--jdh-accent-blue-dark)] group-hover/t:underline">
                           {item.title}
                         </h3>
@@ -404,7 +404,7 @@ export function ProviderProfileClient({
                         <span>{user ? "Book / Connect" : "Sign in"}</span>
                       </button>
                       <Link
-                        href={`/business/${item.id}`}
+                        href={`/business/${item.slug || item.id}`}
                         className="rounded-[6px] border border-[var(--jdh-border-light)] px-2.5 py-2 text-[12px] font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-muted)]"
                       >
                         <ArrowRight className="h-4 w-4" />
@@ -424,7 +424,7 @@ export function ProviderProfileClient({
                       <button
                         type="button"
                         title="Share this service link"
-                        onClick={() => void copyUrl(`svc-${item.id}`, `/business/${item.id}`)}
+                        onClick={() => void copyUrl(`svc-${item.id}`, `/business/${item.slug || item.id}`)}
                         className="flex items-center gap-1 rounded-[6px] border border-[var(--jdh-border-light)] px-2.5 py-2 text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)] hover:bg-[var(--jdh-surface-blue)]"
                       >
                         {copiedId === `svc-${item.id}` ? (

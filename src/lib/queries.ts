@@ -17,7 +17,7 @@ export async function loadInitialDiscoveryData(opts?: {
             ...(sectorName ? { segment: sectorName } : {}),
           },
           include: {
-            owner: { select: { id: true, name: true, companyName: true } },
+            owner: { select: { id: true, slug: true, name: true, companyName: true } },
             _count: { select: { enquiries: true } },
           },
           orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],

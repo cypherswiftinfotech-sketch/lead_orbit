@@ -1,5 +1,6 @@
 export interface UserProfile {
   id: string;
+  slug?: string | null;
   name: string;
   email: string;
   companyName: string | null;
@@ -18,6 +19,7 @@ export interface UserProfile {
 
 export interface ServiceListingItem {
   id: string;
+  slug?: string | null;
   ownerId: string;
   title: string;
   companyName: string;
@@ -52,7 +54,7 @@ export interface ServiceListingItem {
     prominence: number;
     completeness: number;
   };
-  owner: { id: string; name: string; companyName: string | null };
+  owner: { id: string; slug?: string | null; name: string; companyName: string | null };
   _count: { enquiries: number };
 }
 

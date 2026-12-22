@@ -11,6 +11,7 @@ model User {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
+  slug         String?  @unique
   passwordHash String
   companyName  String?
   role         String   @default("BOTH") // SEEKER | PROVIDER | BOTH
@@ -47,6 +48,7 @@ model ServiceListing {
   ownerId      String
   owner        User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   title        String
+  slug         String?  @unique
   companyName  String
   segment      String
   audience     String   @default("BOTH") // B2B | B2C | BOTH

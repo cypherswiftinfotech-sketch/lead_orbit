@@ -259,7 +259,7 @@ export function BusinessProfileClient({
                 </h1>
                 <p className="mt-1 text-[15px] font-semibold text-[var(--uc-color-3)]">
                   <Link
-                    href={`/provider/${listing.ownerId}`}
+                    href={`/provider/${listing.owner.slug || listing.ownerId}`}
                     className="hover:underline"
                   >
                     {listing.companyName}
@@ -327,7 +327,7 @@ export function BusinessProfileClient({
                   <span>Send Enquiry</span>
                 </button>
                 <Link
-                  href={`/provider/${listing.ownerId}`}
+                  href={`/provider/${listing.owner.slug || listing.ownerId}`}
                   className="flex items-center justify-center gap-2 rounded-[7px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-3)] hover:opacity-95"
                 >
                   <span>View Business Profile</span>

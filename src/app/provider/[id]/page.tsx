@@ -12,13 +12,17 @@ async function ProviderProfileLoader({
 }) {
   await connection();
   const { id } = await params;
+  const decoded = decodeURIComponent(id).trim();
 
   const [currentUser, provider] = await Promise.all([
     getCurrentUser(),
-    prisma.user.findUnique({
-      where: { id },
+    prisma.user.findFirst({
+      where: {
+        OR: [{ slug: decoded }, { id: decoded }],
+      },
       select: {
         id: true,
+        slug: true,
         name: true,
         companyName: true,
         role: true,
@@ -54,7 +58,7 @@ async function ProviderProfileLoader({
         : { isVerified: true }),
     },
     include: {
-      owner: { select: { id: true, name: true, companyName: true } },
+      owner: { select: { id: true, slug: true, name: true, companyName: true } },
       _count: { select: { enquiries: true } },
     },
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],

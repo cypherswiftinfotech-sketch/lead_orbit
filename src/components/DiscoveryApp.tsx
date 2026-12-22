@@ -1178,7 +1178,7 @@ export function DiscoveryApp({
                     .map((item) => (
                       <Link
                         key={`featured-${item.id}`}
-                        href={`/business/${item.id}`}
+                        href={`/business/${item.slug || item.id}`}
                         className="group flex items-center gap-3.5 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-3.5 transition-all hover:border-[var(--jdh-accent-orange)] hover:shadow-sm"
                       >
                         <img
@@ -1267,7 +1267,7 @@ export function DiscoveryApp({
 
                         <div className="p-5">
                           <div className="flex items-start justify-between gap-2">
-                            <Link href={`/business/${item.id}`} className="group/title block min-w-0">
+                            <Link href={`/business/${item.slug || item.id}`} className="group/title block min-w-0">
                               <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)] group-hover/title:text-[var(--jdh-accent-blue-dark)] group-hover/title:underline">
                                 {item.title}
                               </h3>
@@ -1300,7 +1300,7 @@ export function DiscoveryApp({
                             </div>
                           </div>
                           <Link
-                            href={`/provider/${item.ownerId}`}
+                            href={`/provider/${item.owner.slug || item.ownerId}`}
                             className="mt-0.5 inline-block text-[14px] font-semibold text-[var(--jdh-accent-blue-dark)] hover:underline"
                           >
                             {item.companyName}
@@ -1339,7 +1339,7 @@ export function DiscoveryApp({
                             <ArrowRight className="h-4 w-4" />
                           </button>
                           <Link
-                            href={`/business/${item.id}`}
+                            href={`/business/${item.slug || item.id}`}
                             className="shrink-0 rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] px-3 py-2.5 text-[13px] font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-muted)]"
                           >
                             View page
@@ -1347,7 +1347,7 @@ export function DiscoveryApp({
                           <button
                             type="button"
                             title="Copy shareable service link"
-                            onClick={() => void copyShareLink(item.id, `/business/${item.id}`)}
+                            onClick={() => void copyShareLink(item.id, `/business/${item.slug || item.id}`)}
                             className="shrink-0 rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] px-2.5 py-2.5 text-[13px] font-semibold text-[var(--jdh-accent-blue-dark)] hover:bg-[var(--jdh-surface-blue)]"
                           >
                             {copiedShareId === item.id ? (

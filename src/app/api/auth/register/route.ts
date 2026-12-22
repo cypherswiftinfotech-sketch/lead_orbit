@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { ensureSeeded } from "@/lib/seed";
+import { generateUniqueUserSlug } from "@/lib/slugs";
 
 export async function POST(req: Request) {
   try {
@@ -39,10 +40,12 @@ export async function POST(req: Request) {
       );
     }
 
+    const slug = await generateUniqueUserSlug(companyName || name);
     const user = await prisma.user.create({
       data: {
         name,
         email,
+        slug,
         passwordHash: hashPassword(password),
         companyName,
         role,
@@ -51,6 +54,7 @@ export async function POST(req: Request) {
       },
       select: {
         id: true,
+        slug: true,
         name: true,
         email: true,
         companyName: true,

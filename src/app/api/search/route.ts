@@ -95,7 +95,7 @@ export async function GET(req: Request) {
               owner: { verificationStatus: "VERIFIED" },
             },
             include: {
-              owner: { select: { id: true, name: true, companyName: true } },
+              owner: { select: { id: true, slug: true, name: true, companyName: true } },
               _count: { select: { enquiries: true } },
             },
             orderBy: { createdAt: "desc" },

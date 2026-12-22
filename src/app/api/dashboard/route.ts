@@ -28,7 +28,7 @@ export async function GET() {
     const outgoingEnquiries = await prisma.enquiry.findMany({
       where: { senderId: user.id },
       include: {
-        listing: { select: { id: true, title: true, companyName: true, city: true } },
+        listing: { select: { id: true, slug: true, title: true, companyName: true, city: true } },
         updates: { orderBy: { createdAt: "asc" } },
       },
       orderBy: { createdAt: "desc" },
@@ -101,7 +101,7 @@ export async function GET() {
         rating: true,
         comment: true,
         createdAt: true,
-        listing: { select: { id: true, title: true, companyName: true, city: true } },
+        listing: { select: { id: true, slug: true, title: true, companyName: true, city: true } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -112,6 +112,7 @@ export async function GET() {
         listing: {
           select: {
             id: true,
+            slug: true,
             title: true,
             companyName: true,
             segment: true,
@@ -133,6 +134,7 @@ export async function GET() {
         provider: {
           select: {
             id: true,
+            slug: true,
             name: true,
             companyName: true,
             city: true,
