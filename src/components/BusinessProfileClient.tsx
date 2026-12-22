@@ -198,7 +198,13 @@ export function BusinessProfileClient({
                   {listing.title}
                 </h1>
                 <p className="mt-1 text-[15px] font-semibold text-[var(--uc-color-3)]">
-                  {listing.companyName} · Contact: {listing.owner.name}
+                  <Link
+                    href={`/provider/${listing.ownerId}`}
+                    className="hover:underline"
+                  >
+                    {listing.companyName}
+                  </Link>{" "}
+                  · Contact: {listing.owner.name}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -259,6 +265,25 @@ export function BusinessProfileClient({
                 >
                   <Briefcase className="h-4 w-4" />
                   <span>Send Enquiry</span>
+                </button>
+                <Link
+                  href={`/provider/${listing.ownerId}`}
+                  className="flex items-center justify-center gap-2 rounded-[7px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] px-4 py-2.5 text-[14px] font-semibold text-[var(--uc-color-3)] hover:opacity-95"
+                >
+                  <span>View Business Profile</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const text = encodeURIComponent(
+                      `Check out ${listing.title} by ${listing.companyName} on Lead Orbit: ${window.location.href}`
+                    );
+                    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+                  }}
+                  className="flex items-center justify-center gap-2 rounded-[7px] border border-[var(--jdh-accent-green)] bg-[#EEFBF0] px-4 py-2.5 text-[14px] font-semibold text-[var(--jdh-accent-green)] hover:bg-[#DFF7E4]"
+                >
+                  <Share2 className="h-4 w-4" />
+                  <span>WhatsApp</span>
                 </button>
               </div>
             </div>

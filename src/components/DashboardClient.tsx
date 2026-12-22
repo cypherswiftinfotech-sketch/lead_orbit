@@ -7,11 +7,13 @@ import {
   ArrowRight,
   Briefcase,
   Calendar,
+  Check,
   CheckCircle2,
   GitBranch,
   Inbox,
   Package,
   Plus,
+  Share2,
   Sparkles,
   Ticket,
   Users,
@@ -527,6 +529,17 @@ export function DashboardClient({
   }
 
   const isSeeker = user?.role === "SEEKER";
+  const [copiedShareKey, setCopiedShareKey] = useState<string | null>(null);
+
+  async function copyShareUrl(key: string, path: string) {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${path}`);
+      setCopiedShareKey(key);
+      setTimeout(() => setCopiedShareKey(null), 2000);
+    } catch {
+      setCopiedShareKey(null);
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[var(--jdh-bg-page)]">
@@ -555,10 +568,36 @@ export function DashboardClient({
           </div>
 
           {user ? (
-            <span className="text-[13px] font-semibold text-[var(--jd-color-414e5a)]">
-              {user.companyName && !isSeeker ? `${user.companyName} · ` : ""}
-              {user.name} · {user.city} ({user.market})
-            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {!isSeeker && (
+                <>
+                  <Link
+                    href={`/provider/${user.id}`}
+                    className="rounded-[5px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] px-3 py-1.5 text-[12px] font-semibold text-[var(--uc-color-3)] hover:opacity-90"
+                  >
+                    Business Profile →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void copyShareUrl("header-profile", `/provider/${user.id}`)}
+                    className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[12px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+                  >
+                    {copiedShareKey === "header-profile" ? (
+                      <Check className="h-3.5 w-3.5 text-[var(--jdh-accent-green)]" />
+                    ) : (
+                      <Share2 className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {copiedShareKey === "header-profile" ? "Copied!" : "Share Business"}
+                    </span>
+                  </button>
+                </>
+              )}
+              <span className="text-[13px] font-semibold text-[var(--jd-color-414e5a)]">
+                {user.companyName && !isSeeker ? `${user.companyName} · ` : ""}
+                {user.name} · {user.city} ({user.market})
+              </span>
+            </div>
           ) : (
             <button
               type="button"
@@ -1224,6 +1263,18 @@ export function DashboardClient({
                                 >
                                   Public page →
                                 </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => void copyShareUrl(`svc-${l.id}`, `/business/${l.id}`)}
+                                  className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--jdh-border-light)] bg-white px-2.5 py-1 text-[11px] font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-muted)]"
+                                >
+                                  {copiedShareKey === `svc-${l.id}` ? (
+                                    <Check className="h-3 w-3 text-[var(--jdh-accent-green)]" />
+                                  ) : (
+                                    <Share2 className="h-3 w-3" />
+                                  )}
+                                  <span>{copiedShareKey === `svc-${l.id}` ? "Copied" : "Share"}</span>
+                                </button>
                                 <label className="cursor-pointer rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-2.5 py-1 text-[11px] font-semibold text-[var(--uc-color-1)] hover:border-[var(--uc-color-3)]">
                                   {l.imageUrl ? "Change photo" : "Upload photo"}
                                   <input
