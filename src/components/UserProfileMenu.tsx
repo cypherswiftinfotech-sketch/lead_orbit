@@ -89,8 +89,12 @@ export function UserProfileMenu({
           role="menu"
           className="font-uc absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
         >
-          {/* User Identity Header */}
-          <div className="border-b border-[var(--uc-color-7)] bg-gradient-to-r from-[#F7F4FF] to-[#EEF4FF] p-4">
+          {/* User Identity Header — Click to view full Profile House */}
+          <Link
+            href="/profile"
+            onClick={() => setOpen(false)}
+            className="block border-b border-[var(--uc-color-7)] bg-gradient-to-r from-[#F7F4FF] to-[#EEF4FF] p-4 transition-colors hover:from-[#EFE9FF] hover:to-[#E4EEFF]"
+          >
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--uc-color-3)] text-[14px] font-bold text-white">
                 {initials || "U"}
@@ -104,8 +108,8 @@ export function UserProfileMenu({
                     <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--jdh-accent-green)]" />
                   )}
                 </div>
-                <p className="truncate text-[12px] text-[var(--uc-color-4)]">
-                  {user.email}
+                <p className="truncate text-[12px] font-semibold text-[var(--uc-color-3)]">
+                  Click to view full profile →
                 </p>
               </div>
             </div>
@@ -121,70 +125,70 @@ export function UserProfileMenu({
                 {user.city} ({user.market})
               </span>
             </div>
-          </div>
+          </Link>
 
           {/* Navigation Links */}
           <div className="divide-y divide-[var(--uc-color-7)] py-1">
-            {isSeeker ? (
-              <div className="py-1">
-                <Link
-                  href="/dashboard?section=PLANS"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <CalendarClock className="h-4 w-4 text-[var(--uc-color-3)]" />
-                  <span>My Plans &amp; Schedule</span>
-                </Link>
-                <Link
-                  href="/dashboard?section=BOOKINGS"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <ClipboardList className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
-                  <span>My Bookings &amp; Tracking</span>
-                </Link>
-                <Link
-                  href="/dashboard?section=SAVED"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <Bookmark className="h-4 w-4 text-[var(--uc-color-3)]" />
-                  <span>Saved Services</span>
-                </Link>
-                <Link
-                  href="/dashboard?section=FAVORITES"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <Heart className="h-4 w-4 text-[var(--bms-accent)]" />
-                  <span>Favorite Businesses</span>
-                </Link>
-                <Link
-                  href="/dashboard?section=TRANSACTIONS"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <Receipt className="h-4 w-4 text-[var(--jdh-accent-green)]" />
-                  <span>Transactions &amp; History</span>
-                </Link>
-                <Link
-                  href="/dashboard?section=PROFILE"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <UserCog className="h-4 w-4 text-[var(--uc-color-2)]" />
-                  <span>Edit Profile &amp; Verification</span>
-                </Link>
-              </div>
-            ) : (
+            <div className="py-1">
+              <Link
+                href="/profile?section=PLANS"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+              >
+                <CalendarClock className="h-4 w-4 text-[var(--uc-color-3)]" />
+                <span>My Plans &amp; Schedule</span>
+              </Link>
+              <Link
+                href="/profile?section=BOOKINGS"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+              >
+                <ClipboardList className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
+                <span>My Bookings &amp; Tracking</span>
+              </Link>
+              <Link
+                href="/profile?section=SAVED"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+              >
+                <Bookmark className="h-4 w-4 text-[var(--uc-color-3)]" />
+                <span>Saved Services</span>
+              </Link>
+              <Link
+                href="/profile?section=FAVORITES"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+              >
+                <Heart className="h-4 w-4 text-[var(--bms-accent)]" />
+                <span>Favorite Businesses</span>
+              </Link>
+              <Link
+                href="/profile?section=TRANSACTIONS"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+              >
+                <Receipt className="h-4 w-4 text-[var(--jdh-accent-green)]" />
+                <span>Transactions &amp; History</span>
+              </Link>
+              <Link
+                href="/profile?section=PROFILE"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+              >
+                <UserCog className="h-4 w-4 text-[var(--uc-color-2)]" />
+                <span>Edit Profile &amp; Verification</span>
+              </Link>
+            </div>
+
+            {!isSeeker && (
               <div className="py-1">
                 <Link
                   href="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-blog-card-3)]"
                 >
-                  <Briefcase className="h-4 w-4 text-[var(--uc-color-3)]" />
-                  <span>Provider Dashboard</span>
+                  <Briefcase className="h-4 w-4" />
+                  <span>Provider Business Dashboard</span>
                 </Link>
                 <Link
                   href={`/provider/${user.slug || user.id}`}
@@ -193,14 +197,6 @@ export function UserProfileMenu({
                 >
                   <Building2 className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
                   <span>Public Business Profile</span>
-                </Link>
-                <Link
-                  href="/dashboard?tab=PROFILE"
-                  onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-                >
-                  <UserCog className="h-4 w-4 text-[var(--uc-color-2)]" />
-                  <span>Edit Profile &amp; KYC Verification</span>
                 </Link>
               </div>
             )}

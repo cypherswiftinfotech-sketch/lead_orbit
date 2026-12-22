@@ -295,7 +295,13 @@ export function SeekerProfileHub({
                   }`}
                 >
                   <BadgeCheck className="h-3.5 w-3.5" />
-                  {user.verificationStatus === "VERIFIED" ? "Verified Customer" : "Customer Account"}
+                  {user.verificationStatus === "VERIFIED"
+                    ? user.role === "SEEKER"
+                      ? "Verified Customer"
+                      : "Verified Provider"
+                    : user.role === "SEEKER"
+                      ? "Customer Account"
+                      : "Provider Account"}
                 </span>
               </div>
               <p className="mt-0.5 truncate text-[13px] text-[var(--uc-color-4)]">
