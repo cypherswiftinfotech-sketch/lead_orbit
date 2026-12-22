@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
+  Bookmark,
   Briefcase,
   Building2,
   Calendar,
@@ -14,6 +15,7 @@ import {
   Code2,
   GitBranch,
   Globe,
+  Heart,
   Home,
   LayoutGrid,
   LocateFixed,
@@ -94,6 +96,8 @@ export function DiscoveryApp({
   const [priority, setPriority] = useState<"BALANCED" | "NEAR_ME" | "TOP_RATED" | "FASTEST">("BALANCED");
   const [showAllOnHome, setShowAllOnHome] = useState(false);
   const [copiedShareId, setCopiedShareId] = useState<string | null>(null);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [categoryTiles, setCategoryTiles] = useState<DynamicCategoryTile[]>(INITIAL_CATEGORY_TILES);
   const [loading, setLoading] = useState(false);
 
@@ -242,6 +246,56 @@ export function DiscoveryApp({
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
+  }
+
+  useEffect(() => {
+    if (!user) {
+      setSavedIds(new Set());
+      setFavoriteIds(new Set());
+      return;
+    }
+    fetch("/api/bookmarks")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!json) return;
+        setSavedIds(new Set(json.savedListingIds ?? []));
+        setFavoriteIds(new Set(json.favoriteProviderIds ?? []));
+      })
+      .catch(() => {});
+  }, [user]);
+
+  async function toggleBookmark(type: "SAVED_SERVICE" | "FAVORITE_BUSINESS", targetId: string) {
+    if (!user) {
+      setAuthIntent("DEFAULT");
+      setAuthOpen(true);
+      return;
+    }
+    const res = await fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        type === "SAVED_SERVICE"
+          ? { type, listingId: targetId }
+          : { type, providerId: targetId }
+      ),
+    });
+    if (!res.ok) return;
+    const json = await res.json();
+    if (type === "SAVED_SERVICE") {
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (json.active) next.add(targetId);
+        else next.delete(targetId);
+        return next;
+      });
+    } else {
+      setFavoriteIds((prev) => {
+        const next = new Set(prev);
+        if (json.active) next.add(targetId);
+        else next.delete(targetId);
+        return next;
+      });
+    }
   }
 
   async function copyShareLink(key: string, path: string) {
@@ -1212,11 +1266,39 @@ export function DiscoveryApp({
                         </div>
 
                         <div className="p-5">
-                          <Link href={`/business/${item.id}`} className="group/title block">
-                            <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)] group-hover/title:text-[var(--jdh-accent-blue-dark)] group-hover/title:underline">
-                              {item.title}
-                            </h3>
-                          </Link>
+                          <div className="flex items-start justify-between gap-2">
+                            <Link href={`/business/${item.id}`} className="group/title block min-w-0">
+                              <h3 className="text-[17px] font-bold leading-[22px] text-[var(--jdh-text-primary)] group-hover/title:text-[var(--jdh-accent-blue-dark)] group-hover/title:underline">
+                                {item.title}
+                              </h3>
+                            </Link>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                title={savedIds.has(item.id) ? "Remove saved service" : "Save service"}
+                                onClick={() => void toggleBookmark("SAVED_SERVICE", item.id)}
+                                className={`rounded-[6px] p-1.5 transition-colors ${
+                                  savedIds.has(item.id)
+                                    ? "bg-[#F5F1FF] text-[var(--uc-color-3)]"
+                                    : "text-[var(--jdh-text-secondary)] hover:bg-[var(--jdh-surface-muted)]"
+                                }`}
+                              >
+                                <Bookmark className={`h-4 w-4 ${savedIds.has(item.id) ? "fill-current" : ""}`} />
+                              </button>
+                              <button
+                                type="button"
+                                title={favoriteIds.has(item.ownerId) ? "Unfavorite business" : "Favorite business"}
+                                onClick={() => void toggleBookmark("FAVORITE_BUSINESS", item.ownerId)}
+                                className={`rounded-[6px] p-1.5 transition-colors ${
+                                  favoriteIds.has(item.ownerId)
+                                    ? "bg-[#FFF1F3] text-[var(--bms-accent)]"
+                                    : "text-[var(--jdh-text-secondary)] hover:bg-[var(--jdh-surface-muted)]"
+                                }`}
+                              >
+                                <Heart className={`h-4 w-4 ${favoriteIds.has(item.ownerId) ? "fill-current" : ""}`} />
+                              </button>
+                            </div>
+                          </div>
                           <Link
                             href={`/provider/${item.ownerId}`}
                             className="mt-0.5 inline-block text-[14px] font-semibold text-[var(--jdh-accent-blue-dark)] hover:underline"

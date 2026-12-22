@@ -95,7 +95,60 @@ export async function GET() {
 
     const myReviews = await prisma.review.findMany({
       where: { userId: user.id },
-      select: { listingId: true, rating: true, comment: true },
+      select: {
+        id: true,
+        listingId: true,
+        rating: true,
+        comment: true,
+        createdAt: true,
+        listing: { select: { id: true, title: true, companyName: true, city: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const savedServices = await prisma.savedService.findMany({
+      where: { userId: user.id },
+      include: {
+        listing: {
+          select: {
+            id: true,
+            title: true,
+            companyName: true,
+            segment: true,
+            city: true,
+            market: true,
+            priceRange: true,
+            imageUrl: true,
+            rating: true,
+            reviewCount: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const favoriteBusinesses = await prisma.favoriteBusiness.findMany({
+      where: { userId: user.id },
+      include: {
+        provider: {
+          select: {
+            id: true,
+            name: true,
+            companyName: true,
+            city: true,
+            market: true,
+            verificationStatus: true,
+            _count: { select: { listings: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const notifications = await prisma.notificationLog.findMany({
+      where: { toEmail: user.email },
+      orderBy: { createdAt: "desc" },
+      take: 25,
     });
 
     return NextResponse.json({
@@ -110,6 +163,9 @@ export async function GET() {
       createdReferrals,
       assignedReferrals,
       myReviews,
+      savedServices,
+      favoriteBusinesses,
+      notifications,
     });
   } catch (err) {
     console.error("Dashboard GET error:", err);

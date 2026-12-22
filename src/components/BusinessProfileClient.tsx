@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   BadgeCheck,
+  Bookmark,
   Briefcase,
   Calendar,
   Check,
   Clock,
   Eye,
   Globe,
+  Heart,
   Mail,
   MapPin,
   Phone,
@@ -57,6 +59,40 @@ export function BusinessProfileClient({
   const [pendingAction, setPendingAction] = useState<ActiveAction>(null);
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
   const [copied, setCopied] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+  const [isFav, setIsFav] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    fetch("/api/bookmarks")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        setIsSaved((j.savedListingIds ?? []).includes(listing.id));
+        setIsFav((j.favoriteProviderIds ?? []).includes(listing.ownerId));
+      })
+      .catch(() => {});
+  }, [user, listing.id, listing.ownerId]);
+
+  async function toggleBookmark(type: "SAVED_SERVICE" | "FAVORITE_BUSINESS") {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    const res = await fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(
+        type === "SAVED_SERVICE"
+          ? { type, listingId: listing.id }
+          : { type, providerId: listing.ownerId }
+      ),
+    });
+    if (!res.ok) return;
+    const j = await res.json();
+    if (type === "SAVED_SERVICE") setIsSaved(Boolean(j.active));
+    else setIsFav(Boolean(j.active));
+  }
 
   const areasList = (listing.serviceAreas ?? "")
     .split(",")
@@ -110,6 +146,30 @@ export function BusinessProfileClient({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void toggleBookmark("SAVED_SERVICE")}
+              className={`flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-[12px] font-semibold ${
+                isSaved
+                  ? "border-[var(--uc-color-3)] bg-[#F5F1FF] text-[var(--uc-color-3)]"
+                  : "border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] text-[var(--jdh-text-primary)]"
+              }`}
+            >
+              <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-current" : ""}`} />
+              <span className="hidden sm:inline">{isSaved ? "Saved" : "Save"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void toggleBookmark("FAVORITE_BUSINESS")}
+              className={`flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-[12px] font-semibold ${
+                isFav
+                  ? "border-[var(--bms-accent)] bg-[#FFF1F3] text-[var(--bms-accent)]"
+                  : "border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] text-[var(--jdh-text-primary)]"
+              }`}
+            >
+              <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`} />
+              <span className="hidden sm:inline">{isFav ? "Favorited" : "Favorite"}</span>
+            </button>
             <button
               type="button"
               onClick={() => void handleCopyShareLink()}

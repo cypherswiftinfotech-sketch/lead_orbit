@@ -24,6 +24,7 @@ import { computeProfileCompleteness } from "@/lib/gmb-ranking";
 import { AuthModal } from "./AuthModal";
 import { ServiceProgressTracker, type EnquiryUpdateItem } from "./ServiceProgressTracker";
 import { AccountProfileCard } from "./AccountProfileCard";
+import { SeekerProfileHub, type SeekerHubData } from "./SeekerProfileHub";
 
 interface DashboardData {
   user: UserProfile;
@@ -148,10 +149,16 @@ interface DashboardData {
     }>;
   }>;
   myReviews?: Array<{
+    id?: string;
     listingId: string;
     rating: number;
     comment: string;
+    createdAt?: string;
+    listing?: { id: string; title: string; companyName: string; city: string };
   }>;
+  savedServices?: SeekerHubData["savedServices"];
+  favoriteBusinesses?: SeekerHubData["favoriteBusinesses"];
+  notifications?: SeekerHubData["notifications"];
 }
 
 type DashTab = "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER" | "PROFILE";
@@ -645,215 +652,22 @@ export function DashboardClient({
               </button>
             </div>
           ) : (
-            <div className="space-y-6">
-              {/* Seeker Account Details & KYC Verification */}
-              <AccountProfileCard
-                user={user}
-                onUpdated={(updated) => setUser(updated)}
-              />
-
-              <div className="grid gap-6 lg:grid-cols-2">
-                {/* Outgoing Appointments, Calls & Enquiries */}
-                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                    My booked appointments, calls & enquiries ({data.outgoingEnquiries.length})
-                  </h2>
-                  {data.outgoingEnquiries.length === 0 ? (
-                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-                      You have not booked any appointments or contacted providers yet.
-                    </p>
-                  ) : (
-                    <div className="mt-3 space-y-3">
-                      {data.outgoingEnquiries.map((oe) => {
-                        const existingReview = data.myReviews?.find(
-                          (r) => r.listingId === oe.listing.id
-                        );
-                        const isReviewing = reviewingListingId === oe.listing.id;
-                        return (
-                          <div
-                            key={oe.id}
-                            className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--uc-color-8)] p-4"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
-                                {oe.listing.companyName} — {oe.listing.title}
-                              </p>
-                              <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-timer-countdown)]">
-                                {oe.status}
-                              </span>
-                            </div>
-                            <p className="mt-1 text-[13px] text-[var(--uc-color-2)]">
-                              {oe.requirement}
-                            </p>
-
-                            <ServiceProgressTracker
-                              enquiryId={oe.id}
-                              status={oe.status}
-                              updates={oe.updates}
-                              viewerRole="SEEKER"
-                              onUpdated={() => void loadDashboard()}
-                            />
-
-                            <div className="mt-3 border-t border-[var(--uc-color-7)] pt-2.5">
-                              {existingReview ? (
-                                <p className="text-[12px] font-semibold text-[var(--jd-bg-green)]">
-                                  Verified review submitted: {existingReview.rating}/5 ★
-                                  {existingReview.comment ? ` — "${existingReview.comment}"` : ""}
-                                </p>
-                              ) : isReviewing ? (
-                                <div className="space-y-2">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-[12px] font-semibold text-[var(--uc-color-1)]">
-                                      Rating:
-                                    </span>
-                                    {[1, 2, 3, 4, 5].map((star) => (
-                                      <button
-                                        key={star}
-                                        type="button"
-                                        onClick={() => setReviewRating(star)}
-                                        className={`rounded-[4px] px-2.5 py-1 text-[12px] font-bold ${
-                                          reviewRating >= star
-                                            ? "bg-[var(--jd-bg-green)] text-white"
-                                            : "border border-[var(--uc-color-6)] text-[var(--uc-color-2)]"
-                                        }`}
-                                      >
-                                        {star} ★
-                                      </button>
-                                    ))}
-                                  </div>
-                                  <input
-                                    type="text"
-                                    value={reviewComment}
-                                    onChange={(e) => setReviewComment(e.target.value)}
-                                    placeholder="Share your experience with this service..."
-                                    className="w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] text-[var(--uc-color-1)]"
-                                  />
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      type="button"
-                                      disabled={reviewSaving}
-                                      onClick={() => submitReview(oe.listing.id)}
-                                      className="rounded-[4px] bg-[var(--uc-color-3)] px-3 py-1.5 text-[12px] font-semibold text-white disabled:opacity-50"
-                                    >
-                                      {reviewSaving ? "Submitting..." : "Submit Review"}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => setReviewingListingId(null)}
-                                      className="text-[12px] font-semibold text-[var(--uc-color-4)] hover:underline"
-                                    >
-                                      Cancel
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setReviewingListingId(oe.listing.id);
-                                    setReviewRating(5);
-                                    setReviewComment("");
-                                  }}
-                                  className="rounded-[4px] border border-[var(--uc-color-3)] bg-[var(--uc-color-8)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-light-blues)]"
-                                >
-                                  Rate & Review Service
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
-
-                {/* My Event Tickets */}
-                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                    My event tickets ({data.myRegistrations.length})
-                  </h2>
-                  {data.myRegistrations.length === 0 ? (
-                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-                      You have not registered for any events yet.
-                    </p>
-                  ) : (
-                    <div className="mt-3 space-y-3">
-                      {data.myRegistrations.map((reg) => (
-                        <div
-                          key={reg.id}
-                          className="flex items-start justify-between gap-3 rounded-[8px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-light-blues)] p-4"
-                        >
-                          <div>
-                            <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
-                              {reg.event.title}
-                            </p>
-                            <p className="text-[13px] text-[var(--uc-color-2)]">
-                              {reg.event.mode} · {reg.event.city} · {reg.event.venueOrLink}
-                            </p>
-                          </div>
-                          <span className="flex items-center gap-1 rounded-[4px] bg-[var(--uc-color-8)] px-2.5 py-1 text-[12px] font-bold text-[var(--uc-color-3)]">
-                            <Ticket className="h-3.5 w-3.5" />
-                            {reg.ticketCode}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                {/* My Resale Requests */}
-                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                    My resale requests ({data.myResaleEnquiries.length})
-                  </h2>
-                  {data.myResaleEnquiries.length === 0 ? (
-                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-                      No resale requests submitted yet.
-                    </p>
-                  ) : (
-                    <div className="mt-3 space-y-2">
-                      {data.myResaleEnquiries.map((re) => (
-                        <div
-                          key={re.id}
-                          className="rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jd-bg-light-blues)] p-3 text-[13px]"
-                        >
-                          <strong>{re.offer.title}</strong> ({re.offer.makerName}) —{" "}
-                          {re.message}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-
-                {/* My Submitted Referrals */}
-                <section className="rounded-[8px] border border-[var(--uc-color-6)] p-5">
-                  <h2 className="text-[18px] font-bold text-[var(--uc-color-1)]">
-                    My referral requests ({data.createdReferrals.length})
-                  </h2>
-                  {data.createdReferrals.length === 0 ? (
-                    <p className="mt-2 text-[14px] text-[var(--uc-color-4)]">
-                      No referral requirements posted yet.
-                    </p>
-                  ) : (
-                    <div className="mt-3 space-y-2">
-                      {data.createdReferrals.map((ref) => (
-                        <div
-                          key={ref.id}
-                          className="rounded-[8px] border border-[var(--uc-color-7)] p-3 text-[13px]"
-                        >
-                          <div className="flex items-center justify-between">
-                            <strong>{ref.title}</strong>
-                            <span className="rounded-[4px] bg-[var(--jd-bg-avatar-odd)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jd-text-discount-off)]">
-                              {ref.status} · {ref.rewardValue}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              </div>
-            </div>
+            <SeekerProfileHub
+              user={user}
+              data={data}
+              onUserUpdated={(updated) => setUser(updated)}
+              onRefresh={() => void loadDashboard()}
+              reviewState={{
+                reviewingListingId,
+                setReviewingListingId,
+                reviewRating,
+                setReviewRating,
+                reviewComment,
+                setReviewComment,
+                reviewSaving,
+                submitReview,
+              }}
+            />
           )
         ) : (
           <>

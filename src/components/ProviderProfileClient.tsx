@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   BadgeCheck,
+  Bookmark,
   Briefcase,
   Building2,
   Calendar,
   Check,
   Eye,
+  Heart,
   Mail,
   MapPin,
   Phone,
@@ -62,6 +64,57 @@ export function ProviderProfileClient({
   const [pendingAction, setPendingAction] = useState<ActiveAction>(null);
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isFav, setIsFav] = useState(false);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!user) return;
+    fetch("/api/bookmarks")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        setIsFav((j.favoriteProviderIds ?? []).includes(provider.id));
+        setSavedIds(new Set(j.savedListingIds ?? []));
+      })
+      .catch(() => {});
+  }, [user, provider.id]);
+
+  async function toggleFavoriteBusiness() {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    const res = await fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "FAVORITE_BUSINESS", providerId: provider.id }),
+    });
+    if (res.ok) {
+      const j = await res.json();
+      setIsFav(Boolean(j.active));
+    }
+  }
+
+  async function toggleSavedService(listingId: string) {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    const res = await fetch("/api/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "SAVED_SERVICE", listingId }),
+    });
+    if (res.ok) {
+      const j = await res.json();
+      setSavedIds((prev) => {
+        const next = new Set(prev);
+        if (j.active) next.add(listingId);
+        else next.delete(listingId);
+        return next;
+      });
+    }
+  }
 
   const displayName = provider.companyName || provider.name;
   const totalViews = listings.reduce((sum, l) => sum + (l.viewCount ?? 0), 0);
@@ -118,6 +171,18 @@ export function ProviderProfileClient({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void toggleFavoriteBusiness()}
+              className={`flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-[12px] font-semibold ${
+                isFav
+                  ? "border-[var(--bms-accent)] bg-[#FFF1F3] text-[var(--bms-accent)]"
+                  : "border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] text-[var(--jdh-text-primary)]"
+              }`}
+            >
+              <Heart className={`h-3.5 w-3.5 ${isFav ? "fill-current" : ""}`} />
+              <span className="hidden sm:inline">{isFav ? "Favorited" : "Favorite"}</span>
+            </button>
             <button
               type="button"
               onClick={() => void copyUrl("profile")}
@@ -344,6 +409,18 @@ export function ProviderProfileClient({
                       >
                         <ArrowRight className="h-4 w-4" />
                       </Link>
+                      <button
+                        type="button"
+                        title={savedIds.has(item.id) ? "Remove saved service" : "Save service"}
+                        onClick={() => void toggleSavedService(item.id)}
+                        className={`rounded-[6px] border px-2.5 py-2 text-[12px] font-semibold ${
+                          savedIds.has(item.id)
+                            ? "border-[var(--uc-color-3)] bg-[#F5F1FF] text-[var(--uc-color-3)]"
+                            : "border-[var(--jdh-border-light)] text-[var(--jdh-text-secondary)] hover:bg-[var(--jdh-surface-muted)]"
+                        }`}
+                      >
+                        <Bookmark className={`h-3.5 w-3.5 ${savedIds.has(item.id) ? "fill-current" : ""}`} />
+                      </button>
                       <button
                         type="button"
                         title="Share this service link"
