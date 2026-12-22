@@ -275,6 +275,58 @@ export function SeekerProfileHub({
 
   return (
     <div className="font-uc space-y-6">
+      {/* Quick Summary KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <button
+          type="button"
+          onClick={() => setSection("PLANS")}
+          className="rounded-[10px] border border-[var(--uc-color-6)] border-l-4 border-l-[var(--uc-color-3)] bg-[var(--uc-color-8)] p-4 text-left shadow-2xs transition-shadow hover:shadow-sm"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+            Upcoming Plans
+          </p>
+          <p className="mt-1 text-[24px] font-bold text-[var(--uc-color-1)]">
+            {upcomingPlans.length}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection("BOOKINGS")}
+          className="rounded-[10px] border border-[var(--uc-color-6)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--uc-color-8)] p-4 text-left shadow-2xs transition-shadow hover:shadow-sm"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+            Total Bookings
+          </p>
+          <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-blue-dark)]">
+            {data.outgoingEnquiries.length}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection("SAVED")}
+          className="rounded-[10px] border border-[var(--uc-color-6)] border-l-4 border-l-[var(--jdh-accent-orange)] bg-[var(--uc-color-8)] p-4 text-left shadow-2xs transition-shadow hover:shadow-sm"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+            Saved Services
+          </p>
+          <p className="mt-1 text-[24px] font-bold text-[var(--jdh-accent-orange)]">
+            {savedList.length}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSection("FAVORITES")}
+          className="rounded-[10px] border border-[var(--uc-color-6)] border-l-4 border-l-[var(--bms-accent)] bg-[var(--uc-color-8)] p-4 text-left shadow-2xs transition-shadow hover:shadow-sm"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+            Favorite Businesses
+          </p>
+          <p className="mt-1 text-[24px] font-bold text-[var(--bms-accent)]">
+            {favList.length}
+          </p>
+        </button>
+      </div>
+
       {/* Urban Company style Top Profile Header + Refer & Earn Banner */}
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="flex items-center justify-between gap-4 rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 shadow-2xs lg:col-span-7">

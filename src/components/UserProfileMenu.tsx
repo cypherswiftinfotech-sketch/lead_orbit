@@ -3,20 +3,31 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   BadgeCheck,
   Bookmark,
   Briefcase,
   Building2,
   CalendarClock,
   ChevronDown,
+  ChevronRight,
   ClipboardList,
   Heart,
   LogOut,
   Receipt,
   ShieldCheck,
+  Sparkles,
   UserCog,
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
+
+function formatCity(city: string) {
+  return city
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
 
 export function UserProfileMenu({
   user,
@@ -65,7 +76,7 @@ export function UserProfileMenu({
         onClick={() => setOpen((prev) => !prev)}
         className="flex items-center gap-2 rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] py-1 pl-1.5 pr-3 text-left shadow-2xs transition-all hover:border-[var(--uc-color-3)] hover:bg-[var(--jd-bg-light-blues)]"
       >
-        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--uc-color-3)] text-[12px] font-bold text-white">
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--uc-color-3)] to-[#4F26C9] text-[12px] font-bold text-white shadow-2xs">
           {initials || "U"}
           {user.verificationStatus === "VERIFIED" && (
             <span
@@ -78,7 +89,7 @@ export function UserProfileMenu({
           {user.name}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 text-[var(--uc-color-4)] transition-transform ${
+          className={`h-3.5 w-3.5 text-[var(--uc-color-4)] transition-transform duration-200 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -87,134 +98,172 @@ export function UserProfileMenu({
       {open && (
         <div
           role="menu"
-          className="font-uc absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+          className="font-uc absolute right-0 z-50 mt-2.5 w-80 overflow-hidden rounded-[14px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] shadow-[0_18px_48px_rgba(15,15,15,0.14)]"
         >
-          {/* User Identity Header — Click to view full Profile House */}
-          <Link
-            href="/profile"
-            onClick={() => setOpen(false)}
-            className="block border-b border-[var(--uc-color-7)] bg-gradient-to-r from-[#F7F4FF] to-[#EEF4FF] p-4 transition-colors hover:from-[#EFE9FF] hover:to-[#E4EEFF]"
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--uc-color-3)] text-[14px] font-bold text-white">
+          {/* High-End Identity Header */}
+          <div className="border-b border-[var(--uc-color-7)] bg-gradient-to-br from-[#F6F2FF] via-[#F4F7FF] to-white p-4">
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--uc-color-3)] to-[#4F26C9] text-[15px] font-bold text-white shadow-xs ring-2 ring-white">
                 {initials || "U"}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <p className="truncate text-[14px] font-bold text-[var(--uc-color-1)]">
+                  <p className="truncate text-[15px] font-bold text-[var(--uc-color-1)]">
                     {user.name}
                   </p>
                   {user.verificationStatus === "VERIFIED" && (
                     <BadgeCheck className="h-4 w-4 shrink-0 text-[var(--jdh-accent-green)]" />
                   )}
                 </div>
-                <p className="truncate text-[12px] font-semibold text-[var(--uc-color-3)]">
-                  Click to view full profile →
+                <p className="truncate text-[12px] text-[var(--uc-color-4)]">
+                  {user.email}
                 </p>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span
+                    className={`rounded-[200px] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white ${
+                      isSeeker ? "bg-[var(--jd-bg-dc-primary)]" : "bg-[var(--uc-color-3)]"
+                    }`}
+                  >
+                    {isSeeker ? "Service Seeker" : "Service Provider"}
+                  </span>
+                  <span className="rounded-[200px] border border-[var(--uc-color-6)] bg-white px-2 py-0.5 text-[10px] font-semibold text-[var(--uc-color-2)]">
+                    {formatCity(user.city)} ({user.market})
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span
-                className={`rounded-[200px] px-2.5 py-0.5 text-[10px] font-bold text-white ${
-                  isSeeker ? "bg-[var(--jd-bg-dc-primary)]" : "bg-[var(--uc-color-3)]"
-                }`}
-              >
-                {isSeeker ? "Service Seeker" : "Service Provider"}
-              </span>
-              <span className="rounded-[200px] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[var(--uc-color-2)]">
-                {user.city} ({user.market})
-              </span>
-            </div>
-          </Link>
 
-          {/* Navigation Links */}
-          <div className="divide-y divide-[var(--uc-color-7)] py-1">
-            <div className="py-1">
-              <Link
-                href="/profile?section=PLANS"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-              >
-                <CalendarClock className="h-4 w-4 text-[var(--uc-color-3)]" />
-                <span>My Plans &amp; Schedule</span>
-              </Link>
+            <Link
+              href="/profile"
+              onClick={() => setOpen(false)}
+              className="mt-3.5 flex w-full items-center justify-between rounded-[8px] bg-[var(--uc-color-1)] px-3.5 py-2 text-[12px] font-bold text-white transition-opacity hover:opacity-90"
+            >
+              <span className="flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--uc-color-5)]" />
+                Open My Profile House
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {/* 2x2 Quick Access Tiles */}
+          <div className="grid grid-cols-2 gap-2 border-b border-[var(--uc-color-7)] bg-[var(--jdh-bg-page)]/60 p-3">
+            <Link
+              href="/profile?section=PLANS"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-white p-2.5 text-[12px] font-semibold text-[var(--uc-color-1)] transition-all hover:border-[var(--uc-color-3)] hover:shadow-2xs"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[#F5F1FF] text-[var(--uc-color-3)]">
+                <CalendarClock className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate">My Plans</span>
+            </Link>
+            <Link
+              href="/profile?section=SAVED"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-white p-2.5 text-[12px] font-semibold text-[var(--uc-color-1)] transition-all hover:border-[var(--uc-color-3)] hover:shadow-2xs"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue-dark)]">
+                <Bookmark className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate">Saved</span>
+            </Link>
+            <Link
+              href="/profile?section=FAVORITES"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-white p-2.5 text-[12px] font-semibold text-[var(--uc-color-1)] transition-all hover:border-[var(--bms-accent)] hover:shadow-2xs"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[#FFF1F3] text-[var(--bms-accent)]">
+                <Heart className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate">Favorites</span>
+            </Link>
+            <Link
+              href="/profile?section=TRANSACTIONS"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-[8px] border border-[var(--uc-color-6)] bg-white p-2.5 text-[12px] font-semibold text-[var(--uc-color-1)] transition-all hover:border-[var(--jdh-accent-green)] hover:shadow-2xs"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] bg-[#EEFBF0] text-[var(--jdh-accent-green)]">
+                <Receipt className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate">History</span>
+            </Link>
+          </div>
+
+          {/* Structured Menu List */}
+          <div className="divide-y divide-[var(--uc-color-7)]">
+            <div className="py-1.5">
               <Link
                 href="/profile?section=BOOKINGS"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+                className="flex items-center justify-between px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
               >
-                <ClipboardList className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
-                <span>My Bookings &amp; Tracking</span>
-              </Link>
-              <Link
-                href="/profile?section=SAVED"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-              >
-                <Bookmark className="h-4 w-4 text-[var(--uc-color-3)]" />
-                <span>Saved Services</span>
-              </Link>
-              <Link
-                href="/profile?section=FAVORITES"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-              >
-                <Heart className="h-4 w-4 text-[var(--bms-accent)]" />
-                <span>Favorite Businesses</span>
-              </Link>
-              <Link
-                href="/profile?section=TRANSACTIONS"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
-              >
-                <Receipt className="h-4 w-4 text-[var(--jdh-accent-green)]" />
-                <span>Transactions &amp; History</span>
+                <span className="flex items-center gap-2.5">
+                  <ClipboardList className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
+                  <span>My Bookings &amp; Tracking</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--uc-color-4)]" />
               </Link>
               <Link
                 href="/profile?section=PROFILE"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+                className="flex items-center justify-between px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
               >
-                <UserCog className="h-4 w-4 text-[var(--uc-color-2)]" />
-                <span>Edit Profile &amp; Verification</span>
+                <span className="flex items-center gap-2.5">
+                  <UserCog className="h-4 w-4 text-[var(--uc-color-2)]" />
+                  <span>Edit Profile &amp; KYC Verification</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--uc-color-4)]" />
               </Link>
             </div>
 
             {!isSeeker && (
-              <div className="py-1">
+              <div className="py-1.5">
+                <p className="px-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+                  Business Workspace
+                </p>
                 <Link
                   href="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-blog-card-3)]"
+                  className="flex items-center justify-between px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-blog-card-3)]"
                 >
-                  <Briefcase className="h-4 w-4" />
-                  <span>Provider Business Dashboard</span>
+                  <span className="flex items-center gap-2.5">
+                    <Briefcase className="h-4 w-4" />
+                    <span>Provider Business Dashboard</span>
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
                   href={`/provider/${user.slug || user.id}`}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+                  className="flex items-center justify-between px-4 py-2 text-[13px] font-medium text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
                 >
-                  <Building2 className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
-                  <span>Public Business Profile</span>
+                  <span className="flex items-center gap-2.5">
+                    <Building2 className="h-4 w-4 text-[var(--jdh-accent-blue)]" />
+                    <span>Public Business Profile</span>
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-[var(--uc-color-4)]" />
                 </Link>
               </div>
             )}
 
             {user.isAdmin && (
-              <div className="py-1">
+              <div className="py-1.5">
                 <Link
                   href="/admin"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-blog-card-3)]"
+                  className="flex items-center justify-between px-4 py-2 text-[13px] font-semibold text-[var(--uc-color-3)] hover:bg-[var(--jd-bg-blog-card-3)]"
                 >
-                  <ShieldCheck className="h-4 w-4" />
-                  <span>Admin Panel</span>
+                  <span className="flex items-center gap-2.5">
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>Admin Panel</span>
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             )}
 
-            <div className="py-1">
+            <div className="py-1.5">
               <button
                 type="button"
                 onClick={() => {
