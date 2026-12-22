@@ -63,6 +63,7 @@ import { ActionModal, type ActiveAction } from "./ActionModal";
 import { SiteFooter } from "./SiteFooter";
 import { MobileBottomNav } from "./MobileBottomNav";
 import { ExploreShowcaseSections } from "./ExploreShowcaseSections";
+import { UserProfileMenu } from "./UserProfileMenu";
 
 export type PartTab = "ALL" | "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
 type MarketFilter = string;
@@ -598,18 +599,7 @@ export function DiscoveryApp({
             )}
 
             {user ? (
-              <div className="flex items-center gap-2">
-                <span className="hidden text-[13px] font-medium text-[var(--jd-color-414e5a)] md:inline">
-                  {user.name} ({user.market})
-                </span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
-                >
-                  Sign out
-                </button>
-              </div>
+              <UserProfileMenu user={user} onLogout={handleLogout} />
             ) : (
               <button
                 type="button"

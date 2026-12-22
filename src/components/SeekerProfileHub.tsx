@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -153,6 +153,24 @@ export function SeekerProfileHub({
 }) {
   const [section, setSection] = useState<ProfileSection>("PLANS");
   const [removingId, setRemovingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("section")?.toUpperCase();
+    if (
+      s === "PLANS" ||
+      s === "BOOKINGS" ||
+      s === "SAVED" ||
+      s === "FAVORITES" ||
+      s === "RATINGS" ||
+      s === "TRANSACTIONS" ||
+      s === "NOTIFICATIONS" ||
+      s === "PROFILE" ||
+      s === "HELP"
+    ) {
+      setSection(s);
+    }
+  }, []);
 
   const upcomingPlans = useMemo(() => {
     const items: Array<{

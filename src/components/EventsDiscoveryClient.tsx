@@ -18,6 +18,7 @@ import { detectLiveLocation } from "@/lib/geolocation";
 import { AuthModal } from "./AuthModal";
 import { ActionModal, type ActiveAction } from "./ActionModal";
 import { SiteFooter } from "./SiteFooter";
+import { UserProfileMenu } from "./UserProfileMenu";
 import { MobileBottomNav } from "./MobileBottomNav";
 
 interface EventCategoryConfig {
@@ -257,13 +258,7 @@ export function EventsDiscoveryClient({
             )}
 
             {user ? (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-[8px] border border-black/10 px-3.5 py-1.5 text-[13px] font-semibold text-[var(--bms-text-body)] transition-colors hover:bg-[var(--bms-bg)]"
-              >
-                Sign out
-              </button>
+              <UserProfileMenu user={user} onLogout={handleLogout} />
             ) : (
               <button
                 type="button"

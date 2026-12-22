@@ -176,6 +176,20 @@ export function DashboardClient({
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [data, setData] = useState<DashboardData | null>(null);
   const [tab, setTab] = useState<DashTab>("LEAD_GEN");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("tab")?.toUpperCase();
+    if (
+      t === "LEAD_GEN" ||
+      t === "NETWORKING" ||
+      t === "RESELLING" ||
+      t === "REFER" ||
+      t === "PROFILE"
+    ) {
+      setTab(t);
+    }
+  }, []);
   const [loading, setLoading] = useState(Boolean(initialUser));
   const [authOpen, setAuthOpen] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
