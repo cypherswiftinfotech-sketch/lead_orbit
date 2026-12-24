@@ -24,6 +24,7 @@ async function ProviderProfileLoader({
         id: true,
         slug: true,
         name: true,
+        email: true,
         companyName: true,
         role: true,
         city: true,
@@ -31,6 +32,12 @@ async function ProviderProfileLoader({
         phone: true,
         address: true,
         bio: true,
+        avatarUrl: true,
+        headline: true,
+        website: true,
+        showPhonePublic: true,
+        showEmailPublic: true,
+        isPublicProfileActive: true,
         verificationStatus: true,
         createdAt: true,
       },
@@ -42,12 +49,24 @@ async function ProviderProfileLoader({
   }
 
   const canView =
-    provider.verificationStatus === "VERIFIED" ||
+    (provider.verificationStatus === "VERIFIED" && provider.isPublicProfileActive) ||
     currentUser?.id === provider.id ||
     Boolean(currentUser?.isAdmin);
 
   if (!canView) {
     notFound();
+  }
+
+  if (currentUser?.id !== provider.id) {
+    await prisma.profileViewLog.create({
+      data: {
+        providerId: provider.id,
+        viewerId: currentUser?.id ?? null,
+        viewerName: currentUser?.name ?? null,
+        viewerCity: currentUser?.city ?? null,
+        source: "DIRECT",
+      },
+    });
   }
 
   const listings = await prisma.serviceListing.findMany({
@@ -64,10 +83,40 @@ async function ProviderProfileLoader({
     orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
   });
 
+  const featuredItems = await prisma.profileFeaturedItem.findMany({
+    where: { userId: provider.id },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const endorsements = await prisma.partnerEndorsement.findMany({
+    where: { toProviderId: provider.id },
+    include: {
+      fromUser: {
+        select: {
+          id: true,
+          slug: true,
+          name: true,
+          companyName: true,
+          city: true,
+          verificationStatus: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  const safeProvider = {
+    ...provider,
+    phone: provider.showPhonePublic ? provider.phone : null,
+    email: provider.showEmailPublic ? provider.email : null,
+  };
+
   return (
     <ProviderProfileClient
-      provider={JSON.parse(JSON.stringify(provider))}
+      provider={JSON.parse(JSON.stringify(safeProvider))}
       listings={JSON.parse(JSON.stringify(listings))}
+      featuredItems={JSON.parse(JSON.stringify(featuredItems))}
+      initialEndorsements={JSON.parse(JSON.stringify(endorsements))}
       initialUser={currentUser ? JSON.parse(JSON.stringify(currentUser)) : null}
     />
   );

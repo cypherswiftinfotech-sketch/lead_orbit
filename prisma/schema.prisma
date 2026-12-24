@@ -18,10 +18,16 @@ model User {
   isAdmin      Boolean  @default(false)
   market              String   @default("IN")   // IN | US
   city                String   @default("Mumbai")
-  phone               String?
-  address             String?
-  bio                 String?
-  verificationDocType String?
+  phone                 String?
+  address               String?
+  bio                   String?
+  avatarUrl             String?
+  headline              String?
+  website               String?
+  showPhonePublic       Boolean  @default(true)
+  showEmailPublic       Boolean  @default(true)
+  isPublicProfileActive Boolean  @default(true)
+  verificationDocType   String?
   verificationDocUrl  String?
   verificationStatus  String   @default("UNVERIFIED") // UNVERIFIED | PENDING | VERIFIED | REJECTED
   verificationNote    String?
@@ -41,6 +47,11 @@ model User {
   savedServices      SavedService[]
   favoriteBusinesses FavoriteBusiness[]  @relation("UserFavorites")
   favoritedBy        FavoriteBusiness[]  @relation("ProviderFavoritedBy")
+  savedAddresses     SavedAddress[]
+  featuredItems      ProfileFeaturedItem[]
+  profileViews       ProfileViewLog[]    @relation("ProviderViews")
+  endorsementsGot    PartnerEndorsement[] @relation("EndorsedProvider")
+  endorsementsSent   PartnerEndorsement[] @relation("EndorsingUser")
 }
 
 model ServiceListing {
@@ -70,15 +81,18 @@ model ServiceListing {
   website      String?
   imageUrl     String?
   isVerified   Boolean  @default(true)
-  isFeatured   Boolean  @default(false)
-  viewCount    Int      @default(0)
-  rating       Float    @default(0)
+  isFeatured    Boolean  @default(false)
+  viewCount     Int      @default(0)
+  packagesJson  String?
+  warrantyBadge String?
+  rating        Float    @default(0)
   reviewCount  Int      @default(0)
   createdAt    DateTime @default(now())
 
   enquiries Enquiry[]
   reviews   Review[]
   savedBy   SavedService[]
+  viewLogs  ProfileViewLog[]
 }
 
 model Enquiry {
@@ -92,8 +106,10 @@ model Enquiry {
   senderPhone String?
   requirement   String
   enquiryType   String         @default("ENQUIRY") // ENQUIRY | APPOINTMENT | CALL_REQUEST
-  preferredDate String?
-  budget        String?
+  preferredDate  String?
+  preferredSlot  String?
+  serviceAddress String?
+  budget         String?
   status      String         @default("NEW") // NEW | CONTACTED | QUALIFIED | CLOSED_WON | CLOSED_LOST
   notes       String?
   createdAt   DateTime       @default(now())
@@ -285,4 +301,53 @@ model FavoriteBusiness {
   createdAt  DateTime @default(now())
 
   @@unique([userId, providerId])
+}
+
+model SavedAddress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label       String
+  addressLine String
+  city        String
+  postalCode  String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model ProfileFeaturedItem {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  itemType    String   @default("LINK") // LINK | CASE_STUDY | BROCHURE
+  url         String
+  description String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+model ProfileViewLog {
+  id         String          @id @default(cuid())
+  providerId String
+  provider   User            @relation("ProviderViews", fields: [providerId], references: [id], onDelete: Cascade)
+  listingId  String?
+  listing    ServiceListing? @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  viewerId   String?
+  viewerName String?
+  viewerCity String?
+  source     String          @default("DIRECT") // SEARCH | DIRECT | FEATURED
+  createdAt  DateTime        @default(now())
+}
+
+model PartnerEndorsement {
+  id           String   @id @default(cuid())
+  fromUserId   String
+  fromUser     User     @relation("EndorsingUser", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toProviderId String
+  toProvider   User     @relation("EndorsedProvider", fields: [toProviderId], references: [id], onDelete: Cascade)
+  relationship String   @default("Business Partner")
+  message      String
+  createdAt    DateTime @default(now())
+
+  @@unique([fromUserId, toProviderId])
 }

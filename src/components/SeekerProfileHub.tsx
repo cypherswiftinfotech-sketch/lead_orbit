@@ -4,24 +4,29 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   BadgeCheck,
+  BarChart3,
   Bell,
   Bookmark,
   CalendarClock,
   ChevronRight,
   ClipboardList,
+  Eye,
   Gift,
   Heart,
   HelpCircle,
   MapPin,
   Pencil,
   Receipt,
+  Sparkles,
   Star,
   Ticket,
   Trash2,
   UserCheck,
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
+import { computeUserProfileStrength } from "@/lib/profile-strength";
 import { ServiceProgressTracker, type EnquiryUpdateItem } from "./ServiceProgressTracker";
 import { AccountProfileCard } from "./AccountProfileCard";
 
@@ -31,6 +36,8 @@ export interface SeekerHubData {
     requirement: string;
     enquiryType?: string;
     preferredDate?: string | null;
+    preferredSlot?: string | null;
+    serviceAddress?: string | null;
     budget: string | null;
     status: string;
     createdAt?: string;
@@ -116,6 +123,33 @@ export interface SeekerHubData {
     status: string;
     createdAt: string;
   }>;
+  featuredItems?: Array<{
+    id: string;
+    title: string;
+    itemType: string;
+    url: string;
+    description: string;
+  }>;
+  profileViews?: Array<{
+    id: string;
+    viewerName: string | null;
+    viewerCity: string | null;
+    source: string;
+    createdAt: string;
+  }>;
+  endorsementsReceived?: Array<{
+    id: string;
+    relationship: string;
+    message: string;
+    createdAt: string;
+    fromUser: {
+      id: string;
+      slug?: string | null;
+      name: string;
+      companyName: string | null;
+      city: string;
+    };
+  }>;
 }
 
 type ProfileSection =
@@ -125,6 +159,8 @@ type ProfileSection =
   | "FAVORITES"
   | "RATINGS"
   | "TRANSACTIONS"
+  | "ANALYTICS"
+  | "FEATURED"
   | "NOTIFICATIONS"
   | "PROFILE"
   | "HELP";
@@ -164,6 +200,8 @@ export function SeekerProfileHub({
       s === "FAVORITES" ||
       s === "RATINGS" ||
       s === "TRANSACTIONS" ||
+      s === "ANALYTICS" ||
+      s === "FEATURED" ||
       s === "NOTIFICATIONS" ||
       s === "PROFILE" ||
       s === "HELP"
@@ -193,7 +231,7 @@ export function SeekerProfileHub({
           kind: "APPOINTMENT",
           title: `${oe.listing.companyName} — ${oe.listing.title}`,
           subtitle: oe.requirement,
-          dateLabel: oe.preferredDate || "Scheduled (awaiting slot confirmation)",
+          dateLabel: [oe.preferredDate, oe.preferredSlot].filter(Boolean).join(" · ") || "Scheduled (awaiting slot confirmation)",
           sortTime: Number.isNaN(ts) ? Date.now() : ts,
           badge: oe.status,
           href: `/business/${oe.listing.slug || oe.listing.id}`,
@@ -222,6 +260,48 @@ export function SeekerProfileHub({
   const favList = data.favoriteBusinesses ?? [];
   const reviewsList = data.myReviews ?? [];
   const notifList = data.notifications ?? [];
+  const featuredList = data.featuredItems ?? [];
+  const viewLogs = data.profileViews ?? [];
+  const endorsementsList = data.endorsementsReceived ?? [];
+  const isProvider = user.role !== "SEEKER";
+  const profileStrength = useMemo(() => computeUserProfileStrength(user), [user]);
+
+  const [featTitle, setFeatTitle] = useState("");
+  const [featType, setFeatType] = useState<"LINK" | "CASE_STUDY" | "BROCHURE">("CASE_STUDY");
+  const [featUrl, setFeatUrl] = useState("");
+  const [featDesc, setFeatDesc] = useState("");
+  const [featSaving, setFeatSaving] = useState(false);
+
+  async function addFeaturedItem(e: React.FormEvent) {
+    e.preventDefault();
+    if (!featTitle.trim() || !featUrl.trim()) return;
+    setFeatSaving(true);
+    try {
+      const res = await fetch("/api/featured-items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: featTitle,
+          itemType: featType,
+          url: featUrl,
+          description: featDesc,
+        }),
+      });
+      if (res.ok) {
+        setFeatTitle("");
+        setFeatUrl("");
+        setFeatDesc("");
+        onRefresh();
+      }
+    } finally {
+      setFeatSaving(false);
+    }
+  }
+
+  async function deleteFeaturedItem(id: string) {
+    await fetch(`/api/featured-items?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    onRefresh();
+  }
 
   async function removeSavedService(listingId: string) {
     setRemovingId(listingId);
@@ -268,6 +348,22 @@ export function SeekerProfileHub({
       icon: Receipt,
       count: data.myRegistrations.length + data.outgoingEnquiries.length,
     },
+    ...(isProvider
+      ? [
+          {
+            id: "ANALYTICS" as const,
+            label: "Visitor Insights & Endorsements",
+            icon: BarChart3,
+            count: viewLogs.length,
+          },
+          {
+            id: "FEATURED" as const,
+            label: "Featured Showcase",
+            icon: Sparkles,
+            count: featuredList.length,
+          },
+        ]
+      : []),
     { id: "NOTIFICATIONS", label: "Notifications", icon: Bell, count: notifList.length },
     { id: "PROFILE", label: "Edit Profile & Addresses", icon: UserCheck },
     { id: "HELP", label: "Help Center", icon: HelpCircle },
@@ -327,12 +423,57 @@ export function SeekerProfileHub({
         </button>
       </div>
 
+      {/* Profile Strength Meter (LinkedIn All-Star inspired) */}
+      <div className="rounded-[12px] border border-[var(--uc-color-5)] bg-gradient-to-r from-[#F7F4FF] via-white to-[#EEF4FF] p-4 shadow-2xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--uc-color-3)] text-white">
+              <Award className="h-5 w-5" />
+            </span>
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="text-[14px] font-bold text-[var(--uc-color-1)]">
+                  Profile Strength: {profileStrength.score}%
+                </p>
+                <span className="rounded-[200px] bg-[var(--uc-color-3)] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  {profileStrength.level}
+                </span>
+              </div>
+              <p className="text-[12px] text-[var(--uc-color-4)]">
+                {profileStrength.missingTips.length > 0
+                  ? `Next step: ${profileStrength.missingTips.slice(0, 2).join(" · ")}`
+                  : "All-Star profile achieved — maximum visibility & trust!"}
+              </p>
+            </div>
+          </div>
+          {profileStrength.score < 100 && (
+            <button
+              type="button"
+              onClick={() => setSection("PROFILE")}
+              className="rounded-[6px] bg-[var(--uc-color-3)] px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-95"
+            >
+              Complete Profile →
+            </button>
+          )}
+        </div>
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--uc-color-7)]">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[var(--uc-color-3)] to-[var(--jdh-accent-green)] transition-all duration-300"
+            style={{ width: `${profileStrength.score}%` }}
+          />
+        </div>
+      </div>
+
       {/* Urban Company style Top Profile Header + Refer & Earn Banner */}
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="flex items-center justify-between gap-4 rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 shadow-2xs lg:col-span-7">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--jd-bg-blog-card-3)] text-[20px] font-bold text-[var(--uc-color-3)]">
-              {user.name.slice(0, 1).toUpperCase()}
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--jd-bg-blog-card-3)] text-[20px] font-bold text-[var(--uc-color-3)]">
+              {user.avatarUrl ? (
+                <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+              ) : (
+                user.name.slice(0, 1).toUpperCase()
+              )}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
@@ -356,6 +497,11 @@ export function SeekerProfileHub({
                       : "Provider Account"}
                 </span>
               </div>
+              {user.headline && (
+                <p className="mt-0.5 truncate text-[13px] font-semibold text-[var(--uc-color-3)]">
+                  {user.headline}
+                </p>
+              )}
               <p className="mt-0.5 truncate text-[13px] text-[var(--uc-color-4)]">
                 {user.phone ? `${user.phone} · ` : ""}
                 {user.email}
@@ -902,6 +1048,167 @@ export function SeekerProfileHub({
                     ))}
                   </div>
                 </div>
+              </div>
+            </section>
+          )}
+
+          {section === "ANALYTICS" && isProvider && (
+            <section className="rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 sm:p-6 space-y-5">
+              <div className="border-b border-[var(--uc-color-7)] pb-3.5">
+                <h3 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                  Visitor Insights &amp; Partner Endorsements
+                </h3>
+                <p className="text-[12px] text-[var(--uc-color-4)]">
+                  See who viewed your public profile, where traffic came from, and partner recommendations
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-[8px] bg-[var(--jdh-bg-page)] p-3.5 text-center">
+                  <p className="text-[22px] font-bold text-[var(--uc-color-3)]">
+                    {viewLogs.length}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[var(--uc-color-4)]">
+                    Tracked Visits
+                  </p>
+                </div>
+                <div className="rounded-[8px] bg-[var(--jdh-bg-page)] p-3.5 text-center">
+                  <p className="text-[22px] font-bold text-[var(--jdh-accent-blue-dark)]">
+                    {viewLogs.filter((v) => v.source === "SEARCH").length}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[var(--uc-color-4)]">
+                    From Search
+                  </p>
+                </div>
+                <div className="rounded-[8px] bg-[var(--jdh-bg-page)] p-3.5 text-center">
+                  <p className="text-[22px] font-bold text-[var(--jdh-accent-green)]">
+                    {endorsementsList.length}
+                  </p>
+                  <p className="text-[11px] font-semibold text-[var(--uc-color-4)]">
+                    Partner Endorsements
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-[13px] font-bold uppercase tracking-wider text-[var(--uc-color-4)]">
+                  Recent Profile Visitors
+                </h4>
+                {viewLogs.length === 0 ? (
+                  <p className="mt-2 text-[13px] text-[var(--uc-color-4)]">
+                    No profile visits logged yet. Share your `/provider/{user.slug || user.id}` link!
+                  </p>
+                ) : (
+                  <div className="mt-2 space-y-2">
+                    {viewLogs.slice(0, 10).map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex items-center justify-between rounded-[8px] border border-[var(--uc-color-7)] px-3.5 py-2.5 text-[13px]"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Eye className="h-4 w-4 text-[var(--uc-color-3)]" />
+                          <span className="font-semibold text-[var(--uc-color-1)]">
+                            {v.viewerName || "Guest Visitor"}
+                          </span>
+                          {v.viewerCity && (
+                            <span className="text-[12px] text-[var(--uc-color-4)]">
+                              · {v.viewerCity}
+                            </span>
+                          )}
+                        </div>
+                        <span className="rounded-[4px] bg-[var(--jd-bg-light-blues)] px-2 py-0.5 text-[11px] font-bold text-[var(--jd-text-timer-countdown)]">
+                          {v.source}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {section === "FEATURED" && isProvider && (
+            <section className="rounded-[12px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-5 sm:p-6 space-y-5">
+              <div className="border-b border-[var(--uc-color-7)] pb-3.5">
+                <h3 className="text-[18px] font-bold text-[var(--uc-color-1)]">
+                  Featured Portfolio &amp; Links ({featuredList.length})
+                </h3>
+                <p className="text-[12px] text-[var(--uc-color-4)]">
+                  Pin case studies, brochures, or portfolio links at the top of your public `/provider/{user.slug || user.id}` page
+                </p>
+              </div>
+
+              <form onSubmit={addFeaturedItem} className="grid gap-3 rounded-[10px] border border-[var(--uc-color-7)] bg-[var(--jdh-bg-page)] p-4 sm:grid-cols-2">
+                <input
+                  required
+                  placeholder="Title (e.g. Pune Tech Park Fit-Out Case Study)"
+                  value={featTitle}
+                  onChange={(e) => setFeatTitle(e.target.value)}
+                  className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px]"
+                />
+                <select
+                  value={featType}
+                  onChange={(e) => setFeatType(e.target.value as "LINK" | "CASE_STUDY" | "BROCHURE")}
+                  className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px]"
+                >
+                  <option value="CASE_STUDY">Case Study</option>
+                  <option value="BROCHURE">Brochure / PDF</option>
+                  <option value="LINK">Portfolio Link</option>
+                </select>
+                <input
+                  required
+                  type="url"
+                  placeholder="URL (https://...)"
+                  value={featUrl}
+                  onChange={(e) => setFeatUrl(e.target.value)}
+                  className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px] sm:col-span-2"
+                />
+                <input
+                  placeholder="Short description (optional)"
+                  value={featDesc}
+                  onChange={(e) => setFeatDesc(e.target.value)}
+                  className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px]"
+                />
+                <button
+                  type="submit"
+                  disabled={featSaving}
+                  className="rounded-[6px] bg-[var(--uc-color-3)] px-4 py-2 text-[13px] font-bold text-white hover:opacity-95 disabled:opacity-50"
+                >
+                  {featSaving ? "Pinning..." : "+ Pin to Featured"}
+                </button>
+              </form>
+
+              <div className="space-y-2.5">
+                {featuredList.map((fi) => (
+                  <div
+                    key={fi.id}
+                    className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--uc-color-7)] p-3.5"
+                  >
+                    <div className="min-w-0">
+                      <span className="rounded-[4px] bg-[#F5F1FF] px-2 py-0.5 text-[10px] font-bold text-[var(--uc-color-3)]">
+                        {fi.itemType}
+                      </span>
+                      <p className="mt-1 truncate text-[14px] font-bold text-[var(--uc-color-1)]">
+                        {fi.title}
+                      </p>
+                      <a
+                        href={fi.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="truncate text-[12px] text-[var(--jdh-accent-blue-dark)] hover:underline"
+                      >
+                        {fi.url}
+                      </a>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void deleteFeaturedItem(fi.id)}
+                      className="text-[12px] font-semibold text-[var(--color-error)] hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
               </div>
             </section>
           )}

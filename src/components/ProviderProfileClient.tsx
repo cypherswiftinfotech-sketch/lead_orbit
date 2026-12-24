@@ -40,23 +40,54 @@ function getListingCardImage(segment: string, customImageUrl?: string | null) {
 interface ProviderInfo {
   id: string;
   name: string;
+  email?: string | null;
   companyName: string | null;
   city: string;
   market: string;
   phone: string | null;
   address: string | null;
   bio: string | null;
+  avatarUrl?: string | null;
+  headline?: string | null;
+  website?: string | null;
   verificationStatus: string;
   createdAt: string;
+}
+
+interface FeaturedItem {
+  id: string;
+  title: string;
+  itemType: string;
+  url: string;
+  description: string;
+}
+
+interface EndorsementItem {
+  id: string;
+  relationship: string;
+  message: string;
+  createdAt: string;
+  fromUser: {
+    id: string;
+    slug?: string | null;
+    name: string;
+    companyName: string | null;
+    city: string;
+    verificationStatus: string;
+  };
 }
 
 export function ProviderProfileClient({
   provider,
   listings,
+  featuredItems = [],
+  initialEndorsements = [],
   initialUser,
 }: {
   provider: ProviderInfo;
   listings: Array<ServiceListingItem & { viewCount: number; isFeatured: boolean }>;
+  featuredItems?: FeaturedItem[];
+  initialEndorsements?: EndorsementItem[];
   initialUser: UserProfile | null;
 }) {
   const [user, setUser] = useState<UserProfile | null>(initialUser);
@@ -66,6 +97,41 @@ export function ProviderProfileClient({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isFav, setIsFav] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [endorsements, setEndorsements] = useState<EndorsementItem[]>(initialEndorsements);
+  const [endorseRel, setEndorseRel] = useState("Business Partner");
+  const [endorseMsg, setEndorseMsg] = useState("");
+  const [endorseSaving, setEndorseSaving] = useState(false);
+
+  async function submitEndorsement(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    if (!endorseMsg.trim()) return;
+    setEndorseSaving(true);
+    try {
+      const res = await fetch("/api/endorsements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          toProviderId: provider.id,
+          relationship: endorseRel,
+          message: endorseMsg,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json?.endorsement) {
+        setEndorsements((prev) => [
+          json.endorsement,
+          ...prev.filter((item) => item.id !== json.endorsement.id),
+        ]);
+        setEndorseMsg("");
+      }
+    } finally {
+      setEndorseSaving(false);
+    }
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -221,28 +287,52 @@ export function ProviderProfileClient({
           <div className="bg-gradient-to-r from-[#EEF4FF] via-[#F7F5FF] to-[#FFF7F3] p-6 sm:p-8">
             <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-[200px] bg-[var(--uc-color-3)] px-3 py-1 text-[11px] font-bold text-white">
-                    <Building2 className="h-3.5 w-3.5" />
-                    Business Profile
-                  </span>
-                  {provider.verificationStatus === "VERIFIED" && (
-                    <span className="inline-flex items-center gap-1 rounded-[200px] bg-[var(--jdh-accent-green)] px-3 py-1 text-[11px] font-bold text-white">
-                      <BadgeCheck className="h-3.5 w-3.5" />
-                      Admin Verified
-                    </span>
-                  )}
-                  <span className="rounded-[200px] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--jdh-text-primary)] shadow-2xs">
-                    {provider.city} ({provider.market})
-                  </span>
-                </div>
+                <div className="flex items-start gap-4">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border-2 border-white bg-white shadow-xs">
+                    {provider.avatarUrl ? (
+                      <img src={provider.avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="text-[22px] font-bold text-[var(--uc-color-3)]">
+                        {displayName.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-[200px] bg-[var(--uc-color-3)] px-3 py-1 text-[11px] font-bold text-white">
+                        <Building2 className="h-3.5 w-3.5" />
+                        Business Profile
+                      </span>
+                      {provider.verificationStatus === "VERIFIED" && (
+                        <span className="inline-flex items-center gap-1 rounded-[200px] bg-[var(--jdh-accent-green)] px-3 py-1 text-[11px] font-bold text-white">
+                          <BadgeCheck className="h-3.5 w-3.5" />
+                          Admin Verified
+                        </span>
+                      )}
+                      {endorsements.length >= 5 && (
+                        <span className="inline-flex items-center gap-1 rounded-[200px] bg-[var(--jdh-accent-orange)] px-3 py-1 text-[11px] font-bold text-white">
+                          <Sparkles className="h-3 w-3" />
+                          Highly Recommended Partner
+                        </span>
+                      )}
+                      <span className="rounded-[200px] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--jdh-text-primary)] shadow-2xs">
+                        {provider.city} ({provider.market})
+                      </span>
+                    </div>
 
-                <h1 className="mt-3 text-[26px] font-bold leading-[32px] text-[var(--jdh-text-primary)] sm:text-[32px] sm:leading-[38px]">
-                  {displayName}
-                </h1>
-                <p className="mt-1 text-[14px] font-semibold text-[var(--jdh-accent-blue-dark)]">
-                  Managed by {provider.name}
-                </p>
+                    <h1 className="mt-2.5 text-[26px] font-bold leading-[32px] text-[var(--jdh-text-primary)] sm:text-[32px] sm:leading-[38px]">
+                      {displayName}
+                    </h1>
+                    {provider.headline && (
+                      <p className="mt-1 text-[15px] font-semibold text-[var(--uc-color-3)]">
+                        {provider.headline}
+                      </p>
+                    )}
+                    <p className="mt-0.5 text-[13px] font-semibold text-[var(--jdh-accent-blue-dark)]">
+                      Managed by {provider.name}
+                    </p>
+                  </div>
+                </div>
                 {provider.bio && (
                   <p className="mt-3 text-[14px] leading-[22px] text-[var(--jdh-text-body)]">
                     {provider.bio}
@@ -263,6 +353,25 @@ export function ProviderProfileClient({
                     >
                       <Phone className="h-4 w-4" />
                       {provider.phone}
+                    </a>
+                  )}
+                  {provider.email && (
+                    <a
+                      href={`mailto:${provider.email}`}
+                      className="inline-flex items-center gap-1.5 font-semibold text-[var(--jdh-accent-blue-dark)] hover:underline"
+                    >
+                      <Mail className="h-4 w-4" />
+                      {provider.email}
+                    </a>
+                  )}
+                  {provider.website && (
+                    <a
+                      href={provider.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold text-[var(--uc-color-3)] hover:underline"
+                    >
+                      Website ↗
                     </a>
                   )}
                 </div>
@@ -436,6 +545,111 @@ export function ProviderProfileClient({
                     </div>
                   </div>
                 </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Featured Portfolio & Links (LinkedIn-style) */}
+        {featuredItems.length > 0 && (
+          <section className="rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-5 sm:p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-[var(--uc-color-3)]" />
+              <h2 className="text-[19px] font-bold text-[var(--jdh-text-primary)]">
+                Featured Work &amp; Portfolio ({featuredItems.length})
+              </h2>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {featuredItems.map((fi) => (
+                <a
+                  key={fi.id}
+                  href={fi.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-page)] p-4 transition-all hover:border-[var(--uc-color-3)] hover:bg-white"
+                >
+                  <span className="rounded-[4px] bg-[#F5F1FF] px-2 py-0.5 text-[10px] font-bold text-[var(--uc-color-3)]">
+                    {fi.itemType}
+                  </span>
+                  <p className="mt-2 text-[15px] font-bold text-[var(--jdh-text-primary)] group-hover:text-[var(--uc-color-3)]">
+                    {fi.title} ↗
+                  </p>
+                  {fi.description && (
+                    <p className="mt-1 line-clamp-2 text-[12px] text-[var(--jdh-text-body)]">
+                      {fi.description}
+                    </p>
+                  )}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* B2B Partner Endorsements (Separate from Customer Booking Reviews) */}
+        <section className="rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-[19px] font-bold text-[var(--jdh-text-primary)]">
+                Partner Recommendations &amp; Endorsements ({endorsements.length})
+              </h2>
+              <p className="text-[12px] text-[var(--jdh-text-secondary)]">
+                Endorsements from fellow businesses and verified partners on Lead Orbit
+              </p>
+            </div>
+          </div>
+
+          {user?.id !== provider.id && (
+            <form onSubmit={submitEndorsement} className="grid gap-2.5 rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-page)] p-4 sm:grid-cols-12">
+              <select
+                value={endorseRel}
+                onChange={(e) => setEndorseRel(e.target.value)}
+                className="rounded-[6px] border border-[var(--jdh-border-light)] bg-white px-3 py-2 text-[13px] sm:col-span-3"
+              >
+                <option value="Business Partner">Business Partner</option>
+                <option value="Referral Partner">Referral Partner</option>
+                <option value="Worked Together">Worked Together</option>
+                <option value="Vendor / Supplier">Vendor / Supplier</option>
+              </select>
+              <input
+                required
+                placeholder={`Write a partner endorsement for ${displayName}...`}
+                value={endorseMsg}
+                onChange={(e) => setEndorseMsg(e.target.value)}
+                className="rounded-[6px] border border-[var(--jdh-border-light)] bg-white px-3 py-2 text-[13px] sm:col-span-7"
+              />
+              <button
+                type="submit"
+                disabled={endorseSaving}
+                className="rounded-[6px] bg-[var(--uc-color-3)] px-3 py-2 text-[13px] font-bold text-white hover:opacity-95 disabled:opacity-50 sm:col-span-2"
+              >
+                {endorseSaving ? "Saving..." : "Endorse"}
+              </button>
+            </form>
+          )}
+
+          {endorsements.length === 0 ? (
+            <p className="text-[13px] text-[var(--jdh-text-body)]">
+              No partner endorsements yet.
+            </p>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {endorsements.map((end) => (
+                <div
+                  key={end.id}
+                  className="rounded-[10px] border border-[var(--jdh-border-subtle)] p-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[14px] font-bold text-[var(--jdh-text-primary)]">
+                      {end.fromUser.companyName || end.fromUser.name}
+                    </span>
+                    <span className="rounded-[200px] bg-[var(--jdh-surface-blue)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--jdh-accent-blue-dark)]">
+                      {end.relationship}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-[13px] text-[var(--jdh-text-body)]">
+                    &ldquo;{end.message}&rdquo;
+                  </p>
+                </div>
               ))}
             </div>
           )}

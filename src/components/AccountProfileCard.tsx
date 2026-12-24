@@ -34,6 +34,15 @@ export function AccountProfileCard({
 }) {
   const [name, setName] = useState(user.name);
   const [companyName, setCompanyName] = useState(user.companyName ?? "");
+  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl ?? "");
+  const [headline, setHeadline] = useState(user.headline ?? "");
+  const [website, setWebsite] = useState(user.website ?? "");
+  const [slug, setSlug] = useState(user.slug ?? "");
+  const [showPhonePublic, setShowPhonePublic] = useState(user.showPhonePublic ?? true);
+  const [showEmailPublic, setShowEmailPublic] = useState(user.showEmailPublic ?? true);
+  const [isPublicProfileActive, setIsPublicProfileActive] = useState(
+    user.isPublicProfileActive ?? true
+  );
   const [phone, setPhone] = useState(user.phone ?? "");
   const [market, setMarket] = useState(user.market);
   const [city, setCity] = useState(user.city);
@@ -43,9 +52,107 @@ export function AccountProfileCard({
   const [docUrl, setDocUrl] = useState(user.verificationDocUrl ?? "");
   const [locating, setLocating] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [addresses, setAddresses] = useState<
+    Array<{ id: string; label: string; addressLine: string; city: string; postalCode: string | null }>
+  >([]);
+  const [addrLabel, setAddrLabel] = useState("Home");
+  const [addrLine, setAddrLine] = useState("");
+  const [addrCity, setAddrCity] = useState(user.city);
+  const [addrPin, setAddrPin] = useState("");
+  const [addrSaving, setAddrSaving] = useState(false);
+
+  React.useEffect(() => {
+    fetch("/api/addresses")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (Array.isArray(j?.addresses)) setAddresses(j.addresses);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setAvatarUploading(true);
+    setError(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 256;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return reject(new Error("Canvas unavailable"));
+            const scale = Math.max(size / img.width, size / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = reject;
+          img.src = String(reader.result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl, folder: "lead-orbit/avatars" }),
+      });
+      const json = await res.json();
+      if (res.ok && json?.url) {
+        setAvatarUrl(json.url);
+        setFeedback("Profile photo uploaded! Click Save Profile to apply.");
+      } else {
+        setError(json?.error ?? "Photo upload failed.");
+      }
+    } catch {
+      setError("Could not upload photo.");
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
+  async function addSavedAddress(e: React.FormEvent) {
+    e.preventDefault();
+    if (!addrLine.trim() || !addrCity.trim()) return;
+    setAddrSaving(true);
+    try {
+      const res = await fetch("/api/addresses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          label: addrLabel,
+          addressLine: addrLine,
+          city: addrCity,
+          postalCode: addrPin || null,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json?.address) {
+        setAddresses((prev) => [json.address, ...prev]);
+        setAddrLine("");
+        setAddrPin("");
+      }
+    } finally {
+      setAddrSaving(false);
+    }
+  }
+
+  async function deleteSavedAddress(id: string) {
+    await fetch(`/api/addresses?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    setAddresses((prev) => prev.filter((a) => a.id !== id));
+  }
 
   const status = user.verificationStatus ?? "UNVERIFIED";
 
@@ -109,6 +216,13 @@ export function AccountProfileCard({
         body: JSON.stringify({
           name,
           companyName,
+          avatarUrl,
+          headline,
+          website,
+          slug,
+          showPhonePublic,
+          showEmailPublic,
+          isPublicProfileActive,
           phone,
           market,
           city,
@@ -213,6 +327,114 @@ export function AccountProfileCard({
             <UserIcon className="h-4 w-4 text-[var(--uc-color-3)]" />
             Personal &amp; Account Information
           </h3>
+
+          {/* Profile Photo / Company Logo */}
+          <div className="flex flex-wrap items-center gap-4 rounded-[8px] border border-[var(--uc-color-7)] bg-[var(--jdh-bg-page)] p-3.5">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--uc-color-5)] bg-white">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={name} className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-[20px] font-bold text-[var(--uc-color-3)]">
+                  {name.slice(0, 1).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="flex-1 min-w-[200px]">
+              <p className="text-[13px] font-bold text-[var(--uc-color-1)]">
+                {user.role === "SEEKER" ? "Profile Photo" : "Company Logo / Profile Photo"}
+              </p>
+              <p className="text-[11px] text-[var(--uc-color-4)]">
+                Displayed on your `/profile` and public business storefront
+              </p>
+              <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-[var(--uc-color-3)] bg-white px-3 py-1 text-[11px] font-bold text-[var(--uc-color-3)] hover:bg-[#F7F4FF]">
+                <Upload className="h-3 w-3" />
+                <span>{avatarUploading ? "Uploading..." : avatarUrl ? "Change Photo" : "Upload Photo"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={avatarUploading}
+                  onChange={handleAvatarUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                1-Line Positioning Headline
+              </label>
+              <input
+                type="text"
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                placeholder="e.g. Commercial Interior & Workspace Partner"
+                className="mt-1 w-full rounded-[6px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+              />
+            </div>
+            <div>
+              <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                Website / Portfolio URL
+              </label>
+              <input
+                type="url"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                placeholder="https://yourcompany.com"
+                className="mt-1 w-full rounded-[6px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+              />
+            </div>
+          </div>
+
+          {user.role !== "SEEKER" && (
+            <div className="rounded-[8px] border border-[var(--uc-color-7)] bg-[#F7F4FF]/50 p-3.5 space-y-2.5">
+              <div>
+                <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                  Custom Shareable Business URL Slug
+                </label>
+                <div className="mt-1 flex items-center rounded-[6px] border border-[var(--uc-color-6)] bg-white px-3 py-1.5 text-[13px]">
+                  <span className="text-[var(--uc-color-4)]">/provider/</span>
+                  <input
+                    type="text"
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    placeholder="your-business-name"
+                    className="ml-1 flex-1 bg-transparent font-semibold text-[var(--uc-color-3)] focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-4 pt-1 text-[12px] font-medium text-[var(--uc-color-2)]">
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showPhonePublic}
+                    onChange={(e) => setShowPhonePublic(e.target.checked)}
+                    className="accent-[var(--uc-color-3)]"
+                  />
+                  <span>Show phone publicly</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showEmailPublic}
+                    onChange={(e) => setShowEmailPublic(e.target.checked)}
+                    className="accent-[var(--uc-color-3)]"
+                  />
+                  <span>Show email publicly</span>
+                </label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isPublicProfileActive}
+                    onChange={(e) => setIsPublicProfileActive(e.target.checked)}
+                    className="accent-[var(--uc-color-3)]"
+                  />
+                  <span>Public storefront active</span>
+                </label>
+              </div>
+            </div>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -444,6 +666,97 @@ export function AccountProfileCard({
           </div>
         </div>
       </form>
+
+      {/* Multi-Address Book (JD Xperts convenience) */}
+      <section className="rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-6 shadow-[var(--jd-shadow-sm)]">
+        <h3 className="flex items-center gap-2 text-[16px] font-bold text-[var(--uc-color-1)]">
+          <MapPin className="h-4 w-4 text-[var(--uc-color-3)]" />
+          Saved Service Addresses ({addresses.length})
+        </h3>
+        <p className="mt-0.5 text-[12px] text-[var(--uc-color-4)]">
+          Save multiple addresses (Home, Office, Site B) for 1-tap selection during service booking.
+        </p>
+        <div className="mt-4 grid gap-4 lg:grid-cols-12">
+          <form onSubmit={addSavedAddress} className="space-y-2.5 lg:col-span-5">
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={addrLabel}
+                onChange={(e) => setAddrLabel(e.target.value)}
+                className="rounded-[6px] border border-[var(--uc-color-6)] px-3 py-2 text-[13px]"
+              >
+                <option value="Home">Home</option>
+                <option value="Office">Office</option>
+                <option value="Client Site">Client Site</option>
+                <option value="Warehouse">Warehouse</option>
+              </select>
+              <input
+                type="text"
+                required
+                placeholder="City"
+                value={addrCity}
+                onChange={(e) => setAddrCity(e.target.value)}
+                className="rounded-[6px] border border-[var(--uc-color-6)] px-3 py-2 text-[13px]"
+              />
+            </div>
+            <input
+              type="text"
+              required
+              placeholder="Street, building, landmark..."
+              value={addrLine}
+              onChange={(e) => setAddrLine(e.target.value)}
+              className="w-full rounded-[6px] border border-[var(--uc-color-6)] px-3 py-2 text-[13px]"
+            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder="PIN / ZIP (optional)"
+                value={addrPin}
+                onChange={(e) => setAddrPin(e.target.value)}
+                className="w-1/2 rounded-[6px] border border-[var(--uc-color-6)] px-3 py-2 text-[13px]"
+              />
+              <button
+                type="submit"
+                disabled={addrSaving}
+                className="flex-1 rounded-[6px] bg-[var(--uc-color-1)] px-3 py-2 text-[13px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+              >
+                {addrSaving ? "Adding..." : "+ Add Address"}
+              </button>
+            </div>
+          </form>
+
+          <div className="space-y-2 lg:col-span-7">
+            {addresses.length === 0 ? (
+              <div className="rounded-[8px] border border-dashed border-[var(--uc-color-6)] bg-[var(--jdh-bg-page)] p-5 text-center text-[13px] text-[var(--uc-color-4)]">
+                No extra saved addresses yet. Add your Home or Office address on the left.
+              </div>
+            ) : (
+              addresses.map((a) => (
+                <div
+                  key={a.id}
+                  className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--uc-color-7)] p-3"
+                >
+                  <div>
+                    <span className="rounded-[4px] bg-[#F5F1FF] px-2 py-0.5 text-[11px] font-bold text-[var(--uc-color-3)]">
+                      {a.label}
+                    </span>
+                    <p className="mt-1 text-[13px] font-medium text-[var(--uc-color-1)]">
+                      {a.addressLine}, {a.city}
+                      {a.postalCode ? ` - ${a.postalCode}` : ""}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void deleteSavedAddress(a.id)}
+                    className="text-[12px] font-semibold text-[var(--color-error)] hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

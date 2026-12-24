@@ -26,6 +26,12 @@ export async function POST(req: Request) {
     const preferredDate = body.preferredDate
       ? String(body.preferredDate).trim()
       : null;
+    const preferredSlot = body.preferredSlot
+      ? String(body.preferredSlot).trim()
+      : null;
+    const serviceAddress = body.serviceAddress
+      ? String(body.serviceAddress).trim()
+      : null;
 
     if (!listingId || !requirement) {
       return NextResponse.json(
@@ -52,6 +58,8 @@ export async function POST(req: Request) {
         requirement,
         enquiryType,
         preferredDate,
+        preferredSlot,
+        serviceAddress,
         budget,
         status: "NEW",
       },

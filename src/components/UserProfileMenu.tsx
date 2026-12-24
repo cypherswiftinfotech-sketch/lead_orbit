@@ -76,8 +76,12 @@ export function UserProfileMenu({
         onClick={() => setOpen((prev) => !prev)}
         className="flex items-center gap-2 rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] py-1 pl-1.5 pr-3 text-left shadow-2xs transition-all hover:border-[var(--uc-color-3)] hover:bg-[var(--jd-bg-light-blues)]"
       >
-        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--uc-color-3)] to-[#4F26C9] text-[12px] font-bold text-white shadow-2xs">
-          {initials || "U"}
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[var(--uc-color-3)] to-[#4F26C9] text-[12px] font-bold text-white shadow-2xs">
+          {user.avatarUrl ? (
+            <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+          ) : (
+            initials || "U"
+          )}
           {user.verificationStatus === "VERIFIED" && (
             <span
               title="Verified Account"
@@ -103,8 +107,12 @@ export function UserProfileMenu({
           {/* High-End Identity Header */}
           <div className="border-b border-[var(--uc-color-7)] bg-gradient-to-br from-[#F6F2FF] via-[#F4F7FF] to-white p-4">
             <div className="flex items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--uc-color-3)] to-[#4F26C9] text-[15px] font-bold text-white shadow-xs ring-2 ring-white">
-                {initials || "U"}
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[var(--uc-color-3)] to-[#4F26C9] text-[15px] font-bold text-white shadow-xs ring-2 ring-white">
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt={user.name} className="h-full w-full object-cover" />
+                ) : (
+                  initials || "U"
+                )}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">

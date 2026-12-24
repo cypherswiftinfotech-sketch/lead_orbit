@@ -31,6 +31,22 @@ export async function PUT(req: Request) {
     const phone = typeof body?.phone === "string" ? body.phone.trim() || null : null;
     const address = typeof body?.address === "string" ? body.address.trim() || null : null;
     const bio = typeof body?.bio === "string" ? body.bio.trim() || null : null;
+    const avatarUrl =
+      typeof body?.avatarUrl === "string" ? body.avatarUrl.trim() || null : user.avatarUrl;
+    const headline =
+      typeof body?.headline === "string" ? body.headline.trim() || null : user.headline;
+    const website =
+      typeof body?.website === "string" ? body.website.trim() || null : user.website;
+    const showPhonePublic =
+      typeof body?.showPhonePublic === "boolean" ? body.showPhonePublic : user.showPhonePublic;
+    const showEmailPublic =
+      typeof body?.showEmailPublic === "boolean" ? body.showEmailPublic : user.showEmailPublic;
+    const isPublicProfileActive =
+      typeof body?.isPublicProfileActive === "boolean"
+        ? body.isPublicProfileActive
+        : user.isPublicProfileActive;
+    const requestedSlug =
+      typeof body?.slug === "string" && body.slug.trim() ? body.slug.trim() : null;
     const verificationDocType =
       typeof body?.verificationDocType === "string"
         ? body.verificationDocType.trim() || null
@@ -50,8 +66,9 @@ export async function PUT(req: Request) {
         ? "PENDING"
         : user.verificationStatus;
 
-    const nextSlug =
-      !user.slug || companyName !== user.companyName || name !== user.name
+    const nextSlug = requestedSlug
+      ? await generateUniqueUserSlug(requestedSlug, user.id)
+      : !user.slug || companyName !== user.companyName || name !== user.name
         ? await generateUniqueUserSlug(companyName || name, user.id)
         : user.slug;
 
@@ -66,6 +83,12 @@ export async function PUT(req: Request) {
         phone,
         address,
         bio,
+        avatarUrl,
+        headline,
+        website,
+        showPhonePublic,
+        showEmailPublic,
+        isPublicProfileActive,
         verificationDocType,
         verificationDocUrl,
         verificationStatus: nextVerificationStatus,
@@ -84,6 +107,12 @@ export async function PUT(req: Request) {
         phone: true,
         address: true,
         bio: true,
+        avatarUrl: true,
+        headline: true,
+        website: true,
+        showPhonePublic: true,
+        showEmailPublic: true,
+        isPublicProfileActive: true,
         verificationDocType: true,
         verificationDocUrl: true,
         verificationStatus: true,

@@ -32,6 +32,11 @@ export function ActionModal({
     "APPOINTMENT" | "CALL_REQUEST" | "ENQUIRY"
   >("APPOINTMENT");
   const [preferredDate, setPreferredDate] = useState("");
+  const [preferredSlot, setPreferredSlot] = useState("Morning (9 AM - 12 PM)");
+  const [serviceAddress, setServiceAddress] = useState("");
+  const [savedAddresses, setSavedAddresses] = useState<
+    Array<{ id: string; label: string; addressLine: string; city: string; postalCode: string | null }>
+  >([]);
   const [phone, setPhone] = useState("");
   const [budget, setBudget] = useState("");
   const [toName, setToName] = useState("");
@@ -45,6 +50,8 @@ export function ActionModal({
     setRequirement("");
     setEnquiryType("APPOINTMENT");
     setPreferredDate("");
+    setPreferredSlot("Morning (9 AM - 12 PM)");
+    setServiceAddress("");
     setPhone("");
     setBudget("");
     setToName("");
@@ -52,6 +59,22 @@ export function ActionModal({
     setNote("");
     setError(null);
     setSuccessMsg(null);
+    if (action?.type === "ENQUIRY") {
+      fetch("/api/addresses")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (Array.isArray(j?.addresses)) {
+            setSavedAddresses(j.addresses);
+            if (j.addresses.length > 0) {
+              const first = j.addresses[0];
+              setServiceAddress(
+                `${first.label}: ${first.addressLine}, ${first.city}${first.postalCode ? ` - ${first.postalCode}` : ""}`
+              );
+            }
+          }
+        })
+        .catch(() => {});
+    }
   }, [action]);
 
   useEffect(() => {
@@ -81,6 +104,8 @@ export function ActionModal({
             requirement,
             enquiryType,
             preferredDate: enquiryType === "APPOINTMENT" ? preferredDate : null,
+            preferredSlot: enquiryType === "APPOINTMENT" ? preferredSlot : null,
+            serviceAddress: serviceAddress.trim() || null,
             senderPhone: phone,
             budget,
           }),
@@ -285,18 +310,70 @@ export function ActionModal({
                 </div>
 
                 {enquiryType === "APPOINTMENT" && (
-                  <div>
-                    <label className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--uc-color-1)]">
-                      <Calendar className="h-4 w-4 text-[var(--uc-color-3)]" />
-                      <span>Preferred date & time</span>
-                    </label>
-                    <input
-                      type="datetime-local"
-                      required
-                      value={preferredDate}
-                      onChange={(e) => setPreferredDate(e.target.value)}
-                      className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
-                    />
+                  <div className="space-y-3">
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      <div>
+                        <label className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--uc-color-1)]">
+                          <Calendar className="h-3.5 w-3.5 text-[var(--uc-color-3)]" />
+                          <span>Preferred date *</span>
+                        </label>
+                        <input
+                          type="date"
+                          required
+                          value={preferredDate}
+                          onChange={(e) => setPreferredDate(e.target.value)}
+                          className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[13px] text-[var(--uc-color-1)]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[13px] font-semibold text-[var(--uc-color-1)]">
+                          Preferred time slot
+                        </label>
+                        <select
+                          value={preferredSlot}
+                          onChange={(e) => setPreferredSlot(e.target.value)}
+                          className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px] text-[var(--uc-color-1)]"
+                        >
+                          <option value="Morning (9 AM - 12 PM)">Morning (9 AM - 12 PM)</option>
+                          <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>
+                          <option value="Evening (4 PM - 7 PM)">Evening (4 PM - 7 PM)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[var(--uc-color-1)]">
+                        Service Address (Saved or custom)
+                      </label>
+                      {savedAddresses.length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {savedAddresses.map((sa) => {
+                            const formatted = `${sa.label}: ${sa.addressLine}, ${sa.city}${sa.postalCode ? ` - ${sa.postalCode}` : ""}`;
+                            return (
+                              <button
+                                key={sa.id}
+                                type="button"
+                                onClick={() => setServiceAddress(formatted)}
+                                className={`rounded-[200px] border px-2.5 py-0.5 text-[11px] font-semibold ${
+                                  serviceAddress === formatted
+                                    ? "border-[var(--uc-color-3)] bg-[#F5F1FF] text-[var(--uc-color-3)]"
+                                    : "border-[var(--uc-color-6)] bg-white text-[var(--uc-color-2)]"
+                                }`}
+                              >
+                                {sa.label} ({sa.city})
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                      <input
+                        type="text"
+                        value={serviceAddress}
+                        onChange={(e) => setServiceAddress(e.target.value)}
+                        placeholder="Enter service location or pick a saved address above"
+                        className="mt-1.5 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[13px] text-[var(--uc-color-1)]"
+                      />
+                    </div>
                   </div>
                 )}
 

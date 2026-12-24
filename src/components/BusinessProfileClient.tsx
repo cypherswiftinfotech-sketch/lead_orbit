@@ -248,6 +248,12 @@ export function BusinessProfileClient({
                       {listing.yearsInBusiness}+ yrs experience
                     </span>
                   ) : null}
+                  {listing.warrantyBadge && (
+                    <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#EEFBF0] px-2 py-0.5 font-bold text-[var(--jdh-accent-green)]">
+                      <BadgeCheck className="h-3.5 w-3.5" />
+                      {listing.warrantyBadge}
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1 font-medium text-[var(--jdh-accent-green)]">
                     <Clock className="h-3.5 w-3.5" />
                     {listing.responseTime}
@@ -352,8 +358,49 @@ export function BusinessProfileClient({
 
         {/* Details Grid */}
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          {/* Left 7 cols: Areas, Keywords & Reviews */}
+          {/* Left 7 cols: Packages, Areas, Keywords & Reviews */}
           <div className="space-y-6 lg:col-span-7">
+            {(() => {
+              let pkgs: Array<{ name: string; price: string; description?: string }> = [];
+              if (listing.packagesJson) {
+                try {
+                  const parsed = JSON.parse(listing.packagesJson);
+                  if (Array.isArray(parsed)) pkgs = parsed;
+                } catch {
+                  pkgs = [];
+                }
+              }
+              if (pkgs.length === 0) return null;
+              return (
+                <section className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-5">
+                  <h2 className="text-[17px] font-bold text-[var(--jdh-text-primary)]">
+                    Service Packages &amp; Rate Card
+                  </h2>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    {pkgs.map((pkg, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-[8px] border border-[var(--uc-color-6)] bg-[var(--jdh-bg-page)] p-3.5"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[14px] font-bold text-[var(--uc-color-1)]">
+                            {pkg.name}
+                          </span>
+                          <span className="rounded-[4px] bg-[#F5F1FF] px-2 py-0.5 text-[12px] font-bold text-[var(--uc-color-3)]">
+                            {pkg.price}
+                          </span>
+                        </div>
+                        {pkg.description && (
+                          <p className="mt-1.5 text-[12px] text-[var(--jdh-text-body)]">
+                            {pkg.description}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
             <section className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-5">
               <h2 className="text-[17px] font-bold text-[var(--jdh-text-primary)]">
                 Service Areas &amp; Specializations

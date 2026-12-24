@@ -249,6 +249,8 @@ export function DashboardClient({
     contactEmail: initialUser?.email ?? "",
     website: "",
     imageUrl: "",
+    warrantyBadge: "",
+    packagesText: "",
   });
 
   async function resizeListingImage(file: File): Promise<string> {
@@ -441,10 +443,25 @@ export function DashboardClient({
     e.preventDefault();
     setError(null);
     setFeedback(null);
+    const parsedPackages = listingForm.packagesText
+      .split(",")
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .map((entry) => {
+        const [name, ...rest] = entry.split(":");
+        return {
+          name: (name ?? "").trim(),
+          price: rest.join(":").trim() || "Custom",
+        };
+      })
+      .filter((p) => p.name);
     const res = await fetch("/api/listings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(listingForm),
+      body: JSON.stringify({
+        ...listingForm,
+        packagesJson: parsedPackages.length > 0 ? JSON.stringify(parsedPackages) : null,
+      }),
     });
     const json = await res.json();
     if (!res.ok) {
@@ -1640,6 +1657,24 @@ export function DashboardClient({
                           }
                           className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[14px]"
                         />
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          <input
+                            placeholder="Warranty / SLA badge (e.g. 30-Day Guarantee)"
+                            value={listingForm.warrantyBadge}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, warrantyBadge: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[13px]"
+                          />
+                          <input
+                            placeholder="Packages (e.g. Basic:₹5000, Pro:₹15000)"
+                            value={listingForm.packagesText}
+                            onChange={(e) =>
+                              setListingForm({ ...listingForm, packagesText: e.target.value })
+                            }
+                            className="w-full rounded-[4px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-2 text-[13px]"
+                          />
+                        </div>
                         <textarea
                           required
                           rows={3}

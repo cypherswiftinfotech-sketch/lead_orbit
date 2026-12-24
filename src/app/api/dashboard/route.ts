@@ -153,6 +153,39 @@ export async function GET() {
       take: 25,
     });
 
+    const savedAddresses = await prisma.savedAddress.findMany({
+      where: { userId: user.id },
+      orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+    });
+
+    const featuredItems = await prisma.profileFeaturedItem.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const profileViews = await prisma.profileViewLog.findMany({
+      where: { providerId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+    });
+
+    const endorsementsReceived = await prisma.partnerEndorsement.findMany({
+      where: { toProviderId: user.id },
+      include: {
+        fromUser: {
+          select: {
+            id: true,
+            slug: true,
+            name: true,
+            companyName: true,
+            city: true,
+            verificationStatus: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
     return NextResponse.json({
       user,
       myListings,
@@ -168,6 +201,10 @@ export async function GET() {
       savedServices,
       favoriteBusinesses,
       notifications,
+      savedAddresses,
+      featuredItems,
+      profileViews,
+      endorsementsReceived,
     });
   } catch (err) {
     console.error("Dashboard GET error:", err);

@@ -60,6 +60,19 @@ async function BusinessProfileLoader({
     select: { viewCount: true },
   });
 
+  if (user?.id !== existing.ownerId) {
+    await prisma.profileViewLog.create({
+      data: {
+        providerId: existing.ownerId,
+        listingId: existing.id,
+        viewerId: user?.id ?? null,
+        viewerName: user?.name ?? null,
+        viewerCity: user?.city ?? null,
+        source: "SEARCH",
+      },
+    });
+  }
+
   const serializedListing = JSON.parse(
     JSON.stringify({
       ...existing,

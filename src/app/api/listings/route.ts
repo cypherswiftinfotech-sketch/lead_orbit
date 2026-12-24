@@ -84,6 +84,14 @@ export async function POST(req: Request) {
       typeof body.imageUrl === "string" && body.imageUrl.trim().length > 0
         ? body.imageUrl.trim()
         : null;
+    const packagesJson =
+      typeof body.packagesJson === "string" && body.packagesJson.trim().length > 0
+        ? body.packagesJson.trim()
+        : null;
+    const warrantyBadge =
+      typeof body.warrantyBadge === "string" && body.warrantyBadge.trim().length > 0
+        ? body.warrantyBadge.trim()
+        : null;
 
     if (
       !title ||
@@ -146,6 +154,8 @@ export async function POST(req: Request) {
         contactEmail,
         website,
         imageUrl,
+        packagesJson,
+        warrantyBadge,
       },
     });
 

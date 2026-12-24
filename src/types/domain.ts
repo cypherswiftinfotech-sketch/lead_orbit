@@ -11,6 +11,12 @@ export interface UserProfile {
   phone?: string | null;
   address?: string | null;
   bio?: string | null;
+  avatarUrl?: string | null;
+  headline?: string | null;
+  website?: string | null;
+  showPhonePublic?: boolean;
+  showEmailPublic?: boolean;
+  isPublicProfileActive?: boolean;
   verificationDocType?: string | null;
   verificationDocUrl?: string | null;
   verificationStatus?: string;
@@ -45,6 +51,8 @@ export interface ServiceListingItem {
   isVerified: boolean;
   isFeatured?: boolean;
   viewCount?: number;
+  packagesJson?: string | null;
+  warrantyBadge?: string | null;
   rating: number;
   reviewCount: number;
   _rankBreakdown?: {
