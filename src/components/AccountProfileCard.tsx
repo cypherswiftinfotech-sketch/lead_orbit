@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
+  Award,
   BadgeCheck,
+  BarChart3,
   Building2,
   Clock,
   FileCheck2,
@@ -11,12 +14,14 @@ import {
   MapPin,
   Phone,
   ShieldAlert,
+  Sparkles,
   Upload,
   User as UserIcon,
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
 import { detectLiveLocation } from "@/lib/geolocation";
+import { computeUserProfileStrength } from "@/lib/profile-strength";
 
 const DOC_TYPES = [
   "Government ID / Passport",
@@ -250,68 +255,122 @@ export function AccountProfileCard({
     }
   }
 
+  const strength = computeUserProfileStrength(user);
+
   return (
     <div className="font-uc space-y-6">
-      {/* Verification Status Banner */}
-      <div
-        className={`flex flex-wrap items-center justify-between gap-4 rounded-[10px] border p-5 ${
-          status === "VERIFIED"
-            ? "border-[#BBF7D0] bg-[#ECFDF3]"
-            : status === "PENDING"
-              ? "border-[var(--jd-bg-stillhavequestion)] bg-[var(--jd-bg-light-blues)]"
-              : status === "REJECTED"
-                ? "border-[var(--color-error-border)] bg-[var(--color-error-bg)]"
-                : "border-[var(--uc-color-6)] bg-[var(--uc-color-8)]"
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-              status === "VERIFIED"
-                ? "bg-[var(--jd-bg-green)] text-white"
-                : status === "PENDING"
-                  ? "bg-[var(--jd-bg-dc-primary)] text-white"
-                  : status === "REJECTED"
-                    ? "bg-[var(--color-error)] text-white"
-                    : "bg-[var(--uc-color-7)] text-[var(--uc-color-4)]"
-            }`}
-          >
-            {status === "VERIFIED" ? (
-              <BadgeCheck className="h-6 w-6" />
-            ) : status === "PENDING" ? (
-              <Clock className="h-5 w-5" />
-            ) : (
-              <ShieldAlert className="h-5 w-5" />
-            )}
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[17px] font-bold text-[var(--uc-color-1)]">
-                Account Verification Status:
-              </h2>
-              <span
-                className={`rounded-[200px] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
-                  status === "VERIFIED"
-                    ? "bg-[var(--jd-bg-green)] text-white"
-                    : status === "PENDING"
-                      ? "bg-[var(--jd-bg-dc-primary)] text-white"
-                      : status === "REJECTED"
-                        ? "bg-[var(--color-error)] text-white"
-                        : "bg-[var(--uc-color-7)] text-[var(--uc-color-2)]"
-                }`}
-              >
-                {status}
-              </span>
+      {/* Unified Bento Header: Verification + Profile Strength + Storefront Shortcuts */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div
+          className={`flex flex-col justify-between gap-4 rounded-[12px] border p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] lg:col-span-7 ${
+            status === "VERIFIED"
+              ? "border-[#BBF7D0] bg-gradient-to-br from-[#ECFDF3] to-white"
+              : status === "PENDING"
+                ? "border-[var(--jd-bg-stillhavequestion)] bg-gradient-to-br from-[var(--jd-bg-light-blues)] to-white"
+                : status === "REJECTED"
+                  ? "border-[var(--color-error-border)] bg-[var(--color-error-bg)]"
+                  : "border-[var(--uc-color-6)] bg-white"
+          }`}
+        >
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] ${
+                status === "VERIFIED"
+                  ? "bg-[var(--jd-bg-green)] text-white"
+                  : status === "PENDING"
+                    ? "bg-[var(--jd-bg-dc-primary)] text-white"
+                    : status === "REJECTED"
+                      ? "bg-[var(--color-error)] text-white"
+                      : "bg-[var(--uc-color-7)] text-[var(--uc-color-4)]"
+              }`}
+            >
+              {status === "VERIFIED" ? (
+                <BadgeCheck className="h-6 w-6" />
+              ) : status === "PENDING" ? (
+                <Clock className="h-5 w-5" />
+              ) : (
+                <ShieldAlert className="h-5 w-5" />
+              )}
             </div>
-            <p className="mt-1 text-[13px] text-[var(--uc-color-2)]">
-              {status === "VERIFIED"
-                ? "Your identity and business details are verified by Lead Orbit Admin. Your account carries the Verified trust badge."
-                : status === "PENDING"
-                  ? "Your verification document is under background review by our Admin team. You will receive an email once approved."
-                  : status === "REJECTED"
-                    ? `Verification needs attention${user.verificationNote ? `: ${user.verificationNote}` : ". Please upload a clearer document below."}`
-                    : "Complete your contact details and upload an ID or business registration document below to earn the Verified badge."}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-[16px] font-bold text-[var(--uc-color-1)]">
+                  Verification Status
+                </h2>
+                <span
+                  className={`rounded-[200px] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    status === "VERIFIED"
+                      ? "bg-[var(--jd-bg-green)] text-white"
+                      : status === "PENDING"
+                        ? "bg-[var(--jd-bg-dc-primary)] text-white"
+                        : status === "REJECTED"
+                          ? "bg-[var(--color-error)] text-white"
+                          : "bg-[var(--uc-color-7)] text-[var(--uc-color-2)]"
+                  }`}
+                >
+                  {status}
+                </span>
+              </div>
+              <p className="mt-1 text-[13px] leading-[19px] text-[var(--uc-color-2)]">
+                {status === "VERIFIED"
+                  ? "Identity & business details approved by Admin. Your listings carry the Verified badge."
+                  : status === "PENDING"
+                    ? "Document under Admin background review. You will be notified by email once approved."
+                    : status === "REJECTED"
+                      ? `Action needed${user.verificationNote ? `: ${user.verificationNote}` : ". Please upload a clearer document below."}`
+                      : "Upload your ID or business registration below to unlock publishing and the Verified badge."}
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-black/5 pt-3">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[var(--uc-color-1)]">
+                <Award className="h-4 w-4 text-[var(--uc-color-3)]" />
+                Profile Strength: {strength.score}% ({strength.level})
+              </span>
+              {strength.missingTips.length > 0 && (
+                <span className="hidden truncate text-[11px] text-[var(--uc-color-4)] sm:inline">
+                  Next: {strength.missingTips[0]}
+                </span>
+              )}
+            </div>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--uc-color-7)]">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[var(--uc-color-3)] to-[var(--jdh-accent-green)] transition-all duration-300"
+                style={{ width: `${strength.score}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between rounded-[12px] border border-[var(--uc-color-5)] bg-gradient-to-br from-[#F7F4FF] via-white to-[#EEF4FF] p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)] lg:col-span-5">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--uc-color-3)]">
+              Profile House &amp; Growth Tools
             </p>
+            <h3 className="mt-1 text-[15px] font-bold text-[var(--uc-color-1)]">
+              Showcase, Visitors &amp; Endorsements
+            </h3>
+            <p className="mt-1 text-[12px] leading-[18px] text-[var(--uc-color-4)]">
+              Pin case studies, see who visited your business page, and manage partner recommendations.
+            </p>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Link
+              href="/profile?section=FEATURED"
+              className="flex items-center justify-center gap-1.5 rounded-[8px] bg-[var(--uc-color-3)] px-3 py-2 text-[12px] font-bold text-white transition-opacity hover:opacity-95"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Featured Work</span>
+            </Link>
+            <Link
+              href="/profile?section=ANALYTICS"
+              className="flex items-center justify-center gap-1.5 rounded-[8px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[12px] font-bold text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-light-blues)]"
+            >
+              <BarChart3 className="h-3.5 w-3.5 text-[var(--jdh-accent-blue)]" />
+              <span>Visitor Insights</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -344,7 +403,7 @@ export function AccountProfileCard({
                 {user.role === "SEEKER" ? "Profile Photo" : "Company Logo / Profile Photo"}
               </p>
               <p className="text-[11px] text-[var(--uc-color-4)]">
-                Displayed on your `/profile` and public business storefront
+                Shown on your Profile House and public business storefront
               </p>
               <label className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-[5px] border border-[var(--uc-color-3)] bg-white px-3 py-1 text-[11px] font-bold text-[var(--uc-color-3)] hover:bg-[#F7F4FF]">
                 <Upload className="h-3 w-3" />

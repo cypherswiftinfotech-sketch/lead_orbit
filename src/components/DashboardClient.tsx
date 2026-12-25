@@ -26,6 +26,7 @@ import { AuthModal } from "./AuthModal";
 import { ServiceProgressTracker, type EnquiryUpdateItem } from "./ServiceProgressTracker";
 import { AccountProfileCard } from "./AccountProfileCard";
 import { SeekerProfileHub, type SeekerHubData } from "./SeekerProfileHub";
+import { UserProfileMenu } from "./UserProfileMenu";
 
 interface DashboardData {
   user: UserProfile;
@@ -654,18 +655,18 @@ export function DashboardClient({
 
   return (
     <div className="min-h-screen bg-[var(--jdh-bg-page)]">
-      <header className="font-jd border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+      <header className="font-jd sticky top-0 z-30 border-b border-[var(--uc-color-7)] bg-[var(--uc-color-8)]/95 backdrop-blur-sm shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <Link
               href="/explore"
-              className="flex items-center gap-1.5 rounded-[5px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+              className="flex items-center gap-1.5 rounded-[6px] border border-[var(--uc-color-6)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jd-color-414e5a)] transition-colors hover:bg-[var(--jd-bg-hover)]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Back to explore</span>
+              <span>Explore</span>
             </Link>
-            <h1 className="text-[18px] font-bold text-[var(--jd-text-timer-countdown)]">
-              {isSeeker ? "My Seeker Profile & Bookings" : "Service Provider Business Dashboard"}
+            <h1 className="text-[17px] font-bold text-[var(--jd-text-timer-countdown)] sm:text-[18px]">
+              {isSeeker ? "My Seeker Profile & Bookings" : "Provider Workspace"}
             </h1>
             {user && (
               <span
@@ -684,14 +685,14 @@ export function DashboardClient({
                 <>
                   <Link
                     href={`/provider/${user.slug || user.id}`}
-                    className="rounded-[5px] border border-[var(--uc-color-5)] bg-[var(--jd-bg-blog-card-3)] px-3 py-1.5 text-[12px] font-semibold text-[var(--uc-color-3)] hover:opacity-90"
+                    className="hidden items-center gap-1 rounded-[6px] border border-[var(--uc-color-5)] bg-[#F7F4FF] px-3 py-1.5 text-[12px] font-semibold text-[var(--uc-color-3)] hover:opacity-90 sm:inline-flex"
                   >
                     Business Profile →
                   </Link>
                   <button
                     type="button"
                     onClick={() => void copyShareUrl("header-profile", `/provider/${user.slug || user.id}`)}
-                    className="inline-flex items-center gap-1 rounded-[5px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[12px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)]"
+                    className="hidden items-center gap-1 rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1.5 text-[12px] font-semibold text-[var(--jd-color-414e5a)] hover:bg-[var(--jd-bg-hover)] md:inline-flex"
                   >
                     {copiedShareKey === "header-profile" ? (
                       <Check className="h-3.5 w-3.5 text-[var(--jdh-accent-green)]" />
@@ -699,15 +700,19 @@ export function DashboardClient({
                       <Share2 className="h-3.5 w-3.5" />
                     )}
                     <span>
-                      {copiedShareKey === "header-profile" ? "Copied!" : "Share Business"}
+                      {copiedShareKey === "header-profile" ? "Copied!" : "Share"}
                     </span>
                   </button>
                 </>
               )}
-              <span className="text-[13px] font-semibold text-[var(--jd-color-414e5a)]">
-                {user.companyName && !isSeeker ? `${user.companyName} · ` : ""}
-                {user.name} · {user.city} ({user.market})
-              </span>
+              <UserProfileMenu
+                user={user}
+                onLogout={async () => {
+                  await fetch("/api/auth/logout", { method: "POST" });
+                  setUser(null);
+                  setData(null);
+                }}
+              />
             </div>
           ) : (
             <button
@@ -775,44 +780,10 @@ export function DashboardClient({
           )
         ) : (
           <>
-            {(() => {
-              const strength = computeUserProfileStrength(user);
-              if (strength.score >= 100) return null;
-              return (
-                <div className="mb-5 rounded-[12px] border border-[var(--uc-color-5)] bg-gradient-to-r from-[#F7F4FF] via-white to-[#EEF4FF] p-4 shadow-2xs">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-[14px] font-bold text-[var(--uc-color-1)]">
-                          Day-0 Profile Strength: {strength.score}%
-                        </span>
-                        <span className="rounded-[200px] bg-[var(--uc-color-3)] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                          {strength.level}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[12px] text-[var(--uc-color-4)]">
-                        {strength.missingTips.slice(0, 3).join(" · ")}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setTab("PROFILE")}
-                      className="rounded-[6px] bg-[var(--uc-color-3)] px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-95"
-                    >
-                      Complete Profile →
-                    </button>
-                  </div>
-                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[var(--uc-color-7)]">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-[var(--uc-color-3)] to-[var(--jdh-accent-green)] transition-all"
-                      style={{ width: `${strength.score}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })()}
+            {/* Top Workspace Bar: Module Tabs + Compact Day-0 Strength Pill */}
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             {/* Module-themed Segmented Tab Bar */}
-            <div className="font-jdh inline-flex flex-wrap gap-1.5 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" role="tablist">
+            <div className="font-jdh inline-flex flex-wrap gap-1.5 rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.04)]" role="tablist">
               {(
                 [
                   {
@@ -888,6 +859,31 @@ export function DashboardClient({
                 );
               })}
             </div>
+            {tab !== "PROFILE" && (() => {
+              const strength = computeUserProfileStrength(user);
+              if (strength.score >= 100) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => setTab("PROFILE")}
+                  className="inline-flex items-center gap-2.5 self-start rounded-[10px] border border-[var(--uc-color-5)] bg-white px-3.5 py-2 text-left shadow-2xs transition-all hover:border-[var(--uc-color-3)] hover:shadow-xs lg:self-auto"
+                >
+                  <span className="h-2 w-14 overflow-hidden rounded-full bg-[var(--uc-color-7)]">
+                    <span
+                      className="block h-full rounded-full bg-gradient-to-r from-[var(--uc-color-3)] to-[var(--jdh-accent-green)]"
+                      style={{ width: `${strength.score}%` }}
+                    />
+                  </span>
+                  <span className="text-[12px] font-bold text-[var(--uc-color-1)]">
+                    Profile {strength.score}%
+                  </span>
+                  <span className="text-[11px] font-semibold text-[var(--uc-color-3)]">
+                    Finish →
+                  </span>
+                </button>
+              );
+            })()}
+            </div>
 
             {feedback && (
               <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-blue)] px-4 py-3 text-[14px] font-semibold text-[var(--jdh-accent-green)]">
@@ -921,23 +917,7 @@ export function DashboardClient({
                 </button>
               </div>
             ) : tab === "PROFILE" ? (
-              <div className="mt-6 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--uc-color-5)] bg-[#F7F4FF] px-5 py-3.5">
-                  <div>
-                    <p className="text-[14px] font-bold text-[var(--uc-color-1)]">
-                      Featured Portfolio, Visitor Insights &amp; Endorsements
-                    </p>
-                    <p className="text-[12px] text-[var(--uc-color-4)]">
-                      Pin case studies, view who visited your business page, and manage partner endorsements in your Profile House.
-                    </p>
-                  </div>
-                  <Link
-                    href="/profile?section=FEATURED"
-                    className="rounded-[6px] bg-[var(--uc-color-3)] px-3.5 py-2 text-[12px] font-bold text-white hover:opacity-95"
-                  >
-                    Manage Featured Showcase →
-                  </Link>
-                </div>
+              <div className="mt-6">
                 <AccountProfileCard
                   user={user}
                   onUpdated={(updated) => setUser(updated)}
@@ -949,35 +929,35 @@ export function DashboardClient({
                 <div className="font-jdh mt-6 grid gap-4 sm:grid-cols-3">
                   {tab === "LEAD_GEN" && (
                     <>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--uc-color-3)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--uc-color-3)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Published Listings</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.myListings.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-text-primary)]">{data.myListings.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Live in search & sectors</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jd-bg-blog-card-3)] text-[var(--uc-color-3)]">
                           <Briefcase className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Incoming Bookings & Leads</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.incomingEnquiries.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-text-primary)]">{data.incomingEnquiries.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Appointments, calls & enquiries</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
                           <Inbox className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Closed Won</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-green)]">
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-accent-green)]">
                             {data.incomingEnquiries.filter((e) => e.status === "CLOSED_WON").length}
                           </p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Converted opportunities</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
                           <CheckCircle2 className="h-5 w-5" />
                         </span>
                       </div>
@@ -985,35 +965,35 @@ export function DashboardClient({
                   )}
                   {tab === "NETWORKING" && (
                     <>
-                      <div className="font-bms flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--bms-accent)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                      <div className="font-bms flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--bms-accent)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-medium text-[var(--bms-text-body)]">Events Organized</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--bms-text-primary)]">{data.organizedEvents.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--bms-text-primary)]">{data.organizedEvents.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--bms-text-secondary)]">Online, offline & hybrid</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#FFF1F3] text-[var(--bms-accent)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#FFF1F3] text-[var(--bms-accent)]">
                           <Calendar className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="font-bms flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--bms-text-primary)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                      <div className="font-bms flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--bms-text-primary)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-medium text-[var(--bms-text-body)]">Total Attendees Registered</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--bms-accent)]">
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--bms-accent)]">
                             {data.organizedEvents.reduce((sum, ev) => sum + ev._count.registrations, 0)}
                           </p>
                           <p className="mt-1 text-[11px] text-[var(--bms-text-secondary)]">Across your events</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--bms-bg)] text-[var(--bms-text-primary)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--bms-bg)] text-[var(--bms-text-primary)]">
                           <Users className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="font-bms flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
+                      <div className="font-bms flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--bms-white)] p-5 shadow-[0_1px_4px_rgba(0,0,0,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-medium text-[var(--bms-text-body)]">My Event Tickets</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-green)]">{data.myRegistrations.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-accent-green)]">{data.myRegistrations.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--bms-text-secondary)]">Confirmed passes</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#EEFBF0] text-[var(--jdh-accent-green)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#EEFBF0] text-[var(--jdh-accent-green)]">
                           <Ticket className="h-5 w-5" />
                         </span>
                       </div>
@@ -1021,35 +1001,35 @@ export function DashboardClient({
                   )}
                   {tab === "RESELLING" && (
                     <>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-burnt)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-burnt)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Active Resale Offers</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-burnt)]">{data.myResaleOffers.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-accent-burnt)]">{data.myResaleOffers.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Software & service bundles</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-burnt)]">
                           <Package className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-orange)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-orange)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Buyer Requests</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-text-primary)]">
                             {data.myResaleOffers.reduce((sum, r) => sum + r.enquiries.length, 0)}
                           </p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Partner enquiries received</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-orange)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-orange)]">
                           <Inbox className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">My Outgoing Requests</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-blue)]">{data.myResaleEnquiries.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-accent-blue)]">{data.myResaleEnquiries.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Offers you requested</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
                           <Users className="h-5 w-5" />
                         </span>
                       </div>
@@ -1057,37 +1037,37 @@ export function DashboardClient({
                   )}
                   {tab === "REFER" && (
                     <>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jd-bg-avatar-accent)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jd-bg-avatar-accent)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Assigned to Me</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.assignedReferrals.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-text-primary)]">{data.assignedReferrals.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Incoming referral opportunities</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jd-bg-avatar-odd)] text-[var(--jd-text-discount-off)]">
                           <GitBranch className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-blue)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Created by Me</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-text-primary)]">{data.createdReferrals.length}</p>
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-text-primary)]">{data.createdReferrals.length}</p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Requirements passed onward</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-blue)] text-[var(--jdh-accent-blue)]">
                           <Sparkles className="h-5 w-5" />
                         </span>
                       </div>
-                      <div className="flex items-start justify-between rounded-[10px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+                      <div className="flex items-start justify-between rounded-[12px] border border-[var(--jdh-border-light)] border-l-4 border-l-[var(--jdh-accent-green)] bg-[var(--jdh-bg-card)] p-5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition-all hover:-translate-y-0.5 hover:shadow-md">
                         <div>
                           <p className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">Worked Out / Rewarded</p>
-                          <p className="mt-1 text-[28px] font-bold leading-[32px] text-[var(--jdh-accent-green)]">
+                          <p className="mt-1 text-[28px] font-bold leading-[32px] tabular-nums text-[var(--jdh-accent-green)]">
                             {[...data.assignedReferrals, ...data.createdReferrals].filter(
                               (r) => r.status === "WORKED_OUT" || r.status === "REWARDED"
                             ).length}
                           </p>
                           <p className="mt-1 text-[11px] text-[var(--jdh-text-muted)]">Completed referral deals</p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-[var(--jdh-surface-muted)] text-[var(--jdh-accent-green)]">
                           <CheckCircle2 className="h-5 w-5" />
                         </span>
                       </div>
