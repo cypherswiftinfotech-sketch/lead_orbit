@@ -21,6 +21,7 @@ import {
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
 import { computeProfileCompleteness } from "@/lib/gmb-ranking";
+import { computeUserProfileStrength } from "@/lib/profile-strength";
 import { AuthModal } from "./AuthModal";
 import { ServiceProgressTracker, type EnquiryUpdateItem } from "./ServiceProgressTracker";
 import { AccountProfileCard } from "./AccountProfileCard";
@@ -707,6 +708,42 @@ export function DashboardClient({
           )
         ) : (
           <>
+            {(() => {
+              const strength = computeUserProfileStrength(user);
+              if (strength.score >= 100) return null;
+              return (
+                <div className="mb-5 rounded-[12px] border border-[var(--uc-color-5)] bg-gradient-to-r from-[#F7F4FF] via-white to-[#EEF4FF] p-4 shadow-2xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[14px] font-bold text-[var(--uc-color-1)]">
+                          Day-0 Profile Strength: {strength.score}%
+                        </span>
+                        <span className="rounded-[200px] bg-[var(--uc-color-3)] px-2.5 py-0.5 text-[10px] font-bold text-white">
+                          {strength.level}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[12px] text-[var(--uc-color-4)]">
+                        {strength.missingTips.slice(0, 3).join(" · ")}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTab("PROFILE")}
+                      className="rounded-[6px] bg-[var(--uc-color-3)] px-3.5 py-1.5 text-[12px] font-bold text-white hover:opacity-95"
+                    >
+                      Complete Profile →
+                    </button>
+                  </div>
+                  <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[var(--uc-color-7)]">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[var(--uc-color-3)] to-[var(--jdh-accent-green)] transition-all"
+                      style={{ width: `${strength.score}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })()}
             {/* Module-themed Segmented Tab Bar */}
             <div className="font-jdh inline-flex flex-wrap gap-1.5 rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-1.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]" role="tablist">
               {(
@@ -817,7 +854,23 @@ export function DashboardClient({
                 </button>
               </div>
             ) : tab === "PROFILE" ? (
-              <div className="mt-6">
+              <div className="mt-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--uc-color-5)] bg-[#F7F4FF] px-5 py-3.5">
+                  <div>
+                    <p className="text-[14px] font-bold text-[var(--uc-color-1)]">
+                      Featured Portfolio, Visitor Insights &amp; Endorsements
+                    </p>
+                    <p className="text-[12px] text-[var(--uc-color-4)]">
+                      Pin case studies, view who visited your business page, and manage partner endorsements in your Profile House.
+                    </p>
+                  </div>
+                  <Link
+                    href="/profile?section=FEATURED"
+                    className="rounded-[6px] bg-[var(--uc-color-3)] px-3.5 py-2 text-[12px] font-bold text-white hover:opacity-95"
+                  >
+                    Manage Featured Showcase →
+                  </Link>
+                </div>
                 <AccountProfileCard
                   user={user}
                   onUpdated={(updated) => setUser(updated)}

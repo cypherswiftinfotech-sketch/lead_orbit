@@ -20,6 +20,7 @@ import {
   UserCog,
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
+import { computeUserProfileStrength } from "@/lib/profile-strength";
 
 function formatCity(city: string) {
   return city
@@ -59,6 +60,7 @@ export function UserProfileMenu({
   }, [open]);
 
   const isSeeker = user.role === "SEEKER";
+  const strength = computeUserProfileStrength(user);
   const initials = user.name
     .split(" ")
     .map((p) => p[0])
@@ -136,6 +138,9 @@ export function UserProfileMenu({
                   </span>
                   <span className="rounded-[200px] border border-[var(--uc-color-6)] bg-white px-2 py-0.5 text-[10px] font-semibold text-[var(--uc-color-2)]">
                     {formatCity(user.city)} ({user.market})
+                  </span>
+                  <span className="rounded-[200px] bg-[#EEFBF0] px-2 py-0.5 text-[10px] font-bold text-[var(--jdh-accent-green)]">
+                    {strength.score}% {strength.level}
                   </span>
                 </div>
               </div>

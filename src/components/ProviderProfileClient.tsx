@@ -50,6 +50,7 @@ interface ProviderInfo {
   avatarUrl?: string | null;
   headline?: string | null;
   website?: string | null;
+  isPublicProfileActive?: boolean;
   verificationStatus: string;
   createdAt: string;
 }
@@ -282,6 +283,11 @@ export function ProviderProfileClient({
       </header>
 
       <main className="font-jdh mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+        {provider.isPublicProfileActive === false && (
+          <div className="rounded-[10px] border border-[var(--jdh-accent-orange)]/40 bg-[#FFF7F3] px-4 py-3 text-[13px] font-semibold text-[var(--jdh-accent-burnt)]">
+            Your public business storefront is currently paused. Only you (or an Admin) can see this preview. Re-enable it in Profile &amp; Verification.
+          </div>
+        )}
         {/* Business Profile Hero Banner */}
         <section className="overflow-hidden rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] shadow-[0_2px_10px_rgba(0,0,0,0.05)]">
           <div className="bg-gradient-to-r from-[#EEF4FF] via-[#F7F5FF] to-[#FFF7F3] p-6 sm:p-8">

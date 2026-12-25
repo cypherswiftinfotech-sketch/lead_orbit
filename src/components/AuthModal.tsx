@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Eye, EyeOff, LocateFixed, Lock, Mail, ShieldCheck, X } from "lucide-react";
+import Link from "next/link";
+import { Award, Eye, EyeOff, LocateFixed, Lock, Mail, ShieldCheck, X } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { COUNTRIES } from "@/lib/countries";
 import { detectLiveLocation } from "@/lib/geolocation";
+import { computeUserProfileStrength } from "@/lib/profile-strength";
 
 interface AuthModalProps {
   open: boolean;
@@ -26,6 +28,7 @@ export function AuthModal({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [companyName, setCompanyName] = useState("");
+  const [headline, setHeadline] = useState("");
   const [market, setMarket] = useState<string>("IN");
   const [city, setCity] = useState("");
   const [role, setRole] = useState<"PROVIDER" | "SEEKER">(defaultRole);
@@ -33,9 +36,11 @@ export function AuthModal({
   const [locating, setLocating] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [registeredUser, setRegisteredUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     setRole(defaultRole);
+    if (!open) setRegisteredUser(null);
   }, [defaultRole, open]);
 
   useEffect(() => {
@@ -64,6 +69,7 @@ export function AuthModal({
               email,
               password,
               companyName: role === "PROVIDER" ? companyName : null,
+              headline: headline.trim() || null,
               market,
               city,
               role,
@@ -77,6 +83,11 @@ export function AuthModal({
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Authentication failed.");
+        return;
+      }
+      if (mode === "register") {
+        setRegisteredUser(data.user);
+        onSuccess(data.user);
         return;
       }
       onSuccess(data.user);
@@ -135,6 +146,56 @@ export function AuthModal({
         </div>
 
         <div className="p-6">
+          {registeredUser ? (() => {
+            const strength = computeUserProfileStrength(registeredUser);
+            return (
+              <div className="space-y-4">
+                <div className="rounded-[10px] border border-[var(--uc-color-5)] bg-gradient-to-br from-[#F7F4FF] to-[#EEF4FF] p-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-[var(--uc-color-3)] text-white">
+                      <Award className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-[15px] font-bold text-[var(--uc-color-1)]">
+                        Welcome, {registeredUser.name}!
+                      </p>
+                      <p className="text-[12px] font-semibold text-[var(--uc-color-3)]">
+                        Day-0 Profile Strength: {strength.score}% ({strength.level})
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-white">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[var(--uc-color-3)] to-[var(--jdh-accent-green)]"
+                      style={{ width: `${strength.score}%` }}
+                    />
+                  </div>
+                  {strength.missingTips.length > 0 && (
+                    <p className="mt-2.5 text-[12px] text-[var(--uc-color-2)]">
+                      Quick wins: {strength.missingTips.slice(0, 3).join(" · ")}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Link
+                    href="/profile?section=PROFILE"
+                    onClick={onClose}
+                    className="flex flex-1 items-center justify-center rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[13px] font-bold text-white hover:opacity-95"
+                  >
+                    Complete Profile &amp; Photo →
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="rounded-[8px] border border-[var(--uc-color-6)] px-4 py-2.5 text-[13px] font-semibold text-[var(--uc-color-2)] hover:bg-[var(--jd-bg-hover)]"
+                  >
+                    Continue
+                  </button>
+                </div>
+              </div>
+            );
+          })() : (
+          <>
           {/* Segmented Pill Toggle */}
           <div className="grid grid-cols-2 rounded-[200px] bg-[var(--uc-color-7)] p-1">
             <button
@@ -235,6 +296,23 @@ export function AuthModal({
                   />
                 </div>
               )}
+
+              <div>
+                <label className="block text-[14px] font-semibold text-[var(--uc-color-1)]">
+                  1-Line Positioning Headline (optional)
+                </label>
+                <input
+                  type="text"
+                  value={headline}
+                  onChange={(e) => setHeadline(e.target.value)}
+                  placeholder={
+                    role === "PROVIDER"
+                      ? "e.g. Turnkey Commercial Interiors & Workspace Design"
+                      : "e.g. Operations Lead looking for B2B & home services"
+                  }
+                  className="mt-1 w-full rounded-[4px] border border-[var(--uc-color-6)] px-3 py-2 text-[14px] text-[var(--uc-color-1)]"
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -368,6 +446,8 @@ export function AuthModal({
               <span>Secure authentication · Email notifications enabled</span>
             </p>
           </form>
+          </>
+          )}
         </div>
       </div>
     </div>

@@ -1314,9 +1314,34 @@ export function DiscoveryApp({
                             </span>
                           </div>
                         )}
-                        <p className="text-[15px] font-bold text-[var(--jdh-text-primary)]">
-                          {item.priceRange}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-[15px] font-bold text-[var(--jdh-text-primary)]">
+                            {item.priceRange}
+                          </p>
+                          <div className="flex flex-wrap gap-1">
+                            {item.warrantyBadge && (
+                              <span className="rounded-[4px] bg-[#EEFBF0] px-2 py-0.5 text-[10px] font-bold text-[var(--jdh-accent-green)]">
+                                {item.warrantyBadge}
+                              </span>
+                            )}
+                            {(() => {
+                              if (!item.packagesJson) return null;
+                              try {
+                                const arr = JSON.parse(item.packagesJson);
+                                if (Array.isArray(arr) && arr.length > 0) {
+                                  return (
+                                    <span className="rounded-[4px] bg-[#F5F1FF] px-2 py-0.5 text-[10px] font-bold text-[var(--uc-color-3)]">
+                                      {arr.length} {arr.length === 1 ? "package" : "packages"}
+                                    </span>
+                                  );
+                                }
+                              } catch {
+                                return null;
+                              }
+                              return null;
+                            })()}
+                          </div>
+                        </div>
                         <div className="mt-3 flex items-center gap-2">
                           <button
                             type="button"

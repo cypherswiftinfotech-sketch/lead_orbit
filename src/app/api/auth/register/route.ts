@@ -17,6 +17,7 @@ export async function POST(req: Request) {
       : "SEEKER";
     const market = String(body.market ?? "IN").trim().toUpperCase() || "IN";
     const city = String(body.city ?? "").trim();
+    const headline = body.headline ? String(body.headline).trim() : null;
 
     if (!name || !email || password.length < 6) {
       return NextResponse.json(
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
         slug,
         passwordHash: hashPassword(password),
         companyName,
+        headline,
         role,
         market,
         city,
@@ -58,10 +60,12 @@ export async function POST(req: Request) {
         name: true,
         email: true,
         companyName: true,
+        headline: true,
         role: true,
         isAdmin: true,
         market: true,
         city: true,
+        verificationStatus: true,
       },
     });
 
