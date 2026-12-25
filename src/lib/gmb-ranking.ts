@@ -19,6 +19,7 @@ export interface GmbListingFields {
   description: string;
   priceRange?: string | null;
   responseTime?: string | null;
+  avgResponseMinutes?: number | null;
   isVerified?: boolean;
   rating?: number;
   reviewCount?: number;
@@ -222,7 +223,15 @@ export function computeGmbRankScore(
   const yearsScore = Math.min(8, (listing.yearsInBusiness ?? 0) * 1);
   const respLower = (listing.responseTime ?? "").toLowerCase();
   const speedScore =
-    respLower.includes("30 min") || respLower.includes("15 min")
+    typeof listing.avgResponseMinutes === "number" && listing.avgResponseMinutes > 0
+      ? listing.avgResponseMinutes <= 30
+        ? 14
+        : listing.avgResponseMinutes <= 60
+        ? 11
+        : listing.avgResponseMinutes <= 180
+        ? 7
+        : 4
+      : respLower.includes("30 min") || respLower.includes("15 min")
       ? 12
       : respLower.includes("1 hour")
       ? 9

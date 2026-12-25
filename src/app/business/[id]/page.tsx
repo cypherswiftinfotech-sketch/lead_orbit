@@ -1,9 +1,30 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { BusinessProfileClient } from "@/components/BusinessProfileClient";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const decoded = decodeURIComponent(id).trim();
+  const listing = await prisma.serviceListing.findFirst({
+    where: { OR: [{ slug: decoded }, { id: decoded }] },
+    select: { title: true, companyName: true, city: true, segment: true, description: true },
+  });
+  if (!listing) {
+    return { title: "Service Details | Lead Orbit" };
+  }
+  return {
+    title: `${listing.title} by ${listing.companyName} (${listing.city}) | Lead Orbit`,
+    description: listing.description.slice(0, 155),
+  };
+}
 
 async function BusinessProfileLoader({
   params,

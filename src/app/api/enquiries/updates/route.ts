@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { sendNotificationEmail } from "@/lib/mailer";
+import { recordProviderResponseSla } from "@/lib/sla";
 
 const VALID_STATUSES = ["NEW", "CONTACTED", "QUALIFIED", "CLOSED_WON", "CLOSED_LOST"];
 
@@ -76,6 +77,15 @@ export async function POST(req: Request) {
         message,
       },
     });
+
+    if (isProvider) {
+      await recordProviderResponseSla(
+        enquiry.id,
+        enquiry.listingId,
+        enquiry.createdAt,
+        enquiry.firstResponseMinutes
+      );
+    }
 
     // Notify the other party via email
     const recipientEmail = isProvider ? enquiry.senderEmail : enquiry.listing.owner.email;

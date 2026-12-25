@@ -92,6 +92,10 @@ export async function POST(req: Request) {
       typeof body.warrantyBadge === "string" && body.warrantyBadge.trim().length > 0
         ? body.warrantyBadge.trim()
         : null;
+    const galleryUrlsJson =
+      typeof body.galleryUrlsJson === "string" && body.galleryUrlsJson.trim().length > 0
+        ? body.galleryUrlsJson.trim()
+        : null;
 
     if (
       !title ||
@@ -156,6 +160,7 @@ export async function POST(req: Request) {
         imageUrl,
         packagesJson,
         warrantyBadge,
+        galleryUrlsJson,
       },
     });
 

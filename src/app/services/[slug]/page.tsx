@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
@@ -8,6 +9,23 @@ import { getSectorBySlug, type SectorMeta } from "@/lib/sectors";
 import { prisma } from "@/lib/prisma";
 import { DiscoveryApp } from "@/components/DiscoveryApp";
 import { EventsDiscoveryClient } from "@/components/EventsDiscoveryClient";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const normalized = slug.toLowerCase().trim();
+  const sector = getSectorBySlug(normalized);
+  const label = sector?.name ?? normalized.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return {
+    title: `${label} | Verified Providers & Services — Lead Orbit`,
+    description:
+      sector?.tagline ||
+      `Discover verified ${label} providers, compare ratings & service packages, and book appointments on Lead Orbit.`,
+  };
+}
 
 async function ServiceCategoryLoader({
   params,

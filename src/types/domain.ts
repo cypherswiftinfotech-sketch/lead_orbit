@@ -53,6 +53,8 @@ export interface ServiceListingItem {
   viewCount?: number;
   packagesJson?: string | null;
   warrantyBadge?: string | null;
+  galleryUrlsJson?: string | null;
+  avgResponseMinutes?: number | null;
   rating: number;
   reviewCount: number;
   _rankBreakdown?: {

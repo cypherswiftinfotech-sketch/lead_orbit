@@ -40,6 +40,8 @@ interface DashboardData {
     city: string;
     priceRange: string;
     imageUrl?: string | null;
+    galleryUrlsJson?: string | null;
+    avgResponseMinutes?: number | null;
     isFeatured?: boolean;
     viewCount?: number;
     _count: { enquiries: number };
@@ -54,6 +56,9 @@ interface DashboardData {
     preferredDate?: string | null;
     budget: string | null;
     status: string;
+    notes?: string | null;
+    providerTags?: string | null;
+    firstResponseMinutes?: number | null;
     listing: { id: string; title: string };
     updates?: EnquiryUpdateItem[];
   }>;
@@ -252,7 +257,12 @@ export function DashboardClient({
     imageUrl: "",
     warrantyBadge: "",
     packagesText: "",
+    galleryUrls: [] as string[],
   });
+  const [crmDrafts, setCrmDrafts] = useState<
+    Record<string, { tags: string; notes: string }>
+  >({});
+  const [crmSavingId, setCrmSavingId] = useState<string | null>(null);
 
   async function resizeListingImage(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -407,6 +417,56 @@ export function DashboardClient({
     }
   }, [userId, loadDashboard]);
 
+  async function saveCrmDetails(id: string, currentTags: string, currentNotes: string) {
+    setCrmSavingId(id);
+    setError(null);
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          providerTags: currentTags,
+          notes: currentNotes,
+        }),
+      });
+      if (res.ok) {
+        setFeedback("Lead CRM tags & private notes saved.");
+        void loadDashboard();
+      } else {
+        setError("Failed to save CRM notes.");
+      }
+    } finally {
+      setCrmSavingId(null);
+    }
+  }
+
+  async function handleGalleryUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []).slice(0, 5 - listingForm.galleryUrls.length);
+    if (files.length === 0) return;
+    setFeedback("Uploading portfolio gallery photos...");
+    for (const file of files) {
+      try {
+        const dataUrl = await resizeListingImage(file);
+        const upRes = await fetch("/api/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataUrl, folder: "lead-orbit/services" }),
+        });
+        const upJson = await upRes.json();
+        if (upRes.ok && upJson?.url) {
+          setListingForm((prev) => ({
+            ...prev,
+            galleryUrls: [...prev.galleryUrls, upJson.url].slice(0, 5),
+          }));
+        }
+      } catch {
+        // skip failed file
+      }
+    }
+    setFeedback("Portfolio photos added to your draft listing.");
+  }
+
   async function updateEnquiryStatus(id: string, status: string) {
     setError(null);
     const res = await fetch("/api/enquiries", {
@@ -462,6 +522,10 @@ export function DashboardClient({
       body: JSON.stringify({
         ...listingForm,
         packagesJson: parsedPackages.length > 0 ? JSON.stringify(parsedPackages) : null,
+        galleryUrlsJson:
+          listingForm.galleryUrls.length > 0
+            ? JSON.stringify(listingForm.galleryUrls)
+            : null,
       }),
     });
     const json = await res.json();
@@ -484,6 +548,9 @@ export function DashboardClient({
       priceRange: "",
       contactPhone: "",
       website: "",
+      warrantyBadge: "",
+      packagesText: "",
+      galleryUrls: [],
     }));
     void loadDashboard();
   }
@@ -1093,6 +1160,61 @@ export function DashboardClient({
                                 <p className="mt-2 text-[14px] text-[var(--uc-color-2)]">
                                   {enq.requirement}
                                 </p>
+                                {/* Private Provider CRM Notes & Tags */}
+                                {(() => {
+                                  const draft = crmDrafts[enq.id] ?? {
+                                    tags: enq.providerTags ?? "",
+                                    notes: enq.notes ?? "",
+                                  };
+                                  return (
+                                    <div className="mt-3 rounded-[6px] border border-[var(--uc-color-6)] bg-white p-2.5 space-y-2">
+                                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[var(--uc-color-3)]">
+                                        <span>Private Lead CRM (Only visible to you)</span>
+                                        {typeof enq.firstResponseMinutes === "number" && (
+                                          <span className="rounded-[4px] bg-[#EEFBF0] px-2 py-0.5 text-[10px] text-[var(--jdh-accent-green)]">
+                                            First reply: {enq.firstResponseMinutes} min
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="grid gap-2 sm:grid-cols-12">
+                                        <input
+                                          type="text"
+                                          placeholder="Tags (e.g. VIP, Urgent)"
+                                          value={draft.tags}
+                                          onChange={(e) =>
+                                            setCrmDrafts((prev) => ({
+                                              ...prev,
+                                              [enq.id]: { ...draft, tags: e.target.value },
+                                            }))
+                                          }
+                                          className="rounded-[4px] border border-[var(--uc-color-6)] px-2.5 py-1 text-[12px] sm:col-span-4"
+                                        />
+                                        <input
+                                          type="text"
+                                          placeholder="Private follow-up note..."
+                                          value={draft.notes}
+                                          onChange={(e) =>
+                                            setCrmDrafts((prev) => ({
+                                              ...prev,
+                                              [enq.id]: { ...draft, notes: e.target.value },
+                                            }))
+                                          }
+                                          className="rounded-[4px] border border-[var(--uc-color-6)] px-2.5 py-1 text-[12px] sm:col-span-6"
+                                        />
+                                        <button
+                                          type="button"
+                                          disabled={crmSavingId === enq.id}
+                                          onClick={() =>
+                                            void saveCrmDetails(enq.id, draft.tags, draft.notes)
+                                          }
+                                          className="rounded-[4px] bg-[var(--uc-color-1)] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-50 sm:col-span-2"
+                                        >
+                                          {crmSavingId === enq.id ? "Saving..." : "Save CRM"}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  );
+                                })()}
                                 <ServiceProgressTracker
                                   enquiryId={enq.id}
                                   status={enq.status}
@@ -1156,6 +1278,11 @@ export function DashboardClient({
                                     <strong className="text-[var(--jdh-accent-blue-dark)]">
                                       {l.viewCount ?? 0} views
                                     </strong>
+                                    {typeof l.avgResponseMinutes === "number" && (
+                                      <span className="ml-1.5 rounded-[4px] bg-[#EEFBF0] px-1.5 py-0.5 text-[10px] font-bold text-[var(--jdh-accent-green)]">
+                                        Avg reply: {l.avgResponseMinutes}m
+                                      </span>
+                                    )}
                                   </span>
                                 </div>
                               </div>
@@ -1825,6 +1952,40 @@ export function DashboardClient({
                             </div>
                           </div>
                         </div>
+                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
+                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                            Work Portfolio Gallery (up to 5 photos, optional)
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            disabled={listingForm.galleryUrls.length >= 5}
+                            onChange={handleGalleryUpload}
+                            className="mt-1.5 block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                          />
+                          {listingForm.galleryUrls.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {listingForm.galleryUrls.map((url, idx) => (
+                                <div key={idx} className="relative h-12 w-16 overflow-hidden rounded-[4px] border border-[var(--uc-color-6)]">
+                                  <img src={url} alt={`Gallery ${idx + 1}`} className="h-full w-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setListingForm((prev) => ({
+                                        ...prev,
+                                        galleryUrls: prev.galleryUrls.filter((_, i) => i !== idx),
+                                      }))
+                                    }
+                                    className="absolute right-0.5 top-0.5 rounded-full bg-black/70 px-1 text-[10px] font-bold text-white"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                         <button
                           type="submit"
                           className="w-full rounded-[8px] bg-[var(--uc-color-3)] px-4 py-3 text-[15px] font-bold text-[var(--uc-color-8)] shadow-sm transition-all hover:opacity-95 active:scale-[0.99]"
@@ -2270,6 +2431,40 @@ export function DashboardClient({
                               />
                             </div>
                           </div>
+                        </div>
+                        <div className="rounded-[6px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] p-3">
+                          <label className="block text-[12px] font-semibold text-[var(--uc-color-1)]">
+                            Work Portfolio Gallery (up to 5 photos, optional)
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            disabled={listingForm.galleryUrls.length >= 5}
+                            onChange={handleGalleryUpload}
+                            className="mt-1.5 block w-full text-[12px] text-[var(--uc-color-2)] file:mr-2 file:rounded-[4px] file:border file:border-[var(--uc-color-6)] file:bg-[var(--jd-bg-light-blues)] file:px-2.5 file:py-1 file:text-[12px] file:font-semibold file:text-[var(--uc-color-1)]"
+                          />
+                          {listingForm.galleryUrls.length > 0 && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              {listingForm.galleryUrls.map((url, idx) => (
+                                <div key={idx} className="relative h-12 w-16 overflow-hidden rounded-[4px] border border-[var(--uc-color-6)]">
+                                  <img src={url} alt={`Gallery ${idx + 1}`} className="h-full w-full object-cover" />
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setListingForm((prev) => ({
+                                        ...prev,
+                                        galleryUrls: prev.galleryUrls.filter((_, i) => i !== idx),
+                                      }))
+                                    }
+                                    className="absolute right-0.5 top-0.5 rounded-full bg-black/70 px-1 text-[10px] font-bold text-white"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                         <button
                           type="submit"

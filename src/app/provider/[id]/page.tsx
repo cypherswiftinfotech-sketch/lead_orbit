@@ -1,9 +1,34 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { ProviderProfileClient } from "@/components/ProviderProfileClient";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const decoded = decodeURIComponent(id).trim();
+  const provider = await prisma.user.findFirst({
+    where: { OR: [{ slug: decoded }, { id: decoded }] },
+    select: { name: true, companyName: true, headline: true, city: true, market: true, bio: true },
+  });
+  if (!provider) {
+    return { title: "Business Profile | Lead Orbit" };
+  }
+  const titleName = provider.companyName || provider.name;
+  return {
+    title: `${titleName} (${provider.city}) | Lead Orbit Verified Business`,
+    description:
+      provider.headline ||
+      provider.bio?.slice(0, 155) ||
+      `View verified services, portfolio, and partner endorsements for ${titleName} in ${provider.city} (${provider.market}).`,
+  };
+}
 
 async function ProviderProfileLoader({
   params,

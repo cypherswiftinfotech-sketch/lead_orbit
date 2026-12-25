@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { notifyMany, sendNotificationEmail } from "@/lib/mailer";
+import { recordProviderResponseSla } from "@/lib/sla";
 
 export async function POST(req: Request) {
   try {
@@ -126,8 +127,10 @@ export async function PATCH(req: Request) {
 
     const body = await req.json();
     const id = String(body.id ?? "").trim();
-    const status = String(body.status ?? "").trim();
+    const status = body.status !== undefined ? String(body.status).trim() : undefined;
     const notes = body.notes !== undefined ? String(body.notes).trim() : undefined;
+    const providerTags =
+      body.providerTags !== undefined ? String(body.providerTags).trim() : undefined;
 
     const validStatuses = [
       "NEW",
@@ -136,7 +139,7 @@ export async function PATCH(req: Request) {
       "CLOSED_WON",
       "CLOSED_LOST",
     ];
-    if (!id || !validStatuses.includes(status)) {
+    if (!id || (status !== undefined && !validStatuses.includes(status))) {
       return NextResponse.json(
         { error: "Valid enquiry ID and status are required." },
         { status: 400 }
@@ -155,35 +158,42 @@ export async function PATCH(req: Request) {
       );
     }
 
+    const nextStatus = status ?? existing.status;
     const updated = await prisma.enquiry.update({
       where: { id },
-      data: { status, ...(notes !== undefined ? { notes } : {}) },
+      data: {
+        status: nextStatus,
+        ...(notes !== undefined ? { notes } : {}),
+        ...(providerTags !== undefined ? { providerTags } : {}),
+      },
     });
 
-    if (status !== existing.status || (notes && notes !== existing.notes)) {
+    await recordProviderResponseSla(
+      existing.id,
+      existing.listingId,
+      existing.createdAt,
+      existing.firstResponseMinutes
+    );
+
+    if (nextStatus !== existing.status) {
       await prisma.enquiryUpdate.create({
         data: {
           enquiryId: id,
           authorId: user.id,
           authorName: existing.listing.companyName,
           authorRole: "PROVIDER",
-          statusAfter: status !== existing.status ? status : null,
-          message:
-            notes && notes.length > 0
-              ? notes
-              : `Moved service stage to ${status.replace("_", " ")}`,
+          statusAfter: nextStatus,
+          message: `Moved service stage to ${nextStatus.replace("_", " ")}`,
         },
       });
-    }
 
-    await sendNotificationEmail({
-      to: existing.senderEmail,
-      eventType: "BOOKING_STATUS_UPDATED",
-      subject: `Lead Orbit: Status updated to ${status.replace("_", " ")}`,
-      text: `Hi ${existing.senderName},\n\n${existing.listing.companyName} updated your request for "${existing.listing.title}" to: ${status.replace("_", " ")}.${
-        notes ? `\nNote: ${notes}` : ""
-      }`,
-    });
+      await sendNotificationEmail({
+        to: existing.senderEmail,
+        eventType: "BOOKING_STATUS_UPDATED",
+        subject: `Lead Orbit: Status updated to ${nextStatus.replace("_", " ")}`,
+        text: `Hi ${existing.senderName},\n\n${existing.listing.companyName} updated your request for "${existing.listing.title}" to: ${nextStatus.replace("_", " ")}.`,
+      });
+    }
 
     return NextResponse.json({ enquiry: updated });
   } catch (err) {

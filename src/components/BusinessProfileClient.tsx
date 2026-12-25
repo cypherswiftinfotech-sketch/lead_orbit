@@ -61,6 +61,7 @@ export function BusinessProfileClient({
   const [copied, setCopied] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isFav, setIsFav] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -358,8 +359,48 @@ export function BusinessProfileClient({
 
         {/* Details Grid */}
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          {/* Left 7 cols: Packages, Areas, Keywords & Reviews */}
+          {/* Left 7 cols: Portfolio Gallery, Packages, Areas, Keywords & Reviews */}
           <div className="space-y-6 lg:col-span-7">
+            {(() => {
+              let gallery: string[] = [];
+              if (listing.galleryUrlsJson) {
+                try {
+                  const parsed = JSON.parse(listing.galleryUrlsJson);
+                  if (Array.isArray(parsed)) gallery = parsed.filter((u) => typeof u === "string" && u.trim());
+                } catch {
+                  gallery = [];
+                }
+              }
+              if (gallery.length === 0) return null;
+              return (
+                <section className="rounded-[10px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-5">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-[17px] font-bold text-[var(--jdh-text-primary)]">
+                      Work &amp; Portfolio Gallery ({gallery.length})
+                    </h2>
+                    <span className="text-[11px] font-medium text-[var(--jdh-text-secondary)]">
+                      Click any photo to enlarge
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {gallery.map((url, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setLightboxUrl(url)}
+                        className="group relative h-28 overflow-hidden rounded-[8px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-muted)]"
+                      >
+                        <img
+                          src={url}
+                          alt={`${listing.companyName} portfolio ${idx + 1}`}
+                          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })()}
             {(() => {
               let pkgs: Array<{ name: string; price: string; description?: string }> = [];
               if (listing.packagesJson) {
@@ -581,6 +622,21 @@ export function BusinessProfileClient({
         onClose={() => setActiveAction(null)}
         onCompleted={() => setActiveAction(null)}
       />
+
+      {lightboxUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightboxUrl(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+        >
+          <img
+            src={lightboxUrl}
+            alt="Enlarged portfolio"
+            className="max-h-[85vh] max-w-full rounded-[10px] object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }
