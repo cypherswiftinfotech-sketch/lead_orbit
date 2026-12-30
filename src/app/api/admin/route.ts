@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { getAllCategories } from "@/lib/categories";
 import { sendNotificationEmail } from "@/lib/mailer";
+import { promotePendingClaimsForVerifiedUser } from "@/lib/directory-claim";
 
 export async function GET() {
   try {
@@ -194,6 +195,9 @@ export async function PATCH(req: Request) {
           where: { ownerId: id },
           data: { isVerified: verificationStatus === "VERIFIED" },
         });
+        if (verificationStatus === "VERIFIED") {
+          await promotePendingClaimsForVerifiedUser(id);
+        }
         await sendNotificationEmail({
           to: targetUser.email,
           eventType: `ACCOUNT_${verificationStatus}`,

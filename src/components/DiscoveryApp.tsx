@@ -12,7 +12,9 @@ import {
   Building2,
   Calendar,
   Check,
+  Clock,
   Code2,
+  ExternalLink,
   GitBranch,
   Globe,
   Heart,
@@ -22,6 +24,7 @@ import {
   MapPin,
   Megaphone,
   Package,
+  Phone,
   Search,
   Share2,
   Shield,
@@ -29,6 +32,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type {
+  DirectoryBusinessItem,
   SearchResponse,
   UserProfile,
 } from "@/types/domain";
@@ -133,6 +137,56 @@ export function DiscoveryApp({
   const [authIntent, setAuthIntent] = useState<"DEFAULT" | "PROVIDER_FLOW">("DEFAULT");
   const [pendingAction, setPendingAction] = useState<ActiveAction>(null);
   const [activeAction, setActiveAction] = useState<ActiveAction>(null);
+  const [directoryQuoteTarget, setDirectoryQuoteTarget] =
+    useState<DirectoryBusinessItem | null>(null);
+  const [dirReq, setDirReq] = useState("");
+  const [dirBudget, setDirBudget] = useState("");
+  const [dirDate, setDirDate] = useState("");
+  const [dirSubmitting, setDirSubmitting] = useState(false);
+  const [dirFeedback, setDirFeedback] = useState<{
+    ok: boolean;
+    message: string;
+    claimUrl?: string;
+  } | null>(null);
+
+  async function handleDirectoryQuoteSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!directoryQuoteTarget || !dirReq.trim()) return;
+    setDirSubmitting(true);
+    setDirFeedback(null);
+    try {
+      const res = await fetch("/api/directory/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          directoryId: directoryQuoteTarget.id,
+          requirement: dirReq.trim(),
+          budget: dirBudget.trim() || undefined,
+          preferredDate: dirDate.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDirFeedback({ ok: false, message: data.error || "Could not send request." });
+      } else {
+        setDirFeedback({
+          ok: true,
+          message:
+            data.mode === "DIRECT_ENQUIRY"
+              ? "Sent directly to this verified business's Lead Orbit inbox!"
+              : `Saved in Lead Orbit! This business hasn't claimed its profile yet (${data.verifiedAlternativesCount ?? 0} verified Lead Orbit providers are also in ${directoryQuoteTarget.city}).`,
+          claimUrl: data.claimUrl,
+        });
+        setDirReq("");
+        setDirBudget("");
+        setDirDate("");
+      }
+    } catch {
+      setDirFeedback({ ok: false, message: "Network error while saving request." });
+    } finally {
+      setDirSubmitting(false);
+    }
+  }
 
   const runSearch = useCallback(
     async (opts?: {
@@ -1379,6 +1433,121 @@ export function DiscoveryApp({
               </section>
             )}
 
+            {/* 1b. Free OpenStreetMap Local Business Directory (Unclaimed) */}
+            {(results.directoryBusinesses?.length ?? 0) > 0 && (
+              <section aria-labelledby="section-osm-directory">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="h-5 w-5 text-[var(--jdh-accent-blue)]" />
+                    <h2
+                      id="section-osm-directory"
+                      className="text-[20px] font-bold leading-[27px] text-[var(--jdh-text-primary)]"
+                    >
+                      Local business directory
+                    </h2>
+                    <span className="rounded-full bg-[var(--jdh-surface-blue)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)]">
+                      {results.directoryBusinesses?.length ?? 0} listings
+                    </span>
+                  </div>
+                  <a
+                    href="https://www.openstreetmap.org/copyright"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] px-2.5 py-1 text-[11px] font-medium text-[var(--jdh-text-secondary)] hover:text-[var(--jdh-text-primary)]"
+                  >
+                    <span>© OpenStreetMap contributors</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {(results.directoryBusinesses ?? []).map((dir) => (
+                    <article
+                      key={dir.id}
+                      className="flex flex-col justify-between rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-5 transition-all hover:-translate-y-0.5 hover:shadow-[var(--jdh-shadow-sm)]"
+                    >
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="rounded-[4px] bg-[var(--jdh-surface-muted)] px-2 py-0.5 text-[11px] font-semibold text-[var(--jdh-text-secondary)]">
+                            {dir.subCategory || dir.categorySlug}
+                          </span>
+                          <span className="rounded-[4px] border border-[var(--jdh-border-light)] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[var(--jdh-text-muted)]">
+                            Unclaimed · {dir.source}
+                          </span>
+                        </div>
+                        <h3 className="mt-2.5 text-[16px] font-bold text-[var(--jdh-text-primary)]">
+                          {dir.name}
+                        </h3>
+                        <p className="mt-1 flex items-center gap-1.5 text-[12px] text-[var(--jdh-text-secondary)]">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--jdh-accent-blue)]" />
+                          <span>
+                            {[dir.area, dir.city, dir.market].filter(Boolean).join(", ")}
+                          </span>
+                        </p>
+                        {dir.address && (
+                          <p className="mt-1 line-clamp-2 text-[12px] text-[var(--jdh-text-muted)]">
+                            {dir.address}
+                          </p>
+                        )}
+                        {dir.openingHours && (
+                          <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[var(--jdh-accent-green)]">
+                            <Clock className="h-3 w-3 shrink-0" />
+                            <span className="truncate">{dir.openingHours}</span>
+                          </p>
+                        )}
+                        <div className="mt-3 flex flex-wrap gap-2 text-[12px]">
+                          {dir.phone && (
+                            <a
+                              href={`tel:${dir.phone}`}
+                              className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--jdh-border-light)] bg-[var(--jdh-surface-muted)] px-2.5 py-1 font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-blue)]"
+                            >
+                              <Phone className="h-3 w-3" />
+                              <span>{dir.phone}</span>
+                            </a>
+                          )}
+                          {dir.website && (
+                            <a
+                              href={dir.website}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--jdh-border-light)] px-2.5 py-1 font-semibold text-[var(--jdh-accent-blue-dark)] hover:bg-[var(--jdh-surface-blue)]"
+                            >
+                              <Globe className="h-3 w-3" />
+                              <span>Website</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--jdh-border-subtle)] pt-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!user) {
+                              setAuthIntent("DEFAULT");
+                              setAuthOpen(true);
+                              return;
+                            }
+                            setDirFeedback(null);
+                            setDirectoryQuoteTarget(dir);
+                          }}
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)]"
+                        >
+                          <span>{user ? "Request Quote" : "Sign in to Quote"}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        <Link
+                          href={`/claim/${dir.id}`}
+                          className="shrink-0 rounded-[6px] border border-[var(--uc-color-3)]/30 bg-[#F5F1FF] px-3 py-2 text-[12px] font-semibold text-[var(--uc-color-3)] hover:bg-[#EBE3FF]"
+                        >
+                          Claim Business
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* 2. Networking Events */}
             {results.events.length > 0 && (
               <section aria-labelledby="section-networking">
@@ -1666,6 +1835,108 @@ export function DiscoveryApp({
           void runSearch();
         }}
       />
+
+      {directoryQuoteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--jdh-accent-blue)]">
+                  Directory Quote Request
+                </p>
+                <h3 className="mt-1 text-[18px] font-bold text-[var(--jdh-text-primary)]">
+                  {directoryQuoteTarget.name}
+                </h3>
+                <p className="text-[12px] text-[var(--jdh-text-muted)]">
+                  {[directoryQuoteTarget.area, directoryQuoteTarget.city].filter(Boolean).join(", ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDirectoryQuoteTarget(null)}
+                className="rounded-md px-2 py-1 text-[13px] font-semibold text-[var(--jdh-text-muted)] hover:bg-[var(--jdh-surface-muted)]"
+              >
+                Close
+              </button>
+            </div>
+
+            {dirFeedback ? (
+              <div
+                className={`mt-4 rounded-[8px] border p-4 text-[13px] ${
+                  dirFeedback.ok
+                    ? "border-[var(--jdh-accent-green)]/40 bg-[#EEFBF0] text-[var(--jdh-text-primary)]"
+                    : "border-[var(--color-error-border)] bg-[var(--color-error-bg)] text-[var(--color-error)]"
+                }`}
+              >
+                <p className="font-semibold">{dirFeedback.message}</p>
+                {dirFeedback.claimUrl && (
+                  <p className="mt-2 text-[12px] text-[var(--jdh-text-secondary)]">
+                    Business owner invite link:{" "}
+                    <Link
+                      href={dirFeedback.claimUrl}
+                      className="font-bold text-[var(--uc-color-3)] underline"
+                    >
+                      {dirFeedback.claimUrl}
+                    </Link>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <form onSubmit={handleDirectoryQuoteSubmit} className="mt-4 space-y-3">
+                <div>
+                  <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                    Your Requirement *
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    value={dirReq}
+                    onChange={(e) => setDirReq(e.target.value)}
+                    placeholder="Describe what you need, timeline, or service details..."
+                    className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px] outline-none focus:border-[var(--jdh-accent-blue)]"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                      Preferred Date
+                    </label>
+                    <input
+                      type="date"
+                      value={dirDate}
+                      onChange={(e) => setDirDate(e.target.value)}
+                      className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px] outline-none focus:border-[var(--jdh-accent-blue)]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                      Estimated Budget
+                    </label>
+                    <input
+                      type="text"
+                      value={dirBudget}
+                      onChange={(e) => setDirBudget(e.target.value)}
+                      placeholder="e.g. ₹5,000"
+                      className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px] outline-none focus:border-[var(--jdh-accent-blue)]"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  disabled={dirSubmitting}
+                  className="w-full rounded-[8px] bg-[var(--jdh-accent-blue)] py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)] disabled:opacity-60"
+                >
+                  {dirSubmitting ? "Saving request..." : "Save & Send Request"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Right-Edge Vertical Floating Segment Tabs */}
       <nav

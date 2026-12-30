@@ -277,6 +277,44 @@ export function AdminClient({
     heroImageUrl: "",
     sortOrder: 10,
   });
+  const [osmCategory, setOsmCategory] = useState("cafe");
+  const [osmCity, setOsmCity] = useState("Mumbai");
+  const [osmMarket, setOsmMarket] = useState("IN");
+  const [osmLimit, setOsmLimit] = useState(20);
+  const [osmBusy, setOsmBusy] = useState(false);
+  const [osmMsg, setOsmMsg] = useState<string | null>(null);
+
+  async function handleOsmImport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!osmCity.trim()) return;
+    setOsmBusy(true);
+    setOsmMsg(null);
+    try {
+      const res = await fetch("/api/admin/directory-import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          categorySlug: osmCategory,
+          city: osmCity.trim(),
+          market: osmMarket,
+          limit: osmLimit,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setOsmMsg(json.error || "Import failed.");
+      } else {
+        const r = json.result;
+        setOsmMsg(
+          `Imported ${r.createdCount} new & updated ${r.updatedCount} existing ${r.categorySlug} businesses in ${r.city} (fetched ${r.totalFetched} from OpenStreetMap).`
+        );
+      }
+    } catch {
+      setOsmMsg("Network error during OpenStreetMap import.");
+    } finally {
+      setOsmBusy(false);
+    }
+  }
 
   const loadAdmin = useCallback(async () => {
     setLoading(true);
@@ -1660,6 +1698,70 @@ export function AdminClient({
 
                   {/* Category List */}
                   <div className="space-y-3 lg:col-span-7">
+                    {/* Free OpenStreetMap Directory Importer */}
+                    <form
+                      onSubmit={handleOsmImport}
+                      className="rounded-[8px] border border-[var(--jdh-accent-blue)]/30 bg-[var(--jdh-surface-blue)]/60 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-[14px] font-bold text-[var(--jdh-text-primary)]">
+                            Import Free Local Directory (OpenStreetMap)
+                          </h3>
+                          <p className="text-[11px] text-[var(--jdh-text-secondary)]">
+                            Populate Fintech, Healthcare, Cafe, Automobile, Real Estate &amp; more at ₹0 cost.
+                          </p>
+                        </div>
+                        <span className="rounded-full bg-[var(--uc-color-8)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--jdh-accent-blue-dark)]">
+                          Free Overpass API
+                        </span>
+                      </div>
+                      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-4">
+                        <select
+                          value={osmCategory}
+                          onChange={(e) => setOsmCategory(e.target.value)}
+                          className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-2.5 py-2 text-[12px]"
+                        >
+                          <option value="fintech">Fintech</option>
+                          <option value="healthcare">Healthcare</option>
+                          <option value="cafe">Cafe &amp; Workspaces</option>
+                          <option value="automobile">Automobile</option>
+                          <option value="real-estate">Real Estate</option>
+                          <option value="home-office-improvement">Home &amp; Office</option>
+                          <option value="it-software">IT &amp; Software</option>
+                          <option value="marketing-revops">Marketing &amp; RevOps</option>
+                          <option value="insurance">Insurance</option>
+                        </select>
+                        <input
+                          type="text"
+                          value={osmCity}
+                          onChange={(e) => setOsmCity(e.target.value)}
+                          placeholder="City (e.g. Mumbai)"
+                          className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-2.5 py-2 text-[12px]"
+                        />
+                        <select
+                          value={osmMarket}
+                          onChange={(e) => setOsmMarket(e.target.value)}
+                          className="rounded-[6px] border border-[var(--uc-color-6)] bg-white px-2.5 py-2 text-[12px]"
+                        >
+                          <option value="IN">India (IN)</option>
+                          <option value="US">United States (US)</option>
+                        </select>
+                        <button
+                          type="submit"
+                          disabled={osmBusy}
+                          className="rounded-[6px] bg-[var(--jdh-accent-blue)] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)] disabled:opacity-60"
+                        >
+                          {osmBusy ? "Importing..." : "Import Now"}
+                        </button>
+                      </div>
+                      {osmMsg && (
+                        <p className="mt-2 text-[12px] font-semibold text-[var(--jdh-accent-blue-dark)]">
+                          {osmMsg}
+                        </p>
+                      )}
+                    </form>
+
                     <h3 className="text-[16px] font-bold text-[var(--uc-color-1)]">
                       All Categories & Sections ({categories.length})
                     </h3>

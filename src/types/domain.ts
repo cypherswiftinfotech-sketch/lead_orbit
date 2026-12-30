@@ -133,16 +133,42 @@ export interface ReferralItem {
   hops: ReferralHopItem[];
 }
 
+export interface DirectoryBusinessItem {
+  id: string;
+  source: string;
+  externalId: string;
+  name: string;
+  slug: string | null;
+  categorySlug: string;
+  subCategory: string | null;
+  audience: string;
+  market: string;
+  city: string;
+  area: string | null;
+  address: string | null;
+  phone: string | null;
+  website: string | null;
+  email: string | null;
+  lat: number | null;
+  lng: number | null;
+  openingHours: string | null;
+  claimStatus: string;
+  claimedByUserId: string | null;
+  convertedListingId: string | null;
+}
+
 export interface SearchResponse {
   listings: ServiceListingItem[];
   events: EventItem[];
   resales: ResaleOfferItem[];
   referrals: ReferralItem[];
+  directoryBusinesses?: DirectoryBusinessItem[];
   counts: {
     listings: number;
     events: number;
     resales: number;
     referrals: number;
+    directoryBusinesses?: number;
     total: number;
   };
 }

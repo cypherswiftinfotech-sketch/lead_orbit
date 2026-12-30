@@ -115,6 +115,7 @@ async function ServiceCategoryLoader({
 
   const initialResults = await loadInitialDiscoveryData({
     sectorName: sector.name,
+    sectorSlug: sector.slug,
   });
 
   return (

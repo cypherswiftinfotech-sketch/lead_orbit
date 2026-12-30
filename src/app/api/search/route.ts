@@ -102,6 +102,19 @@ export async function GET(req: Request) {
           })
         : [];
 
+    const rawDirectories =
+      part === "ALL" || part === "LEAD_GEN"
+        ? await prisma.directoryBusiness.findMany({
+            where: {
+              ...marketFilter,
+              ...audienceFilter,
+              claimStatus: { not: "CLAIMED" },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 150,
+          })
+        : [];
+
     const rawEvents =
       part === "ALL" || part === "NETWORKING"
         ? await prisma.event.findMany({
@@ -215,18 +228,54 @@ export async function GET(req: Request) {
       )
       .sort((a, b) => b._score - a._score);
 
+    const directoryBusinesses = rawDirectories
+      .map((item) => ({
+        ...item,
+        _score: scoreMatch(terms, location, {
+          title: item.name,
+          keywords: `${item.categorySlug} ${item.subCategory ?? ""} ${item.area ?? ""}`,
+          description: `${item.address ?? ""} ${item.openingHours ?? ""}`,
+          city: item.city,
+          extra: `${item.area ?? ""} ${item.subCategory ?? ""} ${item.categorySlug}`,
+        }),
+      }))
+      .filter((item) => {
+        if (item._score < 0) return false;
+        if (sector) {
+          const catSlugNorm = item.categorySlug.replace(/-/g, " ").toLowerCase();
+          if (
+            item.categorySlug.toLowerCase() !== sector &&
+            catSlugNorm !== sector
+          ) {
+            return false;
+          }
+        }
+        if (area) {
+          const areaHaystack = `${item.area ?? ""} ${item.address ?? ""} ${item.city}`.toLowerCase();
+          if (!areaHaystack.includes(area)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b._score - a._score);
+
     return NextResponse.json({
       listings,
       events,
       resales,
       referrals,
+      directoryBusinesses,
       counts: {
         listings: listings.length,
         events: events.length,
         resales: resales.length,
         referrals: referrals.length,
+        directoryBusinesses: directoryBusinesses.length,
         total:
-          listings.length + events.length + resales.length + referrals.length,
+          listings.length +
+          events.length +
+          resales.length +
+          referrals.length +
+          directoryBusinesses.length,
       },
     });
   } catch (err) {

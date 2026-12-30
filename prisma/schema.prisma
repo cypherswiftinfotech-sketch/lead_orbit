@@ -52,6 +52,8 @@ model User {
   profileViews       ProfileViewLog[]    @relation("ProviderViews")
   endorsementsGot    PartnerEndorsement[] @relation("EndorsedProvider")
   endorsementsSent   PartnerEndorsement[] @relation("EndorsingUser")
+  claimedDirectories DirectoryBusiness[]  @relation("ClaimedDirectories")
+  directoryLeads     DirectoryLead[]      @relation("DirectoryLeadSender")
 }
 
 model ServiceListing {
@@ -354,4 +356,54 @@ model PartnerEndorsement {
   createdAt    DateTime @default(now())
 
   @@unique([fromUserId, toProviderId])
+}
+
+model DirectoryBusiness {
+  id                 String   @id @default(cuid())
+  source             String   @default("OSM") // OSM | OVERTURE | GOOGLE_PLACES | APOLLO
+  externalId         String
+  name               String
+  slug               String?  @unique
+  categorySlug       String
+  subCategory        String?
+  audience           String   @default("B2C") // B2B | B2C | BOTH
+  market             String   @default("IN")  // IN | US
+  city               String
+  area               String?
+  address            String?
+  phone              String?
+  website            String?
+  email              String?
+  lat                Float?
+  lng                Float?
+  openingHours       String?
+  tagsJson           String?
+  claimStatus        String   @default("UNCLAIMED") // UNCLAIMED | PENDING_CLAIM | CLAIMED
+  claimedByUserId    String?
+  claimedByUser      User?    @relation("ClaimedDirectories", fields: [claimedByUserId], references: [id], onDelete: SetNull)
+  convertedListingId String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  leads DirectoryLead[]
+
+  @@unique([source, externalId])
+  @@index([categorySlug, city])
+}
+
+model DirectoryLead {
+  id                 String            @id @default(cuid())
+  directoryId        String
+  directory          DirectoryBusiness @relation(fields: [directoryId], references: [id], onDelete: Cascade)
+  senderId           String
+  sender             User              @relation("DirectoryLeadSender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderName         String
+  senderEmail        String
+  senderPhone        String?
+  requirement        String
+  preferredDate      String?
+  budget             String?
+  status             String            @default("WAITING_FOR_CLAIM") // WAITING_FOR_CLAIM | HANDED_OFF | CANCELLED
+  handedOffEnquiryId String?
+  createdAt          DateTime          @default(now())
 }

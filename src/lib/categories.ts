@@ -105,11 +105,51 @@ export const DEFAULT_CATEGORIES: Omit<CategoryDTO, "id">[] = [
     kind: "SECTOR",
     sortOrder: 9,
   },
+  {
+    slug: "fintech",
+    name: "Fintech",
+    tagline: "Payment gateways, lending tech, wealth advisory & financial compliance.",
+    audience: "B2B & B2C",
+    href: "/services/fintech",
+    imageUrl: "/categories/it-software.jpg",
+    kind: "SECTOR",
+    sortOrder: 10,
+  },
+  {
+    slug: "healthcare",
+    name: "Healthcare",
+    tagline: "Clinics, dental care, diagnostics, pharmacies & health-tech providers.",
+    audience: "B2C",
+    href: "/services/healthcare",
+    imageUrl: "/categories/insurance.jpg",
+    kind: "SECTOR",
+    sortOrder: 11,
+  },
+  {
+    slug: "cafe",
+    name: "Cafe & Workspaces",
+    tagline: "Local cafes, meeting spots, specialty coffee & coworking lounges.",
+    audience: "B2C",
+    href: "/services/cafe",
+    imageUrl: "/categories/home-office-improvement.jpg",
+    kind: "SECTOR",
+    sortOrder: 12,
+  },
+  {
+    slug: "automobile",
+    name: "Automobile",
+    tagline: "Car repair, detailing, dealerships, spare parts & EV servicing.",
+    audience: "B2C",
+    href: "/services/automobile",
+    imageUrl: "/categories/home-office-improvement.jpg",
+    kind: "SECTOR",
+    sortOrder: 13,
+  },
 ];
 
 export async function ensureDefaultCategories() {
   const count = await prisma.category.count();
-  if (count === 0) {
+  if (count < DEFAULT_CATEGORIES.length) {
     for (const item of DEFAULT_CATEGORIES) {
       await prisma.category.upsert({
         where: { slug: item.slug },

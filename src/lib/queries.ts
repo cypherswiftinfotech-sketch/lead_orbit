@@ -4,9 +4,11 @@ import type { SearchResponse } from "@/types/domain";
 export async function loadInitialDiscoveryData(opts?: {
   part?: "LEAD_GEN" | "NETWORKING" | "RESELLING" | "REFER";
   sectorName?: string;
+  sectorSlug?: string;
 }): Promise<SearchResponse> {
   const part = opts?.part;
   const sectorName = opts?.sectorName;
+  const sectorSlug = opts?.sectorSlug;
 
   const listings =
     !part || part === "LEAD_GEN"
@@ -59,17 +61,36 @@ export async function loadInitialDiscoveryData(opts?: {
         })
       : [];
 
+  const directoryBusinesses =
+    !part || part === "LEAD_GEN"
+      ? await prisma.directoryBusiness.findMany({
+          where: {
+            claimStatus: { not: "CLAIMED" },
+            ...(sectorSlug ? { categorySlug: sectorSlug } : {}),
+          },
+          orderBy: { createdAt: "desc" },
+          take: 40,
+        })
+      : [];
+
   return {
     listings: JSON.parse(JSON.stringify(listings)),
     events: JSON.parse(JSON.stringify(events)),
     resales: JSON.parse(JSON.stringify(resales)),
     referrals: JSON.parse(JSON.stringify(referrals)),
+    directoryBusinesses: JSON.parse(JSON.stringify(directoryBusinesses)),
     counts: {
       listings: listings.length,
       events: events.length,
       resales: resales.length,
       referrals: referrals.length,
-      total: listings.length + events.length + resales.length + referrals.length,
+      directoryBusinesses: directoryBusinesses.length,
+      total:
+        listings.length +
+        events.length +
+        resales.length +
+        referrals.length +
+        directoryBusinesses.length,
     },
   };
 }

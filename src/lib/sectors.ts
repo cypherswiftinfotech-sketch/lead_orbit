@@ -54,6 +54,42 @@ export const SECTORS: SectorMeta[] = [
     accentText: "var(--jdh-accent-blue-dark)",
     borderColor: "var(--jdh-border-light)",
   },
+  {
+    slug: "fintech",
+    name: "Fintech",
+    tagline: "Payment gateways, lending tech, wealth advisory & financial compliance.",
+    audience: "B2B & B2C",
+    accentBg: "var(--jdh-bg-card)",
+    accentText: "var(--jdh-accent-blue)",
+    borderColor: "var(--jdh-border-mid)",
+  },
+  {
+    slug: "healthcare",
+    name: "Healthcare",
+    tagline: "Clinics, dental care, diagnostics, pharmacies & health-tech providers.",
+    audience: "B2C",
+    accentBg: "var(--jdh-surface-muted)",
+    accentText: "var(--jdh-accent-green)",
+    borderColor: "var(--jdh-border-light)",
+  },
+  {
+    slug: "cafe",
+    name: "Cafe & Workspaces",
+    tagline: "Local cafes, meeting spots, specialty coffee & coworking lounges.",
+    audience: "B2C",
+    accentBg: "var(--jdh-surface-muted)",
+    accentText: "var(--jdh-accent-burnt)",
+    borderColor: "var(--jdh-border-light)",
+  },
+  {
+    slug: "automobile",
+    name: "Automobile",
+    tagline: "Car repair, detailing, dealerships, spare parts & EV servicing.",
+    audience: "B2C",
+    accentBg: "var(--jdh-bg-card)",
+    accentText: "var(--jdh-accent-blue-dark)",
+    borderColor: "var(--jdh-border-mid)",
+  },
 ];
 
 export function getSectorBySlug(slug: string): SectorMeta | undefined {
