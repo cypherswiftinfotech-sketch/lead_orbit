@@ -147,11 +147,17 @@ export function DiscoveryApp({
     ok: boolean;
     message: string;
     claimUrl?: string;
+    requirement?: string;
+    budget?: string;
+    preferredDate?: string;
   } | null>(null);
 
   async function handleDirectoryQuoteSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!directoryQuoteTarget || !dirReq.trim()) return;
+    const reqText = dirReq.trim();
+    const budgetText = dirBudget.trim();
+    const dateText = dirDate.trim();
     setDirSubmitting(true);
     setDirFeedback(null);
     try {
@@ -160,9 +166,9 @@ export function DiscoveryApp({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           directoryId: directoryQuoteTarget.id,
-          requirement: dirReq.trim(),
-          budget: dirBudget.trim() || undefined,
-          preferredDate: dirDate.trim() || undefined,
+          requirement: reqText,
+          budget: budgetText || undefined,
+          preferredDate: dateText || undefined,
         }),
       });
       const data = await res.json();
@@ -174,8 +180,11 @@ export function DiscoveryApp({
           message:
             data.mode === "DIRECT_ENQUIRY"
               ? "Sent directly to this verified business's Lead Orbit inbox!"
-              : `Saved in Lead Orbit! This business hasn't claimed its profile yet (${data.verifiedAlternativesCount ?? 0} verified Lead Orbit providers are also in ${directoryQuoteTarget.city}).`,
+              : "Lead saved on Lead Orbit! Send it directly to the business below so they can reply on Lead Orbit.",
           claimUrl: data.claimUrl,
+          requirement: reqText,
+          budget: budgetText || undefined,
+          preferredDate: dateText || undefined,
         });
         setDirReq("");
         setDirBudget("");
@@ -1519,22 +1528,28 @@ export function DiscoveryApp({
                       </div>
 
                       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--jdh-border-subtle)] pt-3">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!user) {
-                              setAuthIntent("DEFAULT");
-                              setAuthOpen(true);
-                              return;
-                            }
-                            setDirFeedback(null);
-                            setDirectoryQuoteTarget(dir);
-                          }}
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)]"
-                        >
-                          <span>{user ? "Request Quote" : "Sign in to Quote"}</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
+                        {dir.phone || dir.email ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!user) {
+                                setAuthIntent("DEFAULT");
+                                setAuthOpen(true);
+                                return;
+                              }
+                              setDirFeedback(null);
+                              setDirectoryQuoteTarget(dir);
+                            }}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-[6px] bg-[var(--jdh-accent-blue)] px-3 py-2 text-[12px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)]"
+                          >
+                            <span>{user ? "Request Quote" : "Sign in to Quote"}</span>
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </button>
+                        ) : (
+                          <span className="flex-1 text-[11px] font-medium text-[var(--jdh-text-muted)]">
+                            No phone/email listed yet
+                          </span>
+                        )}
                         <Link
                           href={`/claim/${dir.id}`}
                           className="shrink-0 rounded-[6px] border border-[var(--uc-color-3)]/30 bg-[#F5F1FF] px-3 py-2 text-[12px] font-semibold text-[var(--uc-color-3)] hover:bg-[#EBE3FF]"
@@ -1873,17 +1888,60 @@ export function DiscoveryApp({
                 }`}
               >
                 <p className="font-semibold">{dirFeedback.message}</p>
-                {dirFeedback.claimUrl && (
-                  <p className="mt-2 text-[12px] text-[var(--jdh-text-secondary)]">
-                    Business owner invite link:{" "}
-                    <Link
-                      href={dirFeedback.claimUrl}
-                      className="font-bold text-[var(--uc-color-3)] underline"
-                    >
-                      {dirFeedback.claimUrl}
-                    </Link>
-                  </p>
-                )}
+                {dirFeedback.ok && dirFeedback.claimUrl && (() => {
+                  const origin =
+                    typeof window !== "undefined" ? window.location.origin : "";
+                  const fullClaimUrl = `${origin}${dirFeedback.claimUrl}`;
+                  const msgLines = [
+                    `Hi ${directoryQuoteTarget.name}, I found your business on Lead Orbit and submitted an enquiry:`,
+                    dirFeedback.requirement ? `Requirement: ${dirFeedback.requirement}` : "",
+                    dirFeedback.budget ? `Budget: ${dirFeedback.budget}` : "",
+                    dirFeedback.preferredDate ? `Preferred Date: ${dirFeedback.preferredDate}` : "",
+                    `Claim & reply to my lead on Lead Orbit: ${fullClaimUrl}`,
+                  ]
+                    .filter(Boolean)
+                    .join("\n");
+                  const cleanPhone = (directoryQuoteTarget.phone ?? "").replace(/[^\d]/g, "");
+                  const waHref = cleanPhone
+                    ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msgLines)}`
+                    : null;
+                  const mailHref = directoryQuoteTarget.email
+                    ? `mailto:${directoryQuoteTarget.email}?subject=${encodeURIComponent(
+                        `New Lead Orbit enquiry for ${directoryQuoteTarget.name}`
+                      )}&body=${encodeURIComponent(msgLines)}`
+                    : null;
+                  return (
+                    <div className="mt-3 space-y-2">
+                      {waHref && (
+                        <a
+                          href={waHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex w-full items-center justify-center gap-2 rounded-[8px] bg-[#16A34A] px-3.5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#15803D]"
+                        >
+                          <span>Send to Vendor on WhatsApp →</span>
+                        </a>
+                      )}
+                      {mailHref && (
+                        <a
+                          href={mailHref}
+                          className="flex w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--jdh-accent-blue)] px-3.5 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)]"
+                        >
+                          <span>Send Email to Vendor →</span>
+                        </a>
+                      )}
+                      <p className="text-[11px] text-[var(--jdh-text-secondary)]">
+                        Vendor claim link:{" "}
+                        <Link
+                          href={dirFeedback.claimUrl}
+                          className="font-bold text-[var(--uc-color-3)] underline"
+                        >
+                          {dirFeedback.claimUrl}
+                        </Link>
+                      </p>
+                    </div>
+                  );
+                })()}
               </div>
             ) : (
               <form onSubmit={handleDirectoryQuoteSubmit} className="mt-4 space-y-3">
