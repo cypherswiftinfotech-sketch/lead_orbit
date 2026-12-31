@@ -54,6 +54,7 @@ model User {
   endorsementsSent   PartnerEndorsement[] @relation("EndorsingUser")
   claimedDirectories DirectoryBusiness[]  @relation("ClaimedDirectories")
   directoryLeads     DirectoryLead[]      @relation("DirectoryLeadSender")
+  businessClaims     BusinessClaimRequest[] @relation("ClaimantRequests")
 }
 
 model ServiceListing {
@@ -385,7 +386,8 @@ model DirectoryBusiness {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
-  leads DirectoryLead[]
+  leads  DirectoryLead[]
+  claims BusinessClaimRequest[]
 
   @@unique([source, externalId])
   @@index([categorySlug, city])
@@ -405,5 +407,25 @@ model DirectoryLead {
   budget             String?
   status             String            @default("WAITING_FOR_CLAIM") // WAITING_FOR_CLAIM | HANDED_OFF | CANCELLED
   handedOffEnquiryId String?
+  createdAt          DateTime          @default(now())
+}
+
+model BusinessClaimRequest {
+  id                 String            @id @default(cuid())
+  directoryId        String
+  directory          DirectoryBusiness @relation(fields: [directoryId], references: [id], onDelete: Cascade)
+  claimantId         String
+  claimant           User              @relation("ClaimantRequests", fields: [claimantId], references: [id], onDelete: Cascade)
+  claimantRole       String
+  verificationMethod String            @default("BUSINESS_DOCUMENT") // BUSINESS_DOCUMENT | STOREFRONT_PROOF | DOMAIN_EMAIL | PHONE_OTP_CALL
+  businessRegNumber  String?
+  businessPhone      String?
+  businessEmail      String?
+  proofDocType       String
+  proofDocUrl        String?
+  notes              String?
+  status             String            @default("PENDING") // PENDING | APPROVED | REJECTED
+  adminNote          String?
+  reviewedAt         DateTime?
   createdAt          DateTime          @default(now())
 }

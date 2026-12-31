@@ -3,7 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { getAllCategories } from "@/lib/categories";
 import { sendNotificationEmail } from "@/lib/mailer";
-import { promotePendingClaimsForVerifiedUser } from "@/lib/directory-claim";
+import {
+  handoffDirectoryLeadsToListing,
+  promotePendingClaimsForVerifiedUser,
+} from "@/lib/directory-claim";
+import { slugifyText } from "@/lib/slugs";
 
 export async function GET() {
   try {
@@ -139,6 +143,33 @@ export async function GET() {
 
     const categories = await getAllCategories();
 
+    const businessClaims = await prisma.businessClaimRequest.findMany({
+      include: {
+        directory: {
+          select: {
+            id: true,
+            name: true,
+            city: true,
+            area: true,
+            address: true,
+            phone: true,
+            website: true,
+            categorySlug: true,
+            claimStatus: true,
+          },
+        },
+        claimant: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            companyName: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
     return NextResponse.json({
       users,
       listings,
@@ -151,6 +182,7 @@ export async function GET() {
       notifications,
       socialSettings,
       categories,
+      businessClaims,
     });
   } catch (err) {
     console.error("Admin GET error:", err);
@@ -226,6 +258,133 @@ export async function PATCH(req: Request) {
         data: { isVerified: !listing.isVerified },
       });
       return NextResponse.json({ listing: updated });
+    }
+
+    if (kind === "REVIEW_BUSINESS_CLAIM") {
+      const action = String(body.action ?? "").toUpperCase();
+      const adminNote =
+        typeof body.adminNote === "string" ? body.adminNote.trim() || null : null;
+
+      const claim = await prisma.businessClaimRequest.findUnique({
+        where: { id },
+        include: {
+          directory: true,
+          claimant: true,
+        },
+      });
+      if (!claim) {
+        return NextResponse.json(
+          { error: "Business claim request not found." },
+          { status: 404 }
+        );
+      }
+
+      if (action === "REJECT") {
+        const updatedClaim = await prisma.businessClaimRequest.update({
+          where: { id },
+          data: {
+            status: "REJECTED",
+            adminNote,
+            reviewedAt: new Date(),
+          },
+        });
+        return NextResponse.json({ claim: updatedClaim });
+      }
+
+      if (action === "APPROVE") {
+        const dir = claim.directory;
+        const category = await prisma.category.findUnique({
+          where: { slug: dir.categorySlug },
+          select: { name: true },
+        });
+        const segmentName =
+          category?.name ??
+          dir.categorySlug
+            .replace(/-/g, " ")
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+
+        let listingId = dir.convertedListingId;
+        if (!listingId) {
+          const baseSlug = slugifyText(`${dir.name}-${dir.city}`).slice(0, 60);
+          const listing = await prisma.serviceListing.create({
+            data: {
+              ownerId: claim.claimantId,
+              title: dir.name,
+              slug: `${baseSlug}-${Date.now().toString(36)}`,
+              companyName: dir.name,
+              segment: segmentName,
+              audience: dir.audience || "B2C",
+              market: dir.market || "IN",
+              city: dir.city,
+              address: dir.address,
+              serviceAreas: dir.area,
+              businessHours: dir.openingHours,
+              keywords: `${dir.categorySlug}, ${dir.subCategory ?? ""}, ${dir.city}, ${dir.area ?? ""}`,
+              description: `${dir.subCategory || segmentName} serving ${
+                dir.area ? `${dir.area}, ` : ""
+              }${dir.city}. Verified business on Lead Orbit.`,
+              priceRange: "Contact for quote",
+              contactPhone: claim.businessPhone || dir.phone || claim.claimant.phone || null,
+              contactEmail: claim.businessEmail || dir.email || claim.claimant.email,
+              website: dir.website || claim.claimant.website || null,
+              isVerified: true,
+            },
+          });
+          listingId = listing.id;
+        }
+
+        await prisma.businessClaimRequest.update({
+          where: { id },
+          data: {
+            status: "APPROVED",
+            adminNote,
+            reviewedAt: new Date(),
+          },
+        });
+
+        await prisma.businessClaimRequest.updateMany({
+          where: {
+            directoryId: dir.id,
+            id: { not: id },
+            status: "PENDING",
+          },
+          data: {
+            status: "REJECTED",
+            adminNote: "Another verified owner was approved for this business.",
+            reviewedAt: new Date(),
+          },
+        });
+
+        await prisma.directoryBusiness.update({
+          where: { id: dir.id },
+          data: {
+            claimStatus: "CLAIMED",
+            claimedByUserId: claim.claimantId,
+            convertedListingId: listingId,
+          },
+        });
+
+        await prisma.user.update({
+          where: { id: claim.claimantId },
+          data: {
+            verificationStatus: "VERIFIED",
+            role: claim.claimant.role === "SEEKER" ? "BOTH" : claim.claimant.role,
+            companyName: claim.claimant.companyName || dir.name,
+          },
+        });
+
+        const handedOffCount = listingId
+          ? await handoffDirectoryLeadsToListing(dir.id, listingId)
+          : 0;
+
+        return NextResponse.json({
+          approved: true,
+          listingId,
+          handedOffCount,
+        });
+      }
+
+      return NextResponse.json({ error: "Invalid action." }, { status: 400 });
     }
 
     if (kind === "TOGGLE_FEATURED") {

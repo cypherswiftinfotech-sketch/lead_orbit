@@ -7,6 +7,7 @@ import {
   BadgeCheck,
   Briefcase,
   Calendar,
+  CheckCircle2,
   ChevronDown,
   Eye,
   GitBranch,
@@ -179,6 +180,38 @@ interface AdminNotificationRow {
   createdAt: string;
 }
 
+interface AdminBusinessClaimRow {
+  id: string;
+  claimantRole: string;
+  verificationMethod: string;
+  businessRegNumber: string | null;
+  businessPhone: string | null;
+  businessEmail: string | null;
+  proofDocType: string;
+  proofDocUrl: string | null;
+  notes: string | null;
+  status: string;
+  adminNote: string | null;
+  createdAt: string;
+  directory: {
+    id: string;
+    name: string;
+    city: string;
+    area: string | null;
+    address: string | null;
+    phone: string | null;
+    website: string | null;
+    categorySlug: string;
+    claimStatus: string;
+  };
+  claimant: {
+    id: string;
+    name: string;
+    email: string;
+    companyName: string | null;
+  };
+}
+
 interface AdminPayload {
   users: AdminUserRow[];
   listings: AdminListingRow[];
@@ -189,10 +222,12 @@ interface AdminPayload {
   resaleEnquiries: AdminResaleEnquiryRow[];
   referrals: AdminReferralRow[];
   notifications: AdminNotificationRow[];
+  businessClaims?: AdminBusinessClaimRow[];
 }
 
 type AdminTab =
   | "USERS"
+  | "CLAIMS"
   | "LISTINGS"
   | "BOOKINGS"
   | "TRANSACTIONS"
@@ -807,6 +842,12 @@ export function AdminClient({
                   heading: "Data & Operations",
                   items: [
                     { id: "USERS", label: "Users", count: data.users.length, icon: Users },
+                    {
+                      id: "CLAIMS",
+                      label: "Business Claims",
+                      count: (data.businessClaims ?? []).filter((c) => c.status === "PENDING").length,
+                      icon: CheckCircle2,
+                    },
                     { id: "LISTINGS", label: "Businesses & Services", count: data.listings.length, icon: Briefcase },
                     { id: "BOOKINGS", label: "Bookings & Leads", count: data.enquiries.length, icon: Calendar },
                     { id: "TRANSACTIONS", label: "Events & Tickets", count: data.registrations.length, icon: Receipt },
@@ -1839,6 +1880,107 @@ export function AdminClient({
                       ))}
                     </div>
                   </div>
+                </div>
+              )}
+
+              {tab === "CLAIMS" && (
+                <div className="divide-y divide-[var(--uc-color-7)]">
+                  {(data.businessClaims ?? []).length === 0 ? (
+                    <div className="p-8 text-center text-[14px] text-[var(--uc-color-4)]">
+                      No business ownership claims submitted yet.
+                    </div>
+                  ) : (
+                    (data.businessClaims ?? []).map((claim) => (
+                      <div
+                        key={claim.id}
+                        className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[16px] font-bold text-[var(--uc-color-1)]">
+                              {claim.directory.name}
+                            </span>
+                            <span className="rounded-full bg-[var(--jdh-surface-blue)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)]">
+                              {claim.directory.city}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                claim.status === "APPROVED"
+                                  ? "bg-[#EEFBF0] text-[var(--jdh-accent-green)]"
+                                  : claim.status === "REJECTED"
+                                    ? "bg-[#FEF2F2] text-[#DC2626]"
+                                    : "bg-[#FFF7ED] text-[var(--jdh-accent-burnt)]"
+                              }`}
+                            >
+                              {claim.status}
+                            </span>
+                          </div>
+                          <p className="text-[13px] text-[var(--uc-color-2)]">
+                            Claimant: <strong>{claim.claimant.name}</strong> ({claim.claimant.email}) · Role:{" "}
+                            <strong>{claim.claimantRole}</strong>
+                          </p>
+                          <p className="text-[12px] text-[var(--uc-color-4)]">
+                            Method: <strong>{claim.verificationMethod}</strong> · Proof:{" "}
+                            <strong>{claim.proofDocType}</strong>
+                            {claim.businessRegNumber ? ` · Reg/GST: ${claim.businessRegNumber}` : ""}
+                            {claim.businessPhone ? ` · Phone: ${claim.businessPhone}` : ""}
+                            {claim.businessEmail ? ` · Email: ${claim.businessEmail}` : ""}
+                          </p>
+                          {claim.proofDocUrl && (
+                            <a
+                              href={claim.proofDocUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-block text-[12px] font-semibold text-[var(--uc-color-3)] underline"
+                            >
+                              View Uploaded Business Proof Document →
+                            </a>
+                          )}
+                        </div>
+                        {claim.status === "PENDING" && (
+                          <div className="flex shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch("/api/admin", {
+                                  method: "PATCH",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({
+                                    kind: "REVIEW_BUSINESS_CLAIM",
+                                    id: claim.id,
+                                    action: "APPROVE",
+                                  }),
+                                });
+                                void loadAdmin();
+                              }}
+                              className="rounded-[8px] bg-[var(--jdh-accent-green)] px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-95"
+                            >
+                              Approve &amp; Hand Off Leads
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch("/api/admin", {
+                                  method: "PATCH",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify({
+                                    kind: "REVIEW_BUSINESS_CLAIM",
+                                    id: claim.id,
+                                    action: "REJECT",
+                                    adminNote: "Ownership proof could not be verified.",
+                                  }),
+                                });
+                                void loadAdmin();
+                              }}
+                              className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] px-3.5 py-2 text-[12px] font-semibold text-[var(--color-error)]"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
               )}
 

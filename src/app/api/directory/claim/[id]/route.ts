@@ -1,24 +1,32 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { handoffDirectoryLeadsToListing } from "@/lib/directory-claim";
-import { slugifyText } from "@/lib/slugs";
+
+const ALLOWED_METHODS = [
+  "BUSINESS_DOCUMENT",
+  "STOREFRONT_PROOF",
+  "DOMAIN_EMAIL",
+  "PHONE_OTP_CALL",
+] as const;
 
 export async function GET(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const directory = await prisma.directoryBusiness.findUnique({
-    where: { id },
-    include: {
-      _count: {
-        select: {
-          leads: { where: { status: "WAITING_FOR_CLAIM" } },
+  const [directory, user] = await Promise.all([
+    prisma.directoryBusiness.findUnique({
+      where: { id },
+      include: {
+        _count: {
+          select: {
+            leads: { where: { status: "WAITING_FOR_CLAIM" } },
+          },
         },
       },
-    },
-  });
+    }),
+    getCurrentUser(),
+  ]);
 
   if (!directory) {
     return NextResponse.json(
@@ -27,21 +35,29 @@ export async function GET(
     );
   }
 
+  const myClaim = user
+    ? await prisma.businessClaimRequest.findFirst({
+        where: { directoryId: id, claimantId: user.id },
+        orderBy: { createdAt: "desc" },
+      })
+    : null;
+
   return NextResponse.json({
     directory,
     waitingLeadsCount: directory._count.leads,
+    myClaim,
   });
 }
 
 export async function POST(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   try {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
-        { error: "Please sign in or register to claim this business." },
+        { error: "Please sign in or register to submit a business claim." },
         { status: 401 }
       );
     }
@@ -58,99 +74,118 @@ export async function POST(
       );
     }
 
-    if (
-      directory.claimStatus === "CLAIMED" &&
-      directory.claimedByUserId &&
-      directory.claimedByUserId !== user.id
-    ) {
+    if (directory.claimStatus === "CLAIMED") {
       return NextResponse.json(
-        { error: "This business has already been claimed by its verified owner." },
+        { error: "This business has already been verified and claimed by its owner." },
         { status: 409 }
       );
     }
 
-    const category = await prisma.category.findUnique({
-      where: { slug: directory.categorySlug },
-      select: { name: true },
-    });
-    const segmentName =
-      category?.name ??
-      directory.categorySlug
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const body = (await req.json()) as {
+      claimantRole?: string;
+      verificationMethod?: string;
+      businessRegNumber?: string;
+      businessPhone?: string;
+      businessEmail?: string;
+      proofDocType?: string;
+      proofDocUrl?: string;
+      notes?: string;
+    };
 
-    const isUserVerified = user.verificationStatus === "VERIFIED";
+    const claimantRole = body.claimantRole?.trim();
+    const verificationMethod = body.verificationMethod?.trim() || "BUSINESS_DOCUMENT";
+    const proofDocType = body.proofDocType?.trim();
+    const proofDocUrl = body.proofDocUrl?.trim() || null;
+    const businessRegNumber = body.businessRegNumber?.trim() || null;
+    const businessPhone = body.businessPhone?.trim() || null;
+    const businessEmail = body.businessEmail?.trim() || null;
+    const notes = body.notes?.trim() || null;
 
-    let listingId = directory.convertedListingId;
-    if (!listingId) {
-      const baseSlug = slugifyText(`${directory.name}-${directory.city}`).slice(0, 60);
-      const listing = await prisma.serviceListing.create({
-        data: {
-          ownerId: user.id,
-          title: directory.name,
-          slug: `${baseSlug}-${Date.now().toString(36)}`,
-          companyName: directory.name,
-          segment: segmentName,
-          audience: directory.audience || "B2C",
-          market: directory.market || "IN",
-          city: directory.city,
-          address: directory.address,
-          serviceAreas: directory.area,
-          businessHours: directory.openingHours,
-          keywords: `${directory.categorySlug}, ${directory.subCategory ?? ""}, ${directory.city}, ${directory.area ?? ""}`,
-          description: `${directory.subCategory || segmentName} serving ${
-            directory.area ? `${directory.area}, ` : ""
-          }${directory.city}. Claimed and managed on Lead Orbit.`,
-          priceRange: "Contact for quote",
-          contactPhone: directory.phone || user.phone || null,
-          contactEmail: directory.email || user.email,
-          website: directory.website || user.website || null,
-          isVerified: isUserVerified,
-        },
-      });
-      listingId = listing.id;
-    }
-
-    const nextClaimStatus = isUserVerified ? "CLAIMED" : "PENDING_CLAIM";
-
-    const updatedDirectory = await prisma.directoryBusiness.update({
-      where: { id: directory.id },
-      data: {
-        claimStatus: nextClaimStatus,
-        claimedByUserId: user.id,
-        convertedListingId: listingId,
-      },
-    });
-
-    // Update user role to PROVIDER/BOTH if they were only SEEKER
-    if (user.role === "SEEKER") {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          role: "BOTH",
-          companyName: user.companyName || directory.name,
-        },
-      });
-    }
-
-    let handedOffCount = 0;
-    if (isUserVerified && listingId) {
-      handedOffCount = await handoffDirectoryLeadsToListing(
-        directory.id,
-        listingId
+    if (!claimantRole || !proofDocType) {
+      return NextResponse.json(
+        { error: "Your business role and proof type are required." },
+        { status: 400 }
       );
     }
 
-    return NextResponse.json({
-      directory: updatedDirectory,
-      listingId,
-      isUserVerified,
-      handedOffCount,
+    if (
+      !ALLOWED_METHODS.includes(
+        verificationMethod as (typeof ALLOWED_METHODS)[number]
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Invalid business verification method." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (verificationMethod === "BUSINESS_DOCUMENT" ||
+        verificationMethod === "STOREFRONT_PROOF") &&
+      !proofDocUrl
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Please upload a business registration document or storefront photo as ownership proof.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (verificationMethod === "DOMAIN_EMAIL" && !businessEmail) {
+      return NextResponse.json(
+        { error: "Official business domain email is required." },
+        { status: 400 }
+      );
+    }
+
+    if (verificationMethod === "PHONE_OTP_CALL" && !businessPhone) {
+      return NextResponse.json(
+        { error: "Official business phone number is required for verification." },
+        { status: 400 }
+      );
+    }
+
+    const existingPending = await prisma.businessClaimRequest.findFirst({
+      where: {
+        directoryId: directory.id,
+        claimantId: user.id,
+        status: "PENDING",
+      },
     });
+
+    if (existingPending) {
+      return NextResponse.json(
+        {
+          error:
+            "You already have a pending business verification claim under review for this listing.",
+        },
+        { status: 409 }
+      );
+    }
+
+    const claim = await prisma.businessClaimRequest.create({
+      data: {
+        directoryId: directory.id,
+        claimantId: user.id,
+        claimantRole,
+        verificationMethod,
+        businessRegNumber,
+        businessPhone,
+        businessEmail,
+        proofDocType,
+        proofDocUrl,
+        notes,
+        status: "PENDING",
+      },
+    });
+
+    return NextResponse.json({ claim }, { status: 201 });
   } catch (err) {
-    console.error("Claim business error:", err);
+    console.error("Business claim submission error:", err);
     return NextResponse.json(
-      { error: "Could not complete business claim." },
+      { error: "Could not submit business verification claim." },
       { status: 500 }
     );
   }

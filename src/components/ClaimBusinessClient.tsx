@@ -5,81 +5,177 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  BadgeCheck,
   Building2,
+  Camera,
   CheckCircle2,
   Clock,
+  FileCheck2,
   Globe,
   Inbox,
+  Mail,
   MapPin,
   Phone,
   ShieldCheck,
+  Upload,
+  XCircle,
 } from "lucide-react";
 import type { DirectoryBusinessItem, UserProfile } from "@/types/domain";
 import { AuthModal } from "./AuthModal";
+
+interface ClaimRecord {
+  id: string;
+  claimantRole: string;
+  verificationMethod: string;
+  businessRegNumber: string | null;
+  businessPhone: string | null;
+  businessEmail: string | null;
+  proofDocType: string;
+  proofDocUrl: string | null;
+  status: string;
+  adminNote: string | null;
+  createdAt: string;
+}
 
 interface ClaimBusinessClientProps {
   directory: DirectoryBusinessItem;
   waitingLeadsCount: number;
   initialUser: UserProfile | null;
+  initialClaim?: ClaimRecord | null;
 }
+
+const VERIFICATION_METHODS = [
+  {
+    id: "BUSINESS_DOCUMENT",
+    label: "Business Registration",
+    desc: "GST Certificate, Shop & Establishment License, Trade License, or Incorporation",
+    icon: FileCheck2,
+    defaultDocType: "GST Certificate / Shop & Establishment License",
+  },
+  {
+    id: "STOREFRONT_PROOF",
+    label: "Storefront / Utility Proof",
+    desc: "Photo of shop signboard + commercial utility bill matching address",
+    icon: Camera,
+    defaultDocType: "Storefront Signboard Photo",
+  },
+  {
+    id: "DOMAIN_EMAIL",
+    label: "Official Domain Email",
+    desc: "Verify using an email address on the business's official website domain",
+    icon: Mail,
+    defaultDocType: "Official Domain Email Verification",
+  },
+  {
+    id: "PHONE_OTP_CALL",
+    label: "Listed Phone Verification",
+    desc: "Verification call to the business's registered public phone line",
+    icon: Phone,
+    defaultDocType: "Business Phone Verification Call",
+  },
+] as const;
 
 export function ClaimBusinessClient({
   directory,
   waitingLeadsCount,
   initialUser,
+  initialClaim = null,
 }: ClaimBusinessClientProps) {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(initialUser);
   const [authOpen, setAuthOpen] = useState(false);
-  const [claiming, setClaiming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [claimResult, setClaimResult] = useState<{
-    isUserVerified: boolean;
-    handedOffCount: number;
-    claimStatus: string;
-  } | null>(
-    directory.claimStatus === "CLAIMED"
-      ? {
-          isUserVerified: true,
-          handedOffCount: 0,
-          claimStatus: "CLAIMED",
-        }
-      : null
+  const [existingClaim, setExistingClaim] = useState<ClaimRecord | null>(
+    initialClaim
   );
 
-  async function handleClaim() {
+  const [claimantRole, setClaimantRole] = useState("Owner / Founder");
+  const [verificationMethod, setVerificationMethod] =
+    useState<string>("BUSINESS_DOCUMENT");
+  const [proofDocType, setProofDocType] = useState(
+    "GST Certificate / Shop & Establishment License"
+  );
+  const [businessRegNumber, setBusinessRegNumber] = useState("");
+  const [businessPhone, setBusinessPhone] = useState(directory.phone ?? "");
+  const [businessEmail, setBusinessEmail] = useState(directory.email ?? "");
+  const [proofDocUrl, setProofDocUrl] = useState("");
+  const [notes, setNotes] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setError(null);
+    try {
+      const reader = new FileReader();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Could not read file."));
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl, folder: "lead-orbit/business-claims" }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.url) {
+        setError(json.error || "Document upload failed.");
+      } else {
+        setProofDocUrl(json.url);
+      }
+    } catch {
+      setError("Failed to upload verification document.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
     if (!user) {
       setAuthOpen(true);
       return;
     }
-    setClaiming(true);
+    setSubmitting(true);
     setError(null);
     try {
       const res = await fetch(`/api/directory/claim/${directory.id}`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          claimantRole,
+          verificationMethod,
+          businessRegNumber: businessRegNumber.trim() || undefined,
+          businessPhone: businessPhone.trim() || undefined,
+          businessEmail: businessEmail.trim() || undefined,
+          proofDocType,
+          proofDocUrl: proofDocUrl.trim() || undefined,
+          notes: notes.trim() || undefined,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Could not complete business claim.");
+        setError(data.error || "Could not submit business verification claim.");
         return;
       }
-      setClaimResult({
-        isUserVerified: Boolean(data.isUserVerified),
-        handedOffCount: Number(data.handedOffCount ?? 0),
-        claimStatus: data.directory?.claimStatus ?? "PENDING_CLAIM",
-      });
+      setExistingClaim(data.claim);
     } catch {
-      setError("Network error while claiming business.");
+      setError("Network error while submitting claim.");
     } finally {
-      setClaiming(false);
+      setSubmitting(false);
     }
   }
+
+  const requiresDocUpload =
+    verificationMethod === "BUSINESS_DOCUMENT" ||
+    verificationMethod === "STOREFRONT_PROOF";
 
   return (
     <div className="min-h-screen bg-[var(--jdh-bg-page)]">
       <header className="sticky top-0 z-30 border-b border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] px-4 py-3.5 sm:px-6">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <Link
             href="/explore"
             className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-1.5 text-[13px] font-semibold text-[var(--jdh-text-primary)] hover:bg-[var(--jdh-surface-muted)]"
@@ -88,14 +184,15 @@ export function ClaimBusinessClient({
             <span>Back to Explore</span>
           </Link>
           <span className="rounded-full bg-[var(--jdh-surface-blue)] px-3 py-1 text-[11px] font-bold text-[var(--jdh-accent-blue-dark)]">
-            Business Claim &amp; Lead Handoff
+            Business Ownership Verification
           </span>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-12">
-          <section className="rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-6 shadow-sm lg:col-span-7">
+          {/* Left: Directory Business Card */}
+          <section className="rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-6 shadow-sm lg:col-span-5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-[4px] bg-[var(--jdh-surface-muted)] px-2.5 py-1 text-[11px] font-bold text-[var(--jdh-text-secondary)]">
                 {directory.subCategory || directory.categorySlug}
@@ -164,88 +261,260 @@ export function ClaimBusinessClient({
                     {waitingLeadsCount === 1 ? "enquiry is" : "enquiries are"} waiting!
                   </p>
                   <p className="mt-0.5 text-[12px] text-[var(--uc-color-4)]">
-                    Claim this profile and complete KYC verification to unlock and reply to{" "}
-                    {waitingLeadsCount === 1 ? "this lead" : "these leads"} in your
-                    Provider Dashboard.
+                    Once your business ownership proof is approved by our verification
+                    team, these leads unlock in your Provider Dashboard.
                   </p>
                 </div>
               </div>
             )}
+
+            <div className="mt-5 rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-surface-muted)] p-4 text-[12px] text-[var(--jdh-text-secondary)]">
+              <p className="flex items-center gap-1.5 font-bold text-[var(--jdh-text-primary)]">
+                <ShieldCheck className="h-4 w-4 text-[var(--jdh-accent-green)]" />
+                <span>Why Business Verification?</span>
+              </p>
+              <p className="mt-1 leading-relaxed">
+                Personal ID alone does not prove business ownership. Submitting a
+                business license, GST/EIN, storefront proof, or domain verification
+                protects real business owners from unauthorized claims.
+              </p>
+            </div>
           </section>
 
-          <section className="rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-6 shadow-sm lg:col-span-5">
+          {/* Right: Business Verification Form or Status */}
+          <section className="rounded-[12px] border border-[var(--jdh-border-light)] bg-[var(--jdh-bg-card)] p-6 shadow-sm lg:col-span-7">
             <div className="flex items-center gap-2 text-[var(--uc-color-3)]">
               <Building2 className="h-5 w-5" />
-              <h2 className="text-[17px] font-bold text-[var(--jdh-text-primary)]">
-                Own this business?
+              <h2 className="text-[18px] font-bold text-[var(--jdh-text-primary)]">
+                Verify Business Ownership
               </h2>
             </div>
-            <p className="mt-2 text-[13px] leading-relaxed text-[var(--jdh-text-secondary)]">
-              Claiming connects this listing to your Lead Orbit Provider account so
-              customers can book appointments, track statuses, and receive quotes directly
-              inside Lead Orbit.
-            </p>
 
-            {error && (
-              <div className="mt-4 rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-3 text-[13px] text-[var(--color-error)]">
-                {error}
-              </div>
-            )}
-
-            {claimResult ? (
-              <div className="mt-5 space-y-4 rounded-[10px] border border-[var(--jdh-accent-green)]/40 bg-[#EEFBF0] p-4">
+            {directory.claimStatus === "CLAIMED" ? (
+              <div className="mt-5 rounded-[10px] border border-[var(--jdh-accent-green)]/40 bg-[#EEFBF0] p-5">
                 <div className="flex items-center gap-2 font-bold text-[var(--jdh-accent-green)]">
                   <CheckCircle2 className="h-5 w-5" />
-                  <span>
-                    {claimResult.isUserVerified
-                      ? "Business Claimed & Live!"
-                      : "Claim Submitted — KYC Pending"}
-                  </span>
+                  <span>This business is already verified &amp; claimed</span>
+                </div>
+                <p className="mt-2 text-[13px] text-[var(--jdh-text-secondary)]">
+                  Its verified owner manages this listing directly on Lead Orbit.
+                </p>
+                {existingClaim?.status === "APPROVED" && (
+                  <button
+                    type="button"
+                    onClick={() => router.push("/dashboard")}
+                    className="mt-4 rounded-[8px] bg-[var(--uc-color-3)] px-4 py-2.5 text-[13px] font-semibold text-white"
+                  >
+                    Open Provider Dashboard →
+                  </button>
+                )}
+              </div>
+            ) : existingClaim && existingClaim.status === "PENDING" ? (
+              <div className="mt-5 space-y-3 rounded-[10px] border border-[var(--jdh-accent-blue)]/30 bg-[var(--jdh-surface-blue)] p-5">
+                <div className="flex items-center gap-2 font-bold text-[var(--jdh-accent-blue-dark)]">
+                  <Clock className="h-5 w-5" />
+                  <span>Business Verification Under Review</span>
                 </div>
                 <p className="text-[13px] text-[var(--jdh-text-primary)]">
-                  {claimResult.isUserVerified
-                    ? `Your service listing is live and ${claimResult.handedOffCount} waiting lead(s) were moved to your Provider Dashboard.`
-                    : "Your pre-filled listing has been created. Upload your KYC verification document in Profile & Verification so Admin can verify your account and unlock any waiting leads."}
+                  Your ownership claim for <strong>{directory.name}</strong> has been
+                  submitted using <strong>{existingClaim.proofDocType}</strong>. Our
+                  Admin team reviews business proofs before activating your listing and
+                  unlocking waiting leads.
                 </p>
-                <button
-                  type="button"
-                  onClick={() =>
-                    router.push(
-                      claimResult.isUserVerified
-                        ? "/dashboard"
-                        : "/dashboard?tab=PROFILE"
-                    )
-                  }
-                  className="w-full rounded-[8px] bg-[var(--uc-color-3)] py-2.5 text-[13px] font-semibold text-white hover:opacity-95"
-                >
-                  {claimResult.isUserVerified
-                    ? "Open Provider Dashboard →"
-                    : "Complete KYC Verification →"}
-                </button>
+                {existingClaim.proofDocUrl && (
+                  <a
+                    href={existingClaim.proofDocUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-block text-[12px] font-semibold text-[var(--uc-color-3)] underline"
+                  >
+                    View uploaded proof document →
+                  </a>
+                )}
               </div>
             ) : (
-              <div className="mt-5 space-y-3">
-                <div className="rounded-[8px] bg-[var(--jdh-surface-muted)] p-3 text-[12px] text-[var(--jdh-text-secondary)]">
-                  <p className="flex items-center gap-1.5 font-semibold text-[var(--jdh-text-primary)]">
-                    <ShieldCheck className="h-4 w-4 text-[var(--jdh-accent-green)]" />
-                    <span>Pre-filled from {directory.source}</span>
-                  </p>
-                  <p className="mt-1">
-                    Name, city, address, phone, and website are automatically imported into
-                    your Lead Orbit listing.
-                  </p>
+              <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+                {existingClaim?.status === "REJECTED" && (
+                  <div className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-3.5 text-[13px] text-[var(--color-error)]">
+                    <p className="flex items-center gap-1.5 font-bold">
+                      <XCircle className="h-4 w-4" />
+                      <span>Previous claim was not approved</span>
+                    </p>
+                    {existingClaim.adminNote && (
+                      <p className="mt-1 text-[12px]">
+                        Admin Note: {existingClaim.adminNote}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {error && (
+                  <div className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-3 text-[13px] text-[var(--color-error)]">
+                    {error}
+                  </div>
+                )}
+
+                <div>
+                  <label className="text-[12px] font-bold text-[var(--jdh-text-secondary)]">
+                    1. Choose Business Verification Method *
+                  </label>
+                  <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                    {VERIFICATION_METHODS.map((m) => {
+                      const Icon = m.icon;
+                      const selected = verificationMethod === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setVerificationMethod(m.id);
+                            setProofDocType(m.defaultDocType);
+                          }}
+                          className={`flex items-start gap-2.5 rounded-[8px] border p-3 text-left transition-all ${
+                            selected
+                              ? "border-[var(--uc-color-3)] bg-[#F5F1FF] ring-1 ring-[var(--uc-color-3)]"
+                              : "border-[var(--jdh-border-light)] bg-white hover:bg-[var(--jdh-surface-muted)]"
+                          }`}
+                        >
+                          <Icon
+                            className={`mt-0.5 h-4 w-4 shrink-0 ${
+                              selected
+                                ? "text-[var(--uc-color-3)]"
+                                : "text-[var(--jdh-text-muted)]"
+                            }`}
+                          />
+                          <div>
+                            <p className="text-[13px] font-bold text-[var(--jdh-text-primary)]">
+                              {m.label}
+                            </p>
+                            <p className="mt-0.5 text-[11px] leading-snug text-[var(--jdh-text-muted)]">
+                              {m.desc}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                      Your Role at Business *
+                    </label>
+                    <select
+                      value={claimantRole}
+                      onChange={(e) => setClaimantRole(e.target.value)}
+                      className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] bg-white px-3 py-2 text-[13px]"
+                    >
+                      <option value="Owner / Founder">Owner / Founder</option>
+                      <option value="Partner / Director">Partner / Director</option>
+                      <option value="Authorized Manager">Authorized Manager</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                      GSTIN / Trade License / EIN (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={businessRegNumber}
+                      onChange={(e) => setBusinessRegNumber(e.target.value)}
+                      placeholder="e.g. 27AABCU9603R1ZM"
+                      className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                      Official Business Phone{" "}
+                      {verificationMethod === "PHONE_OTP_CALL" ? "*" : ""}
+                    </label>
+                    <input
+                      type="text"
+                      required={verificationMethod === "PHONE_OTP_CALL"}
+                      value={businessPhone}
+                      onChange={(e) => setBusinessPhone(e.target.value)}
+                      placeholder="Official shop/office phone"
+                      className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                      Official Business Email{" "}
+                      {verificationMethod === "DOMAIN_EMAIL" ? "*" : ""}
+                    </label>
+                    <input
+                      type="email"
+                      required={verificationMethod === "DOMAIN_EMAIL"}
+                      value={businessEmail}
+                      onChange={(e) => setBusinessEmail(e.target.value)}
+                      placeholder="owner@yourbusiness.com"
+                      className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px]"
+                    />
+                  </div>
+                </div>
+
+                {requiresDocUpload && (
+                  <div className="rounded-[8px] border border-dashed border-[var(--jdh-border-mid)] bg-[var(--jdh-surface-muted)] p-4">
+                    <label className="block text-[12px] font-bold text-[var(--jdh-text-primary)]">
+                      Upload Business Proof ({proofDocType}) *
+                    </label>
+                    <p className="mt-0.5 text-[11px] text-[var(--jdh-text-muted)]">
+                      Upload a clear image or PDF showing the business name{" "}
+                      <strong>{directory.name}</strong> and address.
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--uc-color-3)] px-3.5 py-2 text-[12px] font-semibold text-white hover:opacity-95">
+                        <Upload className="h-3.5 w-3.5" />
+                        <span>{uploading ? "Uploading..." : "Upload Document"}</span>
+                        <input
+                          type="file"
+                          accept="image/*,.pdf"
+                          onChange={handleFileUpload}
+                          className="hidden"
+                        />
+                      </label>
+                      {proofDocUrl && (
+                        <a
+                          href={proofDocUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[12px] font-semibold text-[var(--jdh-accent-green)] underline"
+                        >
+                          ✓ Document uploaded (View)
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="text-[12px] font-semibold text-[var(--jdh-text-secondary)]">
+                    Additional Notes for Verification Team
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Any extra context (e.g. best time for verification call, branch details)..."
+                    className="mt-1 w-full rounded-[8px] border border-[var(--jdh-border-light)] px-3 py-2 text-[13px]"
+                  />
                 </div>
 
                 {user ? (
                   <button
-                    type="button"
-                    disabled={claiming}
-                    onClick={() => void handleClaim()}
+                    type="submit"
+                    disabled={submitting || uploading}
                     className="flex w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--uc-color-3)] py-3 text-[14px] font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60"
                   >
-                    <BadgeCheck className="h-4 w-4" />
+                    <ShieldCheck className="h-4 w-4" />
                     <span>
-                      {claiming ? "Claiming business..." : "Claim & Connect Business"}
+                      {submitting
+                        ? "Submitting Business Proof..."
+                        : "Submit Business Verification Claim"}
                     </span>
                   </button>
                 ) : (
@@ -254,10 +523,10 @@ export function ClaimBusinessClient({
                     onClick={() => setAuthOpen(true)}
                     className="w-full rounded-[8px] bg-[var(--jdh-accent-blue)] py-3 text-[14px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)]"
                   >
-                    Sign In / Register to Claim
+                    Sign In / Register to Submit Claim
                   </button>
                 )}
-              </div>
+              </form>
             )}
           </section>
         </div>
@@ -266,7 +535,7 @@ export function ClaimBusinessClient({
       <AuthModal
         open={authOpen}
         defaultRole="PROVIDER"
-        subtitle={`Sign in or create a Provider account to claim ${directory.name}.`}
+        subtitle={`Sign in or create a Provider account to submit ownership proof for ${directory.name}.`}
         onClose={() => setAuthOpen(false)}
         onSuccess={(loggedIn) => {
           setUser(loggedIn);

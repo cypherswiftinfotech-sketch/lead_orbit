@@ -27,11 +27,19 @@ async function ClaimLoader({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
 
+  const myClaim = user
+    ? await prisma.businessClaimRequest.findFirst({
+        where: { directoryId: id, claimantId: user.id },
+        orderBy: { createdAt: "desc" },
+      })
+    : null;
+
   return (
     <ClaimBusinessClient
       directory={JSON.parse(JSON.stringify(directory))}
       waitingLeadsCount={directory._count.leads}
       initialUser={user ? JSON.parse(JSON.stringify(user)) : null}
+      initialClaim={myClaim ? JSON.parse(JSON.stringify(myClaim)) : null}
     />
   );
 }
@@ -45,7 +53,7 @@ export default function ClaimBusinessPage({
     <Suspense
       fallback={
         <div className="min-h-screen bg-[var(--jdh-bg-page)] p-8 text-center text-[15px] text-[var(--jdh-text-muted)]">
-          Loading business claim page...
+          Loading business verification page...
         </div>
       }
     >
