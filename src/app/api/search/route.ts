@@ -102,12 +102,54 @@ export async function GET(req: Request) {
           })
         : [];
 
+    const dirSectorFilter = sector
+      ? {
+          OR: [
+            { categorySlug: { equals: sector, mode: "insensitive" as const } },
+            {
+              categorySlug: {
+                equals: sector.replace(/\s+/g, "-"),
+                mode: "insensitive" as const,
+              },
+            },
+          ],
+        }
+      : {};
+
+    const dirLocationFilter = location
+      ? {
+          OR: [
+            { city: { contains: location, mode: "insensitive" as const } },
+            { area: { contains: location, mode: "insensitive" as const } },
+            { address: { contains: location, mode: "insensitive" as const } },
+          ],
+        }
+      : {};
+
+    const dirQueryFilter =
+      terms.length > 0
+        ? {
+            AND: terms.map((t) => ({
+              OR: [
+                { name: { contains: t, mode: "insensitive" as const } },
+                { subCategory: { contains: t, mode: "insensitive" as const } },
+                { categorySlug: { contains: t, mode: "insensitive" as const } },
+                { area: { contains: t, mode: "insensitive" as const } },
+                { address: { contains: t, mode: "insensitive" as const } },
+              ],
+            })),
+          }
+        : {};
+
     const rawDirectories =
       part === "ALL" || part === "LEAD_GEN"
         ? await prisma.directoryBusiness.findMany({
             where: {
               ...marketFilter,
               ...audienceFilter,
+              ...dirSectorFilter,
+              ...dirLocationFilter,
+              ...dirQueryFilter,
               claimStatus: { not: "CLAIMED" },
             },
             orderBy: { createdAt: "desc" },
