@@ -993,7 +993,7 @@ export function DiscoveryApp({
       {/* Main Content — Clean Justdial Icon-Tile Category Grid */}
       <div className="bg-[var(--jdh-bg-page)]">
       <main className="font-jdh mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {!lockedPart && !lockedSector && (
+        {!lockedPart && !lockedSector && !shouldShowListings && (
           <div className="mb-8 rounded-[10px] border border-[var(--jdh-border-subtle)] bg-[var(--jdh-bg-card)] p-4 sm:p-8">
             <h2 className="text-[18px] font-bold text-[var(--jdh-text-primary)]">
               Explore categories & sections
@@ -1051,7 +1051,13 @@ export function DiscoveryApp({
               {(
                 [
                   { id: "ALL", label: `All (${results.counts.total})` },
-                  { id: "LEAD_GEN", label: `Lead generation (${results.counts.listings})` },
+                  {
+                    id: "LEAD_GEN",
+                    label: `Lead generation (${
+                      results.counts.listings +
+                      (results.counts.directoryBusinesses ?? 0)
+                    })`,
+                  },
                   { id: "NETWORKING", label: `Networking events (${results.counts.events})` },
                   { id: "RESELLING", label: `Reselling (${results.counts.resales})` },
                   { id: "REFER", label: `Referrals (${results.counts.referrals})` },
@@ -1077,6 +1083,19 @@ export function DiscoveryApp({
 
           <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
             <div className="flex flex-wrap items-center gap-2.5">
+              {!lockedPart && !lockedSector && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAllOnHome(false);
+                    setQuery("");
+                  }}
+                  className="inline-flex items-center gap-1 rounded-[200px] border border-[var(--uc-color-6)] bg-[var(--uc-color-8)] px-3 py-1 text-[12px] font-semibold text-[var(--uc-color-1)] hover:bg-[var(--jd-bg-hover)]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Categories</span>
+                </button>
+              )}
               <span className="rounded-[200px] bg-[var(--jd-bg-light-blues)] px-3.5 py-1 text-[13px] font-bold text-[var(--jd-text-timer-countdown)]">
                 {results.counts.total} {results.counts.total === 1 ? "result" : "results"}
               </span>
