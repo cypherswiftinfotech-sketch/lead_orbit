@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -101,6 +101,11 @@ export function ClaimBusinessClient({
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -290,7 +295,9 @@ export function ClaimBusinessClient({
               </h2>
             </div>
 
-            {directory.claimStatus === "CLAIMED" ? (
+            {!mounted ? (
+              <div className="mt-5 h-64 animate-pulse rounded-[10px] bg-[var(--jdh-surface-muted)]" />
+            ) : directory.claimStatus === "CLAIMED" ? (
               <div className="mt-5 rounded-[10px] border border-[var(--jdh-accent-green)]/40 bg-[#EEFBF0] p-5">
                 <div className="flex items-center gap-2 font-bold text-[var(--jdh-accent-green)]">
                   <CheckCircle2 className="h-5 w-5" />
