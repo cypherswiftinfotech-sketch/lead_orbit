@@ -29,52 +29,72 @@ export async function GET(req: Request) {
   const where = {
     claimStatus: "UNCLAIMED",
     ...(categorySlug ? { categorySlug } : {}),
-    ...(city ? { city: { contains: city, mode: "insensitive" as const } } : {}),
+    ...(city ? { city: { equals: city, mode: "insensitive" as const } } : {}),
     ...(outreachStatus !== "ALL" ? { outreachStatus } : {}),
     OR: [{ email: { not: null } }, { phone: { not: null } }],
   };
 
-  const [rows, notContactedCount, emailedCount, whatsappCount] = await Promise.all([
-    prisma.directoryBusiness.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take: limit,
-      select: {
-        id: true,
-        name: true,
-        categorySlug: true,
-        subCategory: true,
-        city: true,
-        area: true,
-        phone: true,
-        email: true,
-        website: true,
-        outreachStatus: true,
-        lastOutreachedAt: true,
-      },
-    }),
-    prisma.directoryBusiness.count({
-      where: {
-        claimStatus: "UNCLAIMED",
-        outreachStatus: "NOT_CONTACTED",
-        ...(categorySlug ? { categorySlug } : {}),
-      },
-    }),
-    prisma.directoryBusiness.count({
-      where: {
-        claimStatus: "UNCLAIMED",
-        outreachStatus: "EMAILED",
-        ...(categorySlug ? { categorySlug } : {}),
-      },
-    }),
-    prisma.directoryBusiness.count({
-      where: {
-        claimStatus: "UNCLAIMED",
-        outreachStatus: "WHATSAPP_SENT",
-        ...(categorySlug ? { categorySlug } : {}),
-      },
-    }),
-  ]);
+  const [rows, notContactedCount, emailedCount, whatsappCount, cityGroups, categoryGroups] =
+    await Promise.all([
+      prisma.directoryBusiness.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          categorySlug: true,
+          subCategory: true,
+          city: true,
+          area: true,
+          phone: true,
+          email: true,
+          website: true,
+          outreachStatus: true,
+          lastOutreachedAt: true,
+        },
+      }),
+      prisma.directoryBusiness.count({
+        where: {
+          claimStatus: "UNCLAIMED",
+          outreachStatus: "NOT_CONTACTED",
+          ...(categorySlug ? { categorySlug } : {}),
+          ...(city ? { city: { equals: city, mode: "insensitive" as const } } : {}),
+        },
+      }),
+      prisma.directoryBusiness.count({
+        where: {
+          claimStatus: "UNCLAIMED",
+          outreachStatus: "EMAILED",
+          ...(categorySlug ? { categorySlug } : {}),
+          ...(city ? { city: { equals: city, mode: "insensitive" as const } } : {}),
+        },
+      }),
+      prisma.directoryBusiness.count({
+        where: {
+          claimStatus: "UNCLAIMED",
+          outreachStatus: "WHATSAPP_SENT",
+          ...(categorySlug ? { categorySlug } : {}),
+          ...(city ? { city: { equals: city, mode: "insensitive" as const } } : {}),
+        },
+      }),
+      prisma.directoryBusiness.groupBy({
+        by: ["city"],
+        where: {
+          claimStatus: "UNCLAIMED",
+          ...(categorySlug ? { categorySlug } : {}),
+        },
+        _count: { _all: true },
+        orderBy: { _count: { city: "desc" } },
+        take: 100,
+      }),
+      prisma.directoryBusiness.groupBy({
+        by: ["categorySlug"],
+        where: { claimStatus: "UNCLAIMED" },
+        _count: { _all: true },
+        orderBy: { _count: { categorySlug: "desc" } },
+      }),
+    ]);
 
   return NextResponse.json({
     rows,
@@ -83,6 +103,11 @@ export async function GET(req: Request) {
       emailed: emailedCount,
       whatsappSent: whatsappCount,
     },
+    cities: cityGroups.map((g) => ({ city: g.city, count: g._count._all })),
+    categories: categoryGroups.map((g) => ({
+      slug: g.categorySlug,
+      count: g._count._all,
+    })),
   });
 }
 
@@ -195,7 +220,7 @@ export async function POST(req: Request) {
           claimStatus: "UNCLAIMED",
           outreachStatus: "NOT_CONTACTED",
           ...(categorySlug ? { categorySlug } : {}),
-          ...(city ? { city: { contains: city, mode: "insensitive" } } : {}),
+          ...(city ? { city: { equals: city, mode: "insensitive" as const } } : {}),
           OR: [{ email: { not: null } }, { phone: { not: null } }],
         },
         take: 200,

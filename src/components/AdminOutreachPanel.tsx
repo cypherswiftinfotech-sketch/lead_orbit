@@ -18,11 +18,13 @@ interface OutreachRow {
 }
 
 export function AdminOutreachPanel() {
-  const [category, setCategory] = useState("healthcare");
-  const [city, setCity] = useState("Mumbai");
+  const [category, setCategory] = useState("");
+  const [city, setCity] = useState("");
   const [statusFilter, setStatusFilter] = useState("NOT_CONTACTED");
   const [limit, setLimit] = useState(25);
   const [rows, setRows] = useState<OutreachRow[]>([]);
+  const [cityOptions, setCityOptions] = useState<Array<{ city: string; count: number }>>([]);
+  const [categoryOptions, setCategoryOptions] = useState<Array<{ slug: string; count: number }>>([]);
   const [counts, setCounts] = useState({
     notContacted: 0,
     emailed: 0,
@@ -53,6 +55,8 @@ export function AdminOutreachPanel() {
       if (res.ok) {
         setRows(json.rows ?? []);
         if (json.counts) setCounts(json.counts);
+        if (Array.isArray(json.cities)) setCityOptions(json.cities);
+        if (Array.isArray(json.categories)) setCategoryOptions(json.categories);
       }
     } finally {
       setLoading(false);
@@ -179,27 +183,31 @@ export function AdminOutreachPanel() {
       <div className="grid gap-3 rounded-[10px] border border-[var(--uc-color-6)] bg-[var(--jd-bg-light-blues)]/60 p-4 sm:grid-cols-5">
         <select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => {
+            setCategory(e.target.value);
+            setCity("");
+          }}
           className="rounded-[8px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px]"
         >
-          <option value="">All Categories</option>
-          <option value="healthcare">Healthcare</option>
-          <option value="fintech">Fintech</option>
-          <option value="real-estate">Real Estate</option>
-          <option value="it-software">IT &amp; Software</option>
-          <option value="marketing-revops">Marketing &amp; RevOps</option>
-          <option value="home-office-improvement">Home &amp; Office</option>
-          <option value="automobile">Automobile</option>
-          <option value="cafe">Cafe &amp; Workspaces</option>
-          <option value="insurance">Insurance</option>
+          <option value="">All Categories ({categoryOptions.reduce((s, c) => s + c.count, 0).toLocaleString()})</option>
+          {categoryOptions.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.slug} ({c.count.toLocaleString()})
+            </option>
+          ))}
         </select>
-        <input
-          type="text"
+        <select
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          placeholder="City (e.g. Mumbai)"
           className="rounded-[8px] border border-[var(--uc-color-6)] bg-white px-3 py-2 text-[13px]"
-        />
+        >
+          <option value="">All Cities (Top 100 in DB)</option>
+          {cityOptions.map((c) => (
+            <option key={c.city} value={c.city}>
+              {c.city} ({c.count.toLocaleString()})
+            </option>
+          ))}
+        </select>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
