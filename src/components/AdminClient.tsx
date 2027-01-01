@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import type { UserProfile } from "@/types/domain";
 import { AuthModal } from "./AuthModal";
+import { AdminOutreachPanel } from "./AdminOutreachPanel";
 
 interface AdminUserRow {
   id: string;
@@ -228,6 +229,7 @@ interface AdminPayload {
 type AdminTab =
   | "USERS"
   | "CLAIMS"
+  | "OUTREACH"
   | "LISTINGS"
   | "BOOKINGS"
   | "TRANSACTIONS"
@@ -847,6 +849,11 @@ export function AdminClient({
                       label: "Business Claims",
                       count: (data.businessClaims ?? []).filter((c) => c.status === "PENDING").length,
                       icon: CheckCircle2,
+                    },
+                    {
+                      id: "OUTREACH",
+                      label: "Vendor Outreach",
+                      icon: Mail,
                     },
                     { id: "LISTINGS", label: "Businesses & Services", count: data.listings.length, icon: Briefcase },
                     { id: "BOOKINGS", label: "Bookings & Leads", count: data.enquiries.length, icon: Calendar },
@@ -1983,6 +1990,8 @@ export function AdminClient({
                   )}
                 </div>
               )}
+
+              {tab === "OUTREACH" && <AdminOutreachPanel />}
 
               {tab === "SOCIAL" && (
                 <form onSubmit={saveSocialLinks} className="max-w-xl space-y-4 p-6">

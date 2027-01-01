@@ -380,6 +380,8 @@ model DirectoryBusiness {
   openingHours       String?
   tagsJson           String?
   claimStatus        String   @default("UNCLAIMED") // UNCLAIMED | PENDING_CLAIM | CLAIMED
+  outreachStatus     String   @default("NOT_CONTACTED") // NOT_CONTACTED | EMAILED | WHATSAPP_SENT
+  lastOutreachedAt   DateTime?
   claimedByUserId    String?
   claimedByUser      User?    @relation("ClaimedDirectories", fields: [claimedByUserId], references: [id], onDelete: SetNull)
   convertedListingId String?
