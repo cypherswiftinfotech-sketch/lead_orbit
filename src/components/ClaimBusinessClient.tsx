@@ -41,6 +41,7 @@ interface ClaimBusinessClientProps {
   waitingLeadsCount: number;
   initialUser: UserProfile | null;
   initialClaim?: ClaimRecord | null;
+  maskedEmail?: string | null;
 }
 
 const VERIFICATION_METHODS = [
@@ -79,6 +80,7 @@ export function ClaimBusinessClient({
   waitingLeadsCount,
   initialUser,
   initialClaim = null,
+  maskedEmail = null,
 }: ClaimBusinessClientProps) {
   const router = useRouter();
   const [user, setUser] = useState<UserProfile | null>(initialUser);
@@ -102,10 +104,72 @@ export function ClaimBusinessClient({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [otpSentTo, setOtpSentTo] = useState<string | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [otpSuccess, setOtpSuccess] = useState<{
+    handedOffCount: number;
+  } | null>(null);
+  const [showDocFallback, setShowDocFallback] = useState(!maskedEmail);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  async function handleSendOtp() {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    setOtpSending(true);
+    setOtpError(null);
+    try {
+      const res = await fetch(`/api/directory/claim/${directory.id}/otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "SEND" }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setOtpError(json.error || "Could not send verification OTP.");
+      } else {
+        setOtpSentTo(json.maskedEmail || maskedEmail || "your business email");
+      }
+    } catch {
+      setOtpError("Network error while sending OTP.");
+    } finally {
+      setOtpSending(false);
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    setOtpVerifying(true);
+    setOtpError(null);
+    try {
+      const res = await fetch(`/api/directory/claim/${directory.id}/otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "VERIFY", code: otpCode.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setOtpError(json.error || "Invalid OTP code.");
+      } else {
+        setOtpSuccess({ handedOffCount: Number(json.handedOffCount ?? 0) });
+      }
+    } catch {
+      setOtpError("Network error while verifying OTP.");
+    } finally {
+      setOtpVerifying(false);
+    }
+  }
 
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -297,6 +361,26 @@ export function ClaimBusinessClient({
 
             {!mounted ? (
               <div className="mt-5 h-64 animate-pulse rounded-[10px] bg-[var(--jdh-surface-muted)]" />
+            ) : otpSuccess ? (
+              <div className="mt-5 space-y-4 rounded-[10px] border border-[var(--jdh-accent-green)]/40 bg-[#EEFBF0] p-5">
+                <div className="flex items-center gap-2 font-bold text-[var(--jdh-accent-green)]">
+                  <CheckCircle2 className="h-5 w-5" />
+                  <span>Verified &amp; Claimed Instantly via Email OTP!</span>
+                </div>
+                <p className="text-[13px] text-[var(--jdh-text-primary)]">
+                  <strong>{directory.name}</strong> is now live on Lead Orbit, and{" "}
+                  <strong>{otpSuccess.handedOffCount}</strong> waiting customer{" "}
+                  {otpSuccess.handedOffCount === 1 ? "lead was" : "leads were"} added to
+                  your Provider Dashboard.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dashboard")}
+                  className="w-full rounded-[8px] bg-[var(--uc-color-3)] py-2.5 text-[13px] font-semibold text-white"
+                >
+                  Open Provider Dashboard →
+                </button>
+              </div>
             ) : directory.claimStatus === "CLAIMED" ? (
               <div className="mt-5 rounded-[10px] border border-[var(--jdh-accent-green)]/40 bg-[#EEFBF0] p-5">
                 <div className="flex items-center gap-2 font-bold text-[var(--jdh-accent-green)]">
@@ -340,7 +424,108 @@ export function ClaimBusinessClient({
                 )}
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div className="mt-4 space-y-5">
+                {maskedEmail && (
+                  <div className="rounded-[10px] border border-[var(--jdh-accent-blue)]/35 bg-[var(--jdh-surface-blue)]/65 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Mail className="h-4 w-4 text-[var(--jdh-accent-blue-dark)]" />
+                        <h3 className="text-[15px] font-bold text-[var(--jdh-text-primary)]">
+                          Instant Verification via Business Email OTP
+                        </h3>
+                      </div>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[var(--jdh-accent-green)]">
+                        Auto-Approved in 10s
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-[13px] text-[var(--jdh-text-secondary)]">
+                      We will send a 6-digit verification code to the official email on
+                      file: <strong>{maskedEmail}</strong>
+                    </p>
+
+                    {otpError && (
+                      <div className="mt-3 rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-2.5 text-[12px] text-[var(--color-error)]">
+                        {otpError}
+                      </div>
+                    )}
+
+                    {!otpSentTo ? (
+                      <div className="mt-3.5">
+                        {user ? (
+                          <button
+                            type="button"
+                            disabled={otpSending}
+                            onClick={() => void handleSendOtp()}
+                            className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)] disabled:opacity-60"
+                          >
+                            <Mail className="h-4 w-4" />
+                            <span>
+                              {otpSending
+                                ? "Sending 6-Digit OTP..."
+                                : `Send 6-Digit OTP to ${maskedEmail}`}
+                            </span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setAuthOpen(true)}
+                            className="inline-flex items-center gap-2 rounded-[8px] bg-[var(--jdh-accent-blue)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--jdh-accent-blue-dark)]"
+                          >
+                            Sign In / Register to Receive OTP
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <form onSubmit={handleVerifyOtp} className="mt-3.5 space-y-3">
+                        <p className="text-[12px] font-semibold text-[var(--jdh-accent-green)]">
+                          ✓ 6-digit OTP sent to {otpSentTo} (valid for 10 minutes)
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            required
+                            value={otpCode}
+                            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                            placeholder="Enter 6-digit OTP"
+                            className="w-44 rounded-[8px] border border-[var(--jdh-border-light)] bg-white px-3 py-2 text-center text-[15px] font-bold tracking-[0.25em]"
+                          />
+                          <button
+                            type="submit"
+                            disabled={otpVerifying || otpCode.length !== 6}
+                            className="rounded-[8px] bg-[var(--jdh-accent-green)] px-4 py-2 text-[13px] font-semibold text-white hover:opacity-95 disabled:opacity-60"
+                          >
+                            {otpVerifying ? "Verifying..." : "Verify & Claim Instantly →"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={otpSending}
+                            onClick={() => void handleSendOtp()}
+                            className="rounded-[8px] border border-[var(--jdh-border-light)] bg-white px-3 py-2 text-[12px] font-semibold text-[var(--jdh-text-secondary)]"
+                          >
+                            Resend
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    <div className="mt-4 border-t border-[var(--jdh-border-light)] pt-3">
+                      <button
+                        type="button"
+                        onClick={() => setShowDocFallback((prev) => !prev)}
+                        className="text-[12px] font-semibold text-[var(--uc-color-3)] hover:underline"
+                      >
+                        {showDocFallback
+                          ? "Hide document verification fallback"
+                          : "No access to this email? Verify with Business Documents (Admin Review) →"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {showDocFallback && (
+                  <form onSubmit={handleSubmit} className="space-y-4">
                 {existingClaim?.status === "REJECTED" && (
                   <div className="rounded-[8px] border border-[var(--color-error-border)] bg-[var(--color-error-bg)] p-3.5 text-[13px] text-[var(--color-error)]">
                     <p className="flex items-center gap-1.5 font-bold">
@@ -533,7 +718,9 @@ export function ClaimBusinessClient({
                     Sign In / Register to Submit Claim
                   </button>
                 )}
-              </form>
+                  </form>
+                )}
+              </div>
             )}
           </section>
         </div>

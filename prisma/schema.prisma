@@ -431,3 +431,17 @@ model BusinessClaimRequest {
   reviewedAt         DateTime?
   createdAt          DateTime          @default(now())
 }
+
+model BusinessClaimOtp {
+  id          String    @id @default(cuid())
+  directoryId String
+  userId      String
+  targetEmail String
+  otpHash     String
+  attempts    Int       @default(0)
+  expiresAt   DateTime
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([directoryId, userId])
+}

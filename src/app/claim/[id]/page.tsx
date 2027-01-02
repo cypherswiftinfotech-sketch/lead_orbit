@@ -34,12 +34,21 @@ async function ClaimLoader({ params }: { params: Promise<{ id: string }> }) {
       })
     : null;
 
+  const maskedEmail = directory.email
+    ? (() => {
+        const [local, domain] = directory.email.split("@");
+        if (!local || !domain) return "***";
+        return `${local.slice(0, 2)}${"*".repeat(Math.max(2, local.length - 2))}@${domain}`;
+      })()
+    : null;
+
   return (
     <ClaimBusinessClient
       directory={JSON.parse(JSON.stringify(directory))}
       waitingLeadsCount={directory._count.leads}
       initialUser={user ? JSON.parse(JSON.stringify(user)) : null}
       initialClaim={myClaim ? JSON.parse(JSON.stringify(myClaim)) : null}
+      maskedEmail={maskedEmail}
     />
   );
 }
